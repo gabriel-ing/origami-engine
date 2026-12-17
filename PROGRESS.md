@@ -38,3 +38,13 @@ the Python regression suite and regenerated the diagonal fixture. The common
 refinement may use two triangles for repeated folds on the same diagonal.
 All four core examples replay in both directions. Fold Studio itself has not
 been exercised because the separate checkout was unavailable.
+
+## 3. Constrained mechanisms
+
+Revision 1 expands a square base, two petal folds with released guides and
+isolated inside/outside reverse folds. Analytic constraints replace numerical
+iteration for these symmetric cases. The bird lesson exercises 21 motions.
+16 test groups pass including 81 samples per coupled motion. Coupled operations
+use an explicit native format while the external sampled player contract is
+unverified. The crane still stops at narrowPoints. Applying the isolated
+reverse mechanism to an attached bird-base packet would break the attachments.

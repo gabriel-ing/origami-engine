@@ -1,3 +1,6 @@
+import { square, petal, reverse } from './kinematics.js'
+import { norm, sub } from './math.js'
+import { fail } from './error.js'
 import type { Engine } from './engine.js'
 import type { Source } from './source.js'
 import { flat, rotation } from './math.js'
@@ -52,7 +55,7 @@ export function resolve(engine: Engine, source: Source) {
   }))
   const { sheet } = source
   return {
-    format: 'fold-spec',
+    format: operations.some((m) => m.kind === 'coupled') ? 'origami-engine' : 'fold-spec',
     specVersion: '1.0.0-draft.1',
     defaultLocale: 'en',
     metadata: { title: { en: source.title }, materialOutside: sheet.up === 'outside' ? 'A' : 'B' },
@@ -76,6 +79,24 @@ export type Mesh = Lesson['geometry']['meshes'][number]
 /** Evaluate an exported motion at geometric (already eased) progress. */
 export function sample(mesh: Mesh, op: Operation, t: number) {
   if (!(t >= 0 && t <= 1)) throw RangeError('Progress outside [0,1]')
+  if (op.kind === 'coupled') {
+    if (op.joint === 'reverse') {
+      const solve = reverse(t, op.degrees, op.outside)
+      return mesh.vertices.map((v) => solve([...v.uvMm, 0]))
+    }
+    if (op.joint === 'square') return op.startPositionsMm.map(square(t))
+    const pose: Vec[] = [],
+      solve = petal(t, op.scale)
+    mesh.faces.forEach((f, k) => {
+      for (const i of f.vertices) {
+        const p = solve(op.startPositionsMm[i], op.startLayerHint.ranks[k])
+        if (pose[i] && norm(sub(pose[i], p)) > op.scale * 1e-7)
+          fail('E_SEAM', 'Inconsistent coupled attachment.')
+        pose[i] = p
+      }
+    })
+    return pose
+  }
   const turn = rotation(op.axisMm, op.angleDeg * t)
   const ids = new Set(op.movingFaces)
   const moving = new Set(

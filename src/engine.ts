@@ -9,13 +9,16 @@ export interface Segment {
   segmentMm: [UV, UV]
   assignment: Direction
 }
-export interface Motion {
-  id: string
-  kind: 'hinge' | 'rigid'
-  axisMm: Axis
-  angleDeg: number
-  creases: Segment[]
-}
+export type Motion = { id: string; creases: Segment[] } & (
+  | {
+      id: string
+      kind: 'hinge' | 'rigid'
+      axisMm: Axis
+      angleDeg: number
+    }
+  | { kind: 'coupled'; joint: import('./kinematics.js').Joint; scale: number }
+  | { kind: 'coupled'; joint: 'reverse'; outside: boolean; degrees: number }
+)
 const rank = (p: Panel) => p.ranks.at(-1)!
 
 /** Follow off-axis material attachments, never spatial coincidence. */
@@ -122,6 +125,7 @@ export class Engine extends Chart {
       )
     this.stack.pop()
     const m = this.motions[index]
+    if (m.kind !== 'hinge') fail('E_UNDO', 'Not a hinge.')
     this.apply(
       { ...m, id, angleDeg: -m.angleDeg, creases: [] },
       new Set(this.panels.filter((f) => f.moving.has(index))),
@@ -140,7 +144,12 @@ export class Engine extends Chart {
     )
     this.stack = []
   }
-  private apply(m: Motion, packet: Set<Panel>, next: (f: Panel) => number, restore?: Vec[]) {
+  private apply(
+    m: Exclude<Motion, { kind: 'coupled' }>,
+    packet: Set<Panel>,
+    next: (f: Panel) => number,
+    restore?: Vec[],
+  ) {
     const rotate = rotation(m.axisMm, m.angleDeg)
     const moving = new Set<number>(),
       fixed = new Set<number>()

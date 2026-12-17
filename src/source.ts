@@ -21,7 +21,12 @@ export type Step = { id: string; text: string; title?: string; durationMs?: numb
   | { op: 'turnOver'; axis: 'x' | 'y' }
   | { op: 'checkpoint' | 'squareBase' }
   | { op: 'petalFold' | 'narrowPoints'; target: string }
-  | { op: 'insideReverseFold'; target: string; crease: string; angleDeg: number }
+  | {
+      op: 'insideReverseFold' | 'outsideReverseFold'
+      target: string
+      crease: string
+      angleDeg: number
+    }
   | { op: 'spreadWings'; target: string; angleDeg: number }
   | { op: 'openBody'; target: string; gapMm: number }
 )

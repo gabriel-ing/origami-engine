@@ -1,0 +1,81 @@
+import { add, mul, sub, orient, unit, rotation } from './math.js'
+import type { Vec } from './math.js'
+
+export type Joint = 'square' | 'petal'
+const O: Vec = [0, 0, 0]
+
+/** Solve the two fixed 45 degree sector constraints for each intermediate
+ * radial ray. The symmetric branch keeps both inside pleats between covers. */
+export function square(t: number) {
+  const theta = (t * Math.PI) / 2,
+    k = t === 1 ? 0 : Math.cos(theta),
+    u = Math.sin(theta)
+  const v = u * Math.sqrt(1 + k * k),
+    c = u * v
+  const left: Vec = [k * k, -v, 0],
+    front: Vec = [0, -u, k]
+  // Factor k out of the cross product to keep the limiting normal at closure.
+  const normal = unit([v, k * k, u * k])
+  const mid = add(
+    mul(add(front, left), Math.SQRT1_2 / (1 + c)),
+    mul(normal, Math.sqrt(c / (1 + c))),
+  )
+  const tilt = rotation([O, [1, 0, 0]], -90 * (1 - t)),
+    spin = rotation([O, [0, 0, 1]], -45 * (1 - t))
+  return ([x, y]: Vec) => {
+    const a = (x - y) * Math.SQRT1_2,
+      b = (x + y) * Math.SQRT1_2
+    const m = Math.min(Math.abs(a), Math.abs(b))
+    const r = add(
+      mul(mid, m * Math.SQRT2),
+      add(mul(left, Math.abs(a) - m), mul(front, Math.abs(b) - m)),
+    )
+    return spin(tilt([r[0] * Math.sign(a), r[1], r[2] * Math.sign(b)]))
+  }
+}
+
+export const ratio = 2 - Math.SQRT2
+/** Closed-form intersection of three spheres about the guide root, stationary
+ * inner tip and lifting tip. In the limiting flat states choose the branch
+ * continuous with the open wall. Coordinates are relative to the closed apex. */
+export function petal(t: number, a: number) {
+  const r = ratio * a,
+    b = 2 * a - r,
+    h = (Math.PI * t) / 2
+  const cos = t === 1 ? 0 : Math.cos(h),
+    sin = Math.sin(h),
+    q = (b * cos) / r,
+    v = (2 * b * cos) / (1 + q * q)
+  const tip: Vec = [0, -r - b * (2 * cos * cos - 1), 2 * b * sin * cos]
+  const old: Vec = [0, -2 * a, 0]
+  return (p: Vec, rank: number): Vec => {
+    if (rank !== 3 && rank !== 1) return p
+    const sign = p[0] < 0 ? -1 : 1
+    const root: Vec = [sign * r, -r, 0],
+      wall: Vec = [sign * a, -a, 0]
+    const w = orient(root, p, old) / orient(root, wall, old)
+    if (w > 0) {
+      const l = orient(root, wall, p) / orient(root, wall, old)
+      const dest: Vec = [sign * q * v, -r - v * cos, v * sin]
+      return add(root, add(mul(sub(dest, root), w), mul(sub(rank === 3 ? tip : old, root), l)))
+    }
+    if (rank === 1 || p[1] >= -r) return p
+    return add(p, mul(sub(tip, old), (-r - p[1]) / b))
+  }
+}
+
+/** Four-ray spherical linkage about a point on a straight spine. At full
+ * opening the two solution branches coincide, allowing the point to invert. */
+export function reverse(t: number, degrees: number, outside: boolean) {
+  const h = Math.PI * Math.min(t, 1 - t),
+    c = t === 0.5 ? 0 : Math.cos(h),
+    s = Math.sin(h)
+  const slope = (outside ? -1 : 1) * Math.tan((degrees * Math.PI) / 360)
+  const q = t <= 0.5 ? 0 : slope * c
+  const dx = (-2 * q * q) / (1 + q * q),
+    dy = (2 * q) / (1 + q * q)
+  return ([x, y]: Vec): Vec => {
+    const distance = Math.max(0, x - Math.abs(y) / slope)
+    return [x + distance * dx, Math.abs(y) * c + distance * dy, -y * s]
+  }
+}
