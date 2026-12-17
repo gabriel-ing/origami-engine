@@ -48,3 +48,28 @@ test('coplanar touches pass, ties and rank exchanges fail', () => {
   assert.throws(() => contacts(tris, p, 1e-9, budget, [0, 1], near), { code: 'E_LAYER_CYCLE' })
   assert.throws(() => contacts(tris, p, 1e-9, { pairs: 0 }), { code: 'E_INDETERMINATE' })
 })
+test('coincident vertical layers also require ranks', () => {
+  const vertical = wall.map(
+    rotation(
+      [
+        [0, 0, 0],
+        [1, 0, 0],
+      ],
+      90,
+    ),
+  )
+  assert.throws(
+    () =>
+      contacts(
+        [
+          [0, 1, 2],
+          [3, 4, 5],
+        ],
+        [...vertical, ...vertical],
+        1e-9,
+        budget,
+        [0, 0],
+      ),
+    { code: 'E_LAYER_ENCODING' },
+  )
+})

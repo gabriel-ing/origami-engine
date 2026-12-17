@@ -83,3 +83,12 @@ half folds. A first trial used a constant angular velocity for the outer
 diagonal and failed strain validation at progress 0.03125. Solving the
 diagonal and rim dot product together passes the same regression. The
 offline build now includes the eighth example.
+
+## Validation and references
+
+Material crease marks now subdivide with the chart. Reports include packet
+members, oriented edges, independent angle measurements and original paths.
+A strict output option rejects incompatible coupled operations and a strict
+continuous option rejects unsupported certification. All 24 regular tests pass.
+The opt-in limits suite reproduces two open issues, including a narrow
+intersection missed by 33 uniformly spaced samples.

@@ -101,3 +101,22 @@ for (const name of ['diagonals', 'half', 'dog', 'envelope'])
         )
     }
   })
+test('named material references track split history and inactive flaps', () => {
+  const src = structuredClone(doc)
+  Object.assign(src.steps[0], { from: 'topLeft', to: 'bottomRight' })
+  const { report } = compile(src)
+  assert.deepEqual(report.points['first.tip'], [0, 1])
+  assert.equal(report.creases['first.crease'].length, 2)
+  assert.ok(!report.flaps['first.flap'] && report.flaps['second.flap'].length > 0)
+  assert.deepEqual(report.edges.south, ['sw', 'se'])
+})
+test('strict requests reject insufficient evidence or incompatible output', () => {
+  assert.throws(() => compile(doc, { contact: 'continuous' }), { code: 'E_INDETERMINATE' })
+  assert.throws(() => compile(read('bird'), { output: 'fold-spec' }), {
+    code: 'E_LAYER_ENCODING',
+    step: 'base',
+    path: '/steps/0',
+  })
+  assert.equal(compile(doc, { output: 'fold-spec' }).lesson.format, 'fold-spec')
+  assert.throws(() => compile({ ...doc, profile: 'unknown' }), { code: 'E_UNSUPPORTED_PROFILE' })
+})

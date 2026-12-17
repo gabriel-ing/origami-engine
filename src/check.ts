@@ -1,3 +1,4 @@
+import { angularResidual } from './angles.js'
 import { contacts } from './contact.js'
 import { fail, FoldError } from './error.js'
 import { norm, sub, orient, mix } from './math.js'
@@ -47,6 +48,7 @@ export function check(lesson: Lesson, e: Engine) {
   const metrics = {
     strain: { value: 0, step: '' },
     seamMm: { value: 0, step: '' },
+    angleDeg: { value: 0, step: '' },
     targetMm: { value: 0, step: '' },
   }
   function measure(
@@ -87,6 +89,10 @@ export function check(lesson: Lesson, e: Engine) {
           measure('strain', Math.abs(norm(sub(p[a], p[b])) / len - 1), m.id, 1e-5, 'E_STRAIN')
         for (const j of fixed)
           measure('seamMm', norm(sub(p[j], m.startPositionsMm[j])), m.id, e.size * 1e-6, 'E_SEAM')
+        if (t === 1) {
+          const angle = angularResidual(e, m, p)
+          if (angle !== undefined) measure('angleDeg', angle, m.id, 0.1, 'E_TARGET')
+        }
         const boundary = t === 0 || t === 1
         if (boundary) {
           const ref = e.poses[i + t]
@@ -94,7 +100,7 @@ export function check(lesson: Lesson, e: Engine) {
             measure('seamMm', norm(sub(v, ref[j])), m.id, e.size * 1e-6, 'E_SEAM'),
           )
         }
-        const ranks = t === 0 ? m.startLayerHint.ranks : t === 1 ? m.endLayerHint.ranks : undefined
+        const ranks = t === 1 ? m.endLayerHint.ranks : m.startLayerHint.ranks
         const near =
           boundary && m.kind !== 'rigid' ? sample(mesh, m, t === 0 ? 0.00001 : 0.99999) : undefined
         contacts(tris, p, e.size * 1e-9, budget, ranks, near)

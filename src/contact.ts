@@ -109,14 +109,28 @@ export function contacts(
           'Change the hinge or moving packet.',
         )
       if (!ranks) continue
-      if (a.tri.some((p) => Math.abs(p[2]) > eps) || b.tri.some((p) => Math.abs(p[2]) > eps))
-        continue
-      const p = witness(a.tri, b.tri, eps)
-      if (!p) continue
       const order = Math.sign(ranks[a.i] - ranks[b.i])
+      if (order && !near) continue
+      // A tilted packet can retain contact even at a vertical pose. Drop
+      // the dominant normal component before clipping in its local chart.
+      if (
+        Math.abs(dot(a.n, b.n)) < 1 - 1e-10 ||
+        b.tri.some((v) => Math.abs(dot(a.n, sub(v, a.tri[0]))) > eps)
+      )
+        continue
+      const magnitudes = a.n.map(Math.abs)
+      const axis = magnitudes.indexOf(Math.max(...magnitudes))
+      const project = ([x, y, z]: Vec): Vec =>
+        axis === 0 ? [y, z, x] : axis === 1 ? [z, x, y] : [x, y, z]
+      const p = witness(
+        axis === 2 ? a.tri : a.tri.map(project),
+        axis === 2 ? b.tri : b.tri.map(project),
+        eps,
+      )
+      if (!p) continue
       if (!order)
         fail('E_LAYER_ENCODING', 'Unordered overlap between f' + a.i + ' and f' + b.i + '.')
-      if (near) {
+      if (near && axis === 2 && a.tri.every((v) => Math.abs(v[2]) <= eps)) {
         const dz = height(a.tri, tris[a.i], near, p) - height(b.tri, tris[b.i], near, p)
         if (order * dz < -eps)
           fail(

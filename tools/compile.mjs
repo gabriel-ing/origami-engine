@@ -15,7 +15,9 @@ try {
       'Expected separate source and output paths.',
       'Use node tools/compile.mjs source.json output.json',
     )
-  const { lesson, report } = compile(readFileSync(src, 'utf8'))
+  const { lesson, report } = compile(readFileSync(src, 'utf8'), {
+    output: out.endsWith('.fold.json') ? 'fold-spec' : 'auto',
+  })
   const dest = out + '.' + process.pid + '.tmp'
   writeFileSync(dest, JSON.stringify(lesson), { flag: 'wx' })
   tmp = dest

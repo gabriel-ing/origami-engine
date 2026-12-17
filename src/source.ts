@@ -4,6 +4,10 @@ import type { UV } from './math.js'
 import type { Direction } from './engine.js'
 
 export const points: Record<string, UV> = {
+  topLeft: [0, 1],
+  topRight: [1, 1],
+  bottomLeft: [0, 0],
+  bottomRight: [1, 0],
   sw: [0, 0],
   se: [1, 0],
   ne: [1, 1],
@@ -61,7 +65,7 @@ function read(text: string) {
   }
   return value
 }
-export function parse(input: string | unknown): Source {
+export function parse(input: unknown): Source {
   const value = typeof input === 'string' ? read(input) : input
   const doc = value as Source
   if (!validate(value)) {
@@ -75,8 +79,8 @@ export function parse(input: string | unknown): Source {
     const field = issue.params.unevaluatedProperty ?? issue.params.missingProperty
     const path = issue.instancePath + (field ? '/' + field : '')
     const err = new FoldError(
-      'E_SCHEMA',
-      path + ' ' + issue.message,
+      path === '/profile' ? 'E_UNSUPPORTED_PROFILE' : 'E_SCHEMA',
+      issue.message,
       'Check the operation and its allowed fields in the 0.1 schema.',
       path,
     )

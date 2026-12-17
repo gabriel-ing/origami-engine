@@ -118,7 +118,11 @@ export class Engine extends Chart {
   }
   unfold(id: string, of: string) {
     const index = this.stack.at(-1)
-    if (index === undefined || this.motions[index].id !== of)
+    if (
+      index === undefined ||
+      this.motions[index].id !== of ||
+      this.motions.slice(index).some((m) => m.kind === 'coupled')
+    )
       fail(
         'E_UNDO',
         'Cannot unfold ' + of + '.',

@@ -1,3 +1,4 @@
+import { boundary, regions } from './references.js'
 import { squashPocket } from './recipes.js'
 import { wings } from './wings.js'
 import { Packets } from './packet.js'
@@ -17,10 +18,23 @@ export type { Operation, Lesson, Mesh } from './player.js'
 export type { Source, Step, Point } from './source.js'
 export type { Vec, UV, Axis } from './math.js'
 
+export interface CompileOptions {
+  /** Strict continuous checking currently fails closed. */
+  contact?: 'sampled' | 'continuous'
+  /** Require the exact single-hinge Fold Studio subset. */
+  output?: 'auto' | 'fold-spec'
+}
+
 /** Compile atomically. Pass raw JSON to enable duplicate-key checks. */
-export function compile(input: unknown) {
+export function compile(input: unknown, options: CompileOptions = {}) {
   const source = parse(input),
     size = source.sheet.sizeMm
+  if (options.contact === 'continuous')
+    fail(
+      'E_INDETERMINATE',
+      'Continuous collision certification is unavailable.',
+      'Use sampled checking if its coverage is sufficient.',
+    )
   const engine = new Engine(size)
   const names = new Map(Object.entries(points))
   const point = (p: Point, field: string) => {
@@ -35,6 +49,7 @@ export function compile(input: unknown) {
     return uv
   }
   const mm = ([x, y]: number[]): Vec => [(x - 0.5) * size, (y - 0.5) * size, 0]
+  const narrowings = new Map<number, string>()
   const flaps = new Map<string, number>()
 
   const steps: Step[] = [],
@@ -144,6 +159,7 @@ export function compile(input: unknown) {
         }
       }
       if (author.op === 'narrowPoints') {
+        narrowings.set(engine.motions.length, author.id)
         packets = new Packets(author.id, engine)
         recipes.narrowPoints = '1'
         base = ''
@@ -157,14 +173,39 @@ export function compile(input: unknown) {
     }
   })
   const lesson = resolve(engine, { ...source, steps })
+  if (options.output === 'fold-spec' && lesson.format !== 'fold-spec') {
+    const id = lesson.geometry.operations.find((o) => o.kind === 'coupled')!.id
+    const entry = sourceMap.find((s) => s.id === id)!
+    const error = new FoldError(
+      'E_LAYER_ENCODING',
+      'This coupled motion needs the native evaluator.',
+      'Save as an engine lesson or use only rigid and hinge motions.',
+      entry.path,
+    )
+    error.step = entry.parent
+    throw error
+  }
   if (new TextEncoder().encode(JSON.stringify(lesson)).length > 12000000)
     fail('E_OUTPUT', 'Resolved lesson exceeds 12 MB.', 'Reduce the number of folds.')
   const {
     operations,
     meshes: [mesh],
   } = lesson.geometry
+  let validation
+  try {
+    validation = check(lesson, engine)
+  } catch (error) {
+    if (error instanceof FoldError) {
+      const entry = sourceMap.find((s) => s.id === error.step)
+      if (entry) {
+        error.path = entry.path
+        error.step = entry.parent
+      }
+    }
+    throw error
+  }
   const report = {
-    ...check(lesson, engine),
+    ...validation,
     recipes,
     sourceMap,
     targetsMm: Object.fromEntries(engine.targetErrors),
@@ -173,18 +214,8 @@ export function compile(input: unknown) {
     creases: Object.fromEntries(
       operations.filter((m) => m.creases.length).map((m) => [m.id + '.crease', m.creases]),
     ),
-    edges: Object.fromEntries(
-      ['south', 'east', 'north', 'west'].map((name, i) => {
-        const axis = (i + 1) % 2
-        return [
-          name,
-          mesh.vertices
-            .filter((v) => v.uvMm[axis] === mesh.vertices[i].uvMm[axis])
-            .sort((a, b) => (i < 2 ? 1 : -1) * (a.uvMm[i % 2] - b.uvMm[i % 2]))
-            .map((v) => v.id),
-        ]
-      }),
-    ),
+    edges: boundary(lesson),
+    ...regions(lesson, engine, narrowings),
   }
 
   if (baseIndex >= 0) {

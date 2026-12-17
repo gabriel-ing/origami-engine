@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { compile } from '../dist/index.js'
-for (const name of ['half', 'dog', 'bird', 'reverse']) {
+for (const name of ['half', 'dog', 'bird', 'reverse', 'crane']) {
   const source = readFileSync('examples/' + name + '.instructions.json', 'utf8')
   const { report, lesson } = compile(source)
   const trials = Array.from({ length: 10 }, () => {

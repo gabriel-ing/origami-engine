@@ -11,7 +11,8 @@
     "build": "tsc && node tools/schema.mjs",
     "test": "npm run build && node --test tests/*.test.mjs",
     "bench": "npm run build && node tools/benchmark.mjs",
-    "viewer": "npm run build && tsc -p viewer && node tools/viewer.mjs"
+    "viewer": "npm run build && tsc -p viewer && node tools/viewer.mjs",
+    "test:limits": "npm run build && node --test tests/limits.mjs"
   },
   "devDependencies": {
     "ajv": "^8.17.1",

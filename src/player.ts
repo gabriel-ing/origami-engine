@@ -1,7 +1,6 @@
-import { squash } from './kinematics.js'
+import { subdivide } from './references.js'
 import { deploy } from './wings.js'
-import { pleat } from './kinematics.js'
-import { square, petal, reverse } from './kinematics.js'
+import { square, petal, reverse, pleat, squash } from './kinematics.js'
 import { norm, sub } from './math.js'
 import { fail } from './error.js'
 import type { Engine } from './engine.js'
@@ -56,7 +55,7 @@ export function resolve(engine: Engine, source: Source) {
       ? { movingFaces: mesh.faces.filter((_, j) => cells[j].f.moving.has(i)).map((f) => f.id) }
       : {}),
     layers: [],
-    creases: m.creases.map((c, j) => ({
+    creases: subdivide(engine, m.creases).map((c, j) => ({
       ...c,
       id: m.id + '.crease' + (j || ''),
       sheet: 'paper',
