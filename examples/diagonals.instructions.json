@@ -1,0 +1,13 @@
+{
+  "format": "fold-instructions",
+  "version": "0.1",
+  "title": "Two diagonals",
+  "sheet": { "sizeMm": 150, "outside": "#B96851", "inside": "#F4F1E8", "up": "inside" },
+  "steps": [
+    { "id": "first", "op": "fold", "from": "nw", "to": "se", "text": "Bring the upper-left corner to the lower-right corner." },
+    { "id": "check", "op": "checkpoint", "text": "Check that the two corners meet and the coloured side faces up." },
+    { "id": "release", "op": "unfold", "of": "first", "text": "Open the sheet and keep the crease." },
+    { "id": "flip", "op": "turnOver", "axis": "y", "text": "Turn the sheet over from left to right." },
+    { "id": "second", "op": "fold", "from": "ne", "to": "sw", "text": "Bring the corner now at the upper left to the lower right." }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "format": "fold-instructions",
+  "version": "0.1",
+  "profile": "compound",
+  "title": "Traditional crane",
+  "sheet": { "sizeMm": 150, "outside": "#477698", "inside": "#FFF1D2", "up": "inside" },
+  "steps": [
+    { "id": "base", "op": "squareBase", "text": "Make the square base with its open corners towards you." },
+    { "id": "first", "op": "petalFold", "target": "base.front", "text": "Lift the front point and bring both sides to the centre." },
+    { "id": "over", "op": "turnOver", "axis": "y", "text": "Turn the model over." },
+    { "id": "second", "op": "petalFold", "target": "base.back", "text": "Repeat the petal fold on the other side." },
+    { "id": "home", "op": "turnOver", "axis": "y", "text": "Return to the first side." },
+    { "id": "bird", "op": "narrowPoints", "target": "base", "text": "Narrow both lower points on both sides." },
+    { "id": "neck", "op": "insideReverseFold", "target": "bird.left", "crease": "bird.leftRoot", "angleDeg": 135, "text": "Tuck the left point up between the layers." },
+    { "id": "tail", "op": "insideReverseFold", "target": "bird.right", "crease": "bird.rightRoot", "angleDeg": 135, "text": "Raise the tail on the other side." },
+    { "id": "head", "op": "insideReverseFold", "target": "neck.tip", "crease": "neck.headLine", "angleDeg": 75, "text": "Reverse the tip to form the beak." },
+    { "id": "wings", "op": "spreadWings", "target": "bird.wings", "angleDeg": 85, "text": "Lower each wing outwards." },
+    { "id": "body", "op": "openBody", "target": "bird.body", "gapMm": 6, "text": "Ease the wing roots apart to open the body." }
+  ]
+}
