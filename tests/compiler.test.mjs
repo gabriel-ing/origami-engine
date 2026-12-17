@@ -76,7 +76,6 @@ test('strict schema, duplicate decoded keys, invalid operations and names', () =
     { code: 'E_SCHEMA' },
   )
   const crane = parse(read('crane'))
-  assert.throws(() => compile(crane), { code: 'E_SUBSET' })
   delete crane.profile
   assert.throws(() => compile(crane), { code: 'E_SCHEMA' })
 })

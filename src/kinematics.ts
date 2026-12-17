@@ -79,3 +79,42 @@ export function reverse(t: number, degrees: number, outside: boolean) {
     return [x + distance * dx, Math.abs(y) * c + distance * dy, -y * s]
   }
 }
+
+export type Bend = { root: number; degrees: number }
+export type Pleat = {
+  kind: 'coupled'
+  joint: 'pleat'
+  side: number
+  bends: Bend[]
+  reference: Vec[]
+}
+
+/** A chain of inversions in a pleated packet. Coordinates are measured on
+ * the straight pre-inversion spine. Each reflected sector reverses the
+ * transverse direction for the next sector. */
+export function pleat(t: number, m: Pleat) {
+  const h = Math.PI * Math.min(t, 1 - t),
+    c = t === 0.5 ? 0 : Math.cos(h),
+    s = Math.sin(h)
+  let theta = 0
+  const changes = m.bends.map(({ root, degrees }, i) => {
+    const slope = Math.tan((degrees * Math.PI) / 360)
+    const old = theta
+    if (i < m.bends.length - 1 || t > 0.5) theta += (i % 2 ? -1 : 1) * 2 * Math.atan(slope * c)
+    return { root, slope, dx: Math.cos(theta) - Math.cos(old), dy: Math.sin(theta) - Math.sin(old) }
+  })
+  return (uv: [number, number], p: Vec, i: number): Vec => {
+    const [u, v] = uv
+    if (m.side * (u - v) <= 0 || Math.abs(u - v) < 1e-10) return p
+    const [x, y] = m.reference[i],
+      width = m.side * x
+    let down = -y,
+      out = width * c
+    for (const { root, slope, dx, dy } of changes) {
+      const length = Math.max(0, -y - root - width / slope)
+      down += length * dx
+      out += length * dy
+    }
+    return [m.side * out, -down, Math.sign(u + v) * width * s]
+  }
+}

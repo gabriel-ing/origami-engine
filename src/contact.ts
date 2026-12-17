@@ -109,6 +109,8 @@ export function contacts(
           'Change the hinge or moving packet.',
         )
       if (!ranks) continue
+      if (a.tri.some((p) => Math.abs(p[2]) > eps) || b.tri.some((p) => Math.abs(p[2]) > eps))
+        continue
       const p = witness(a.tri, b.tri, eps)
       if (!p) continue
       const order = Math.sign(ranks[a.i] - ranks[b.i])

@@ -1,3 +1,4 @@
+import { narrow } from './packet.js'
 import { reverse } from './kinematics.js'
 import { incidence } from './chart.js'
 import type { Panel } from './chart.js'
@@ -59,6 +60,7 @@ export function lift(e: Engine, id: string) {
 }
 
 export function expand(s: Step, back: boolean): Step[] {
+  if (s.op === 'narrowPoints') return distribute(s, narrow(s))
   if (s.op !== 'squareBase' && s.op !== 'petalFold') return [s]
   const result: Step[] = []
   function guide(
@@ -106,6 +108,9 @@ export function expand(s: Step, back: boolean): Step[] {
     )
   }
   result.push({ ...s })
+  return distribute(s, result)
+}
+function distribute(s: Step, result: Step[]) {
   if (s.durationMs !== undefined) {
     const ms = Math.floor(s.durationMs / result.length)
     if (ms < 1400)

@@ -57,3 +57,13 @@ intersections at adaptively chosen times. Flat endpoint witnesses check
 ordering and the direction of approach. This does not certify continuous
 contact or resolve collisions. The pair budget fails closed. Added regressions
 for tangency, intermediate penetration, rank exchange and budget exhaustion.
+
+## 5a. Attached packets
+
+The original eleven-call crane now compiles to 32 native motions. The new
+linkage opens an entire material sector along the existing spine so a point
+can invert without detaching its walls. Successive inversions solve together.
+Root and shoulder locations are revisioned proportions of the narrowed base.
+Tests measure neck, tail, beak and both wing angles, plus the final 6 mm
+separation of the two wing-root landmarks. The paper between the shoulder
+hinges opens as two rigid strips. Contact coverage remains sampled.

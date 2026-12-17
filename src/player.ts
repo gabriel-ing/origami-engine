@@ -1,3 +1,5 @@
+import { deploy } from './wings.js'
+import { pleat } from './kinematics.js'
 import { square, petal, reverse } from './kinematics.js'
 import { norm, sub } from './math.js'
 import { fail } from './error.js'
@@ -80,6 +82,11 @@ export type Mesh = Lesson['geometry']['meshes'][number]
 export function sample(mesh: Mesh, op: Operation, t: number) {
   if (!(t >= 0 && t <= 1)) throw RangeError('Progress outside [0,1]')
   if (op.kind === 'coupled') {
+    if (op.joint === 'wings') return deploy(op, t)
+    if (op.joint === 'pleat') {
+      const solve = pleat(t, op)
+      return mesh.vertices.map((v, i) => solve(v.uvMm, op.startPositionsMm[i], i))
+    }
     if (op.joint === 'reverse') {
       const solve = reverse(t, op.degrees, op.outside)
       return mesh.vertices.map((v) => solve([...v.uvMm, 0]))

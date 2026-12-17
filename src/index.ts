@@ -1,3 +1,5 @@
+import { wings } from './wings.js'
+import { Packets } from './packet.js'
 import { check } from './check.js'
 import { collapse, lift, expand, invert } from './recipes.js'
 import type { Step } from './source.js'
@@ -40,9 +42,18 @@ export function compile(input: unknown) {
   let base = '',
     back = false,
     baseIndex = -1
+  let packets: Packets | undefined
   const done = new Set<string>()
   source.steps.forEach((author, i) => {
     try {
+      const prev = engine.motions.at(-1)
+      if (
+        prev?.kind === 'coupled' &&
+        prev.joint === 'wings' &&
+        author.op !== 'openBody' &&
+        author.op !== 'checkpoint'
+      )
+        fail('E_SUBSET', 'Only body opening or a checkpoint may follow spread wings.')
       if (author.op === 'squareBase') {
         if (i !== 0 || source.sheet.up !== 'inside')
           fail('E_TARGET', 'Start with inside up and an open square.', 'Place squareBase first.')
@@ -65,6 +76,13 @@ export function compile(input: unknown) {
           )
       }
       if (author.op === 'fold' || (author.op === 'turnOver' && author.axis !== 'y')) base = ''
+      if (
+        author.op === 'narrowPoints' &&
+        (!base || author.target !== base || done.size !== 2 || back || packets)
+      )
+        fail('E_REF', 'Narrowing requires both completed petals with the first side up.')
+      if (author.op === 'fold' || author.op === 'unfold' || author.op === 'turnOver')
+        packets = undefined
       for (const s of expand(author, back)) {
         if (steps.length >= 500)
           fail('E_OUTPUT', 'Too many teaching steps.', 'Reduce the lesson to 500 expanded steps.')
@@ -72,9 +90,19 @@ export function compile(input: unknown) {
         sourceMap.push({ id: s.id, parent: author.id, path: '/steps/' + i })
 
         switch (s.op) {
+          case 'spreadWings':
+          case 'openBody': {
+            if (!packets || s.target !== packets.id + (s.op === 'spreadWings' ? '.wings' : '.body'))
+              fail('E_REF', 'Missing wing pair or body.', 'Use a narrowed base.', '/target')
+            if (s.op === 'spreadWings') wings(engine, s.id, s.angleDeg)
+            else wings(engine, s.id, 0, s.gapMm)
+            recipes[s.op] = '1'
+            break
+          }
           case 'insideReverseFold':
           case 'outsideReverseFold':
-            invert(engine, s)
+            if (packets) packets.invert(engine, s)
+            else invert(engine, s)
             recipes[s.op] = '1'
             break
           case 'squareBase':
@@ -109,6 +137,11 @@ export function compile(input: unknown) {
           default:
             fail('E_SUBSET', s.op + ' has no verified motion.', 'Use a supported operation.', '/op')
         }
+      }
+      if (author.op === 'narrowPoints') {
+        packets = new Packets(author.id, engine)
+        recipes.narrowPoints = '1'
+        base = ''
       }
     } catch (error) {
       if (error instanceof FoldError) {
