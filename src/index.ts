@@ -1,3 +1,4 @@
+import { check } from './check.js'
 import { collapse, lift, expand, invert } from './recipes.js'
 import type { Step } from './source.js'
 import { Engine } from './engine.js'
@@ -125,7 +126,7 @@ export function compile(input: unknown) {
     meshes: [mesh],
   } = lesson.geometry
   const report = {
-    contact: 'unchecked',
+    ...check(lesson, engine),
     recipes,
     sourceMap,
     targetsMm: Object.fromEntries(engine.targetErrors),

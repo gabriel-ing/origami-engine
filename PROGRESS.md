@@ -48,3 +48,12 @@ iteration for these symmetric cases. The bird lesson exercises 21 motions.
 use an explicit native format while the external sampled player contract is
 unverified. The crane still stops at narrowPoints. Applying the isolated
 reverse mechanism to an attached bird-base packet would break the attachments.
+
+## 4. Sampled verification
+
+Each build checks area, panel edge and diagonal strain, hinge attachments,
+step boundaries and alignment. A sweep over triangle bounds tests transverse
+intersections at adaptively chosen times. Flat endpoint witnesses check
+ordering and the direction of approach. This does not certify continuous
+contact or resolve collisions. The pair budget fails closed. Added regressions
+for tangency, intermediate penetration, rank exchange and budget exhaustion.

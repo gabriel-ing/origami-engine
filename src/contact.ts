@@ -1,0 +1,128 @@
+import { add, sub, mix, norm, cross, dot, unit, mul, orient } from './math.js'
+import type { Vec } from './math.js'
+import { fail } from './error.js'
+
+function bounds(tri: Vec[]) {
+  const [a, b, c] = tri
+  const low = [0, 1, 2].map((i) => Math.min(a[i], b[i], c[i]))
+  const high = [0, 1, 2].map((i) => Math.max(a[i], b[i], c[i]))
+  const n = unit(cross(sub(b, a), sub(c, a)))
+  return { tri, low, high, n }
+}
+type Box = ReturnType<typeof bounds>
+function slice(a: Box, b: Box, axis: Vec, eps: number) {
+  const distances = a.tri.map((p) => dot(sub(p, b.tri[0]), b.n))
+  if (Math.min(...distances) >= -eps || Math.max(...distances) <= eps) return
+  const values: number[] = []
+  distances.forEach((d, i) => {
+    const j = (i + 1) % 3,
+      e = distances[j]
+    if (d === 0) values.push(dot(a.tri[i], axis))
+    if (d * e < 0) values.push(dot(mix(a.tri[i], a.tri[j], d / (d - e)), axis))
+  })
+  return [Math.min(...values), Math.max(...values)]
+}
+
+/** Test intersection of both relative interiors. Shared edges, tangent
+ * contacts and coplanar overlaps cannot pass the strict straddling tests. */
+function penetrates(a: Box, b: Box, eps: number) {
+  const axis = cross(a.n, b.n)
+  if (norm(axis) < 1e-12) return false
+  const u = unit(axis),
+    x = slice(a, b, u, eps)
+  if (!x) return false
+  const y = slice(b, a, u, eps)
+  return !!y && Math.min(x[1], y[1]) - Math.max(x[0], y[0]) > eps
+}
+export function transverse(a: Vec[], b: Vec[], eps: number) {
+  return penetrates(bounds(a), bounds(b), eps)
+}
+
+/** Interior witness of positive-area overlap in the flat working plane.
+ * Clip against all three oriented half-planes, then average the vertices. */
+function witness(a: Vec[], b: Vec[], eps: number) {
+  let poly = a
+  const sign = Math.sign(orient(b[0], b[1], b[2]))
+  for (let i = 0; i < 3 && poly.length; i++) {
+    const x = b[i],
+      y = b[(i + 1) % 3]
+    const next: Vec[] = []
+    poly.forEach((p, j) => {
+      const q = poly[(j + 1) % poly.length]
+      const u = sign * orient(x, y, p),
+        v = sign * orient(x, y, q)
+      if (u >= 0) next.push(p)
+      if (u * v < 0) next.push(mix(p, q, u / (u - v)))
+    })
+    poly = next
+  }
+  if (poly.length < 3) return
+  const center = mul(poly.reduce(add), 1 / poly.length)
+  if (
+    [a, b].some((tri) =>
+      tri.some((p, i) => {
+        const q = tri[(i + 1) % 3]
+        return Math.abs(orient(p, q, center)) <= eps * norm(sub(q, p))
+      }),
+    )
+  )
+    return
+  return center
+}
+
+function height([a, b, c]: Vec[], ids: number[], pose: Vec[], p: Vec) {
+  const w = orient(a, b, c)
+  return (
+    (orient(p, b, c) * pose[ids[0]][2] +
+      orient(a, p, c) * pose[ids[1]][2] +
+      orient(a, b, p) * pose[ids[2]][2]) /
+    w
+  )
+}
+export function contacts(
+  tris: number[][],
+  pose: Vec[],
+  eps: number,
+  budget: { pairs: number },
+  ranks?: number[],
+  near?: Vec[],
+) {
+  const boxes = tris
+    .map((ids, i) => ({ ...bounds(ids.map((j) => pose[j])), i }))
+    .sort((a, b) => a.low[0] - b.low[0])
+  for (let i = 0; i < boxes.length; i++) {
+    const a = boxes[i]
+    for (let j = i + 1; j < boxes.length; j++) {
+      const b = boxes[j]
+      if (b.low[0] > a.high[0] + eps) break
+      if (--budget.pairs < 0)
+        fail(
+          'E_INDETERMINATE',
+          'Contact pair budget exhausted.',
+          'Reduce the number of steps or crossing creases.',
+        )
+      if (a.low.some((v, k) => v > b.high[k] + eps || a.high[k] < b.low[k] - eps)) continue
+      if (penetrates(a, b, eps))
+        fail(
+          'E_CONTACT',
+          'Faces f' + a.i + ' and f' + b.i + ' intersect.',
+          'Change the hinge or moving packet.',
+        )
+      if (!ranks) continue
+      const p = witness(a.tri, b.tri, eps)
+      if (!p) continue
+      const order = Math.sign(ranks[a.i] - ranks[b.i])
+      if (!order)
+        fail('E_LAYER_ENCODING', 'Unordered overlap between f' + a.i + ' and f' + b.i + '.')
+      if (near) {
+        const dz = height(a.tri, tris[a.i], near, p) - height(b.tri, tris[b.i], near, p)
+        if (order * dz < -eps)
+          fail(
+            'E_LAYER_CYCLE',
+            'Landing order contradicts motion of f' + a.i + ' and f' + b.i + '.',
+            'Check the direction of the moving layers.',
+          )
+      }
+    }
+  }
+}
