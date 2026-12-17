@@ -1,0 +1,138 @@
+import { cross, sub, unit, orient, dot, norm } from '../dist/math.js'
+import type { Lesson, Operation, Vec, UV } from '../dist/index.js'
+
+export interface View {
+  fit: boolean
+  fast: boolean
+  yaw: number
+  pitch: number
+  zoom: number
+  map: boolean
+  wire: boolean
+  creases: boolean
+  layer: string
+  inside: string
+  outside: string
+}
+
+const rgb = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16))
+function onCrease(p: UV, [a, b]: [UV, UV], eps: number) {
+  const u = sub([...p, 0], [...a, 0]),
+    v = sub([...b, 0], [...a, 0])
+  return (
+    Math.abs(cross(u, v)[2]) <= eps * norm(v) && dot(u, v) >= -eps && dot(u, v) <= dot(v, v) + eps
+  )
+}
+
+/** Orthographic software depth buffer. Signed layer order resolves true
+ * depth ties, without shifting a single physical or displayed vertex. */
+export function render(
+  canvas: HTMLCanvasElement,
+  lesson: Lesson,
+  op: Operation,
+  t: number,
+  pose: Vec[],
+  view: View,
+) {
+  const {
+    meshes: [mesh],
+    operations,
+  } = lesson.geometry
+  const ctx = canvas.getContext('2d')!
+  const scale = view.fast
+    ? 1
+    : Math.max(1, Math.min(2, Math.sqrt(3000000 / (canvas.clientWidth * canvas.clientHeight))))
+  const w = Math.max(1, Math.floor(canvas.clientWidth * scale)),
+    h = Math.max(1, Math.floor(canvas.clientHeight * scale))
+  if (canvas.width !== w || canvas.height !== h) {
+    canvas.width = w
+    canvas.height = h
+  }
+  const image = ctx.createImageData(w, h),
+    depth = new Float64Array(w * h).fill(-Infinity),
+    order = new Float64Array(w * h)
+  const ca = Math.cos(view.yaw),
+    sa = Math.sin(view.yaw),
+    cb = Math.cos(view.pitch),
+    sb = Math.sin(view.pitch)
+  const side = lesson.sheets[0].widthMm,
+    k = (Math.min(w, h) * 0.72 * view.zoom) / side
+  const vertices = mesh.vertices.map(({ uvMm }, i): Vec => {
+    const [x, y, z] = pose[i]
+    const xx = ca * x + sa * z,
+      zz = ca * z - sa * x
+    return view.map
+      ? [k * uvMm[0] + w / 2, h / 2 - k * uvMm[1], 0]
+      : [w / 2 + k * xx, h / 2 - k * (cb * y - sb * zz), k * (sb * y + cb * zz)]
+  })
+  if (view.fit && !view.map) {
+    const extents = [0, 1].map((i) => [
+      Math.min(...vertices.map((v) => v[i])),
+      Math.max(...vertices.map((v) => v[i])),
+    ])
+    const k =
+      Math.min(...extents.map(([a, b], i) => ((i ? h : w) * 0.76) / Math.max(1, b - a))) * view.zoom
+    for (const v of vertices)
+      for (const i of [0, 1])
+        v[i] = (v[i] - (extents[i][0] + extents[i][1]) / 2) * k + (i ? h : w) / 2
+  }
+  const marks = operations
+    .slice(0, operations.indexOf(op) + (t === 1 ? 1 : 0))
+    .flatMap((o) => o.creases)
+  const ranks = t === 1 ? op.endLayerHint.ranks : op.startLayerHint.ranks
+  const outside = rgb(view.outside),
+    inside = rgb(view.inside)
+  mesh.faces.forEach(({ vertices: ids }, j) => {
+    if (view.layer !== '' && ranks[j] !== Number(view.layer)) return
+    const [a, b, c] = ids.map((i) => vertices[i])
+    const det = orient(a, b, c)
+    if (Math.abs(det) < 1e-8) return
+    const current = unit(cross(sub(b, a), sub(c, a)))
+    const start = ids.map((i) => op.startPositionsMm[i])
+    const sign =
+      t === 1
+        ? Math.sign(orient(...(ids.map((i) => pose[i]) as [Vec, Vec, Vec])))
+        : Math.sign(orient(start[0], start[1], start[2]))
+    const layer = ranks[j] * sign * Math.sign(-det)
+    const color = det < 0 === (lesson.metadata.materialOutside === 'A') ? outside : inside
+    const light = view.map ? 1 : 0.55 + 0.53 * Math.abs(dot(current, [0.4, -0.25, 0.88]))
+    const channels = color.map((v) => v * light)
+    const minX = Math.max(0, Math.floor(Math.min(a[0], b[0], c[0]))),
+      maxX = Math.min(w - 1, Math.ceil(Math.max(a[0], b[0], c[0])))
+    const minY = Math.max(0, Math.floor(Math.min(a[1], b[1], c[1]))),
+      maxY = Math.min(h - 1, Math.ceil(Math.max(a[1], b[1], c[1])))
+    const stroke = [a, b, c].map((p, i) => {
+      const next = (i + 1) % 3,
+        q = [a, b, c][next]
+      const u = mesh.vertices[ids[i]].uvMm,
+        v = mesh.vertices[ids[next]].uvMm
+      const boundary = u.some((x, k) => x === v[k] && Math.abs(x) === side / 2)
+      const marked =
+        view.creases &&
+        marks.some((m) => onCrease(u, m.segmentMm, 1e-7) && onCrease(v, m.segmentMm, 1e-7))
+      return boundary || view.wire || marked
+        ? (scale * (boundary ? 1 : 0.68) * Math.hypot(q[0] - p[0], q[1] - p[1])) / Math.abs(det)
+        : 0
+    })
+    for (let y = minY; y <= maxY; y++)
+      for (let x = minX; x <= maxX; x++) {
+        const u = ((x - a[0]) * (c[1] - a[1]) - (y - a[1]) * (c[0] - a[0])) / det
+        const v = ((b[0] - a[0]) * (y - a[1]) - (b[1] - a[1]) * (x - a[0])) / det
+        const r = 1 - u - v
+        if (u < -1e-9 || v < -1e-9 || r < -1e-9) continue
+        const d = a[2] * r + b[2] * u + c[2] * v,
+          pos = x + y * w
+        if (d < depth[pos] - 1e-7 || (Math.abs(d - depth[pos]) <= 1e-7 && layer < order[pos]))
+          continue
+        depth[pos] = d
+        order[pos] = layer
+        const factor =
+          v < stroke[0] || r < stroke[1] || u < stroke[2] ? (view.wire ? 0.5 : 0.73) : 1
+        image.data[4 * pos] = channels[0] * factor
+        image.data[4 * pos + 1] = channels[1] * factor
+        image.data[4 * pos + 2] = channels[2] * factor
+        image.data[4 * pos + 3] = 255
+      }
+  })
+  ctx.putImageData(image, 0, 0)
+}

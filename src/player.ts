@@ -23,6 +23,12 @@ export function resolve(engine: Engine, source: Source) {
   }
   const hint = (i: number) => ({ axis: [0, 0, 1] as Vec, ranks: cells.map(({ f }) => f.ranks[i]) })
   const headings: Record<string, string> = {
+    squareBase: 'Collapse the square base',
+    petalFold: 'Lift the petal',
+    insideReverseFold: 'Inside reverse fold',
+    outsideReverseFold: 'Outside reverse fold',
+    spreadWings: 'Spread the wings',
+    openBody: 'Open the body',
     fold: 'Fold the paper',
     unfold: 'Open the fold',
     checkpoint: 'Check the layers',

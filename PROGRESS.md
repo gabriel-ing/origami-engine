@@ -67,3 +67,11 @@ Root and shoulder locations are revisioned proportions of the narrowed base.
 Tests measure neck, tail, beak and both wing angles, plus the final 6 mm
 separation of the two wing-root landmarks. The paper between the shoulder
 hinges opens as two rigid strips. Contact coverage remains sampled.
+
+## 5b. Offline viewer
+
+The viewer build emits one HTML file with its worker, validator and seven
+lessons embedded. A Chromium run with networking disabled exercised the
+crane, playback, inspection flip, UV map, a local JSON file and recovery from
+invalid input. The viewer uses the exported evaluator and a separate
+orthographic depth buffer. Coplanar ties use transported ranks.
