@@ -79,7 +79,7 @@ test('strict schema, duplicate decoded keys, invalid operations and names', () =
   delete crane.profile
   assert.throws(() => compile(crane), { code: 'E_SCHEMA' })
 })
-for (const name of ['diagonals', 'half', 'dog', 'envelope'])
+for (const name of ['diagonals', 'half', 'dog', 'envelope', 'heart'])
   test(name + ' scrubs both ways with shared seams', () => {
     const {
       lesson: {
@@ -119,4 +119,26 @@ test('strict requests reject insufficient evidence or incompatible output', () =
   })
   assert.equal(compile(doc, { output: 'fold-spec' }).lesson.format, 'fold-spec')
   assert.throws(() => compile({ ...doc, profile: 'unknown' }), { code: 'E_UNSUPPORTED_PROFILE' })
+})
+
+test('paper heart finishes flat with a central notch and two matching lobes', () => {
+  const { lesson } = compile(read('heart'), { output: 'fold-spec' })
+  const {
+    meshes: [mesh],
+    operations,
+  } = lesson.geometry
+  const pose = sample(mesh, operations.at(-1), 1)
+  assert.ok(pose.every(([, , z]) => Math.abs(z) < 1e-7))
+  // Outline landmarks in millimetres on the 200 mm sheet.
+  for (const [x, y] of [
+    [0, -30],
+    [0, 40],
+    [20, 60],
+    [40, 60],
+    [55, 45],
+    [55, 25],
+  ]) {
+    for (const side of [-1, 1])
+      assert.ok(pose.some(([u, v]) => Math.hypot(u - side * x, v - y) < 1e-7))
+  }
 })

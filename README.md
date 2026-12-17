@@ -22,12 +22,14 @@ error and the original request ID.
 
 Try the [half fold](examples/half.instructions.json), [diagonals](examples/diagonals.instructions.json),
 [dog face](examples/dog.instructions.json) and [envelope](examples/envelope.instructions.json).
+The [paper heart](examples/heart.instructions.json) combines a turnover with
+valley and mountain folds in 12 steps.
 The [crane](examples/crane.instructions.json) expands to 32 native motions.
 
 ## Offline viewer
 
 Run `npm run viewer` and open `site/index.html` directly in a browser. The
-file includes the compiler worker, player and eight examples. **Open JSON**
+file includes the compiler worker, player and nine examples. **Open JSON**
 accepts source instructions and this engine's single-sheet exports from
 **Save lesson**. These use `.fold.json` for rigid and hinge motions or
 `.engine.json` for lessons with coupled motions. Files over 12 MB are rejected.

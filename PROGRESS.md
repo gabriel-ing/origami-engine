@@ -101,3 +101,8 @@ timeline and compares the exported bytes. Failed imports preserve the
 selected file, frame, timeline and report. A delayed file read cannot
 replace a more recent selection. All 27 regular tests and the browser
 test pass. Contact checks remain sampled.
+
+## Roadmap
+
+- [ ] Add optional direction arrows to teaching steps so learners can see
+  which part of the paper moves and where it lands.
