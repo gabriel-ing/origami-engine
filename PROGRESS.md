@@ -1,4 +1,17 @@
-# Technical audit and implementation plan
+# Implementation history and roadmap
+
+## Current status
+
+The offline viewer includes nine lessons, including the 12-step paper heart
+and 32-motion crane. It supports both saved lesson formats, five render
+styles and adjustable visual edge thickness. See the [guides](docs/README.md)
+for current usage. The milestones below describe the state at each stage.
+
+Contact checks are sampled. Continuous certification and export of coupled
+motions to an unmodified Fold Studio reader remain open. The opt-in
+[limits tests](tests/limits.mjs) track both gaps.
+
+## Original technical audit
 
 Baseline 2ff5e21. The diagonal fixture and player test define the wire contract.
 The prototype bakes in a four-triangle fan, one pending inverse and a whole-sheet
@@ -46,7 +59,7 @@ isolated inside/outside reverse folds. Analytic constraints replace numerical
 iteration for these symmetric cases. The bird lesson exercises 21 motions.
 16 test groups pass including 81 samples per coupled motion. Coupled operations
 use an explicit native format while the external sampled player contract is
-unverified. The crane still stops at narrowPoints. Applying the isolated
+unverified. At this milestone the crane stopped at narrowPoints. Applying the isolated
 reverse mechanism to an attached bird-base packet would break the attachments.
 
 ## 4. Sampled verification
@@ -101,6 +114,14 @@ timeline and compares the exported bytes. Failed imports preserve the
 selected file, frame, timeline and report. A delayed file read cannot
 replace a more recent selection. All 27 regular tests and the browser
 test pass. Contact checks remain sampled.
+
+## Viewer controls and examples
+
+The ninth example, [Paper heart](examples/heart.instructions.json), uses
+core moves. Offline browser checks cover its saved lesson alongside the
+crane and two diagonals. Natural paper, Soft matte, Metallic foil, Ink
+diagram and Original share the same evaluator. The edge slider draws a
+rim in screen pixels and leaves poses, contacts and exports unchanged.
 
 ## Roadmap
 

@@ -13,6 +13,7 @@ const input = (id: string) => $(id) as HTMLInputElement
 const canvas = document.querySelector('canvas')!
 const url = URL.createObjectURL(new Blob([WORKER], { type: 'text/javascript' }))
 const style = select('style')
+const thickness = input('thickness')
 style.replaceChildren(...Object.entries(styles).map(([value, label]) => new Option(label, value)))
 let local = ''
 let current = '0'
@@ -65,10 +66,11 @@ function draw() {
     )
     if (previous && ranks.includes(Number(previous))) layer.value = previous
   }
-  style.disabled = map
+  style.disabled = thickness.disabled = map
   render(canvas, lesson, op, t, sample(lesson.geometry.meshes[0], op, t), {
     fit,
     style: style.value as Style,
+    thickness: thickness.valueAsNumber,
     fast: playing || dragging,
     yaw,
     pitch,
@@ -235,8 +237,12 @@ $('uv').onclick = () => {
 $('time').oninput = () => seek(input('time').valueAsNumber)
 $('step').onchange = () => seek(Number(select('step').value))
 style.onchange = draw
+thickness.oninput = () => {
+  $('edgeWidth').textContent = thickness.value + ' px'
+  draw()
+}
 for (const name of ['outside', 'inside', 'wire', 'creases', 'layer']) $(name).oninput = draw
-for (const target of [canvas, input('time')]) {
+for (const target of [canvas, input('time'), thickness]) {
   target.onpointerdown = (e) => {
     target.setPointerCapture(e.pointerId)
     dragging = true

@@ -1,0 +1,115 @@
+# Write a lesson
+
+Save this as `half.instructions.json` and use **Open JSON** in the
+[offline viewer](README.md). The right edge lands on the left edge.
+
+```json
+{
+  "format": "fold-instructions",
+  "version": "0.1",
+  "title": "Half fold",
+  "sheet": {
+    "sizeMm": 150,
+    "outside": "#285BA4",
+    "inside": "#FFF4D8",
+    "up": "inside"
+  },
+  "steps": [
+    {
+      "id": "half",
+      "op": "fold",
+      "from": "east",
+      "to": "west",
+      "text": "Bring the right edge to the left edge."
+    }
+  ]
+}
+```
+
+Try changing `to` to `center`. The crease moves halfway between the
+right edge and the centre. Update `text` to match the new move. The engine
+uses the structured fields for geometry and displays the text to the learner.
+
+## File rules
+
+- Use one square sheet, 1 to 10,000 mm per side. Use six-digit hex colours
+  and choose which pigment faces up with `inside` or `outside`.
+- The default profile is `core`. Add `"profile": "compound"` at the document
+  root to use recipes. Both profiles accept the core moves.
+- Give every step an `id`, `op` and nonblank `text`. A step can have a
+  custom `title`. IDs start with a lowercase letter and can contain up to
+  48 ASCII letters, digits or underscores in total. Avoid built-in point
+  names and duplicate IDs.
+- Use 1–500 steps. The 500-step limit also applies after recipe expansion.
+  A motion defaults to 2,200 ms. Optional `durationMs` is an integer from
+  1,400 to 60,000. An explicit recipe duration is split across its steps,
+  each of which needs at least 1,400 ms.
+- The [schema](../schema/instructions.schema.json) lists accepted fields.
+  Unknown fields fail validation. Render style and edge thickness are viewer
+  settings. Keep them out of the JSON.
+
+## Points move with the paper
+
+A point is a place on the original sheet. In a pair `[u, v]`, both numbers
+range from 0 to 1. Start at the bottom left, increase `u` to move right
+and `v` to move up. The compiler finds the current position of that material
+before each fold. After a left-to-right turnover, `ne` appears on the left.
+
+| Position on the original sheet | Names or coordinates |
+| --- | --- |
+| Corners clockwise from top left | `nw`, `ne`, `se`, `sw` |
+| Corner aliases in the same order | `topLeft`, `topRight`, `bottomRight`, `bottomLeft` |
+| Edge midpoints | `north`, `east`, `south`, `west` |
+| Centre | `center` or `[0.5, 0.5]` |
+| Quarter of the way across the bottom edge | `[0.25, 0]` |
+
+## Core moves
+
+| Operation | How to use it |
+| --- | --- |
+| `fold` | Set `from` and `to`. The sheet turns 180° around their perpendicular bisector. The default `direction` is `valley`. Use `mountain` to fold behind. The default `layers` is `all`. Use `exposed` to select an accessible connected flap. |
+| `unfold` | Set `of` to the most recent active fold ID. The inverse retains the crease. Undo dependent folds first. A turnover clears the undo history. |
+| `turnOver` | Use `axis` of `y` to swap left and right or `x` to swap top and bottom. |
+| `checkpoint` | Hold the previous pose for a reading step. Place it after a motion and omit `durationMs`. |
+
+The [dog face](../examples/dog.instructions.json) uses `face.tip` to lift
+the original moving point of the earlier `face` fold. The `exposed` option
+lets the nose lift separately. The [heart](../examples/heart.instructions.json)
+uses a turnover, then three mountain folds to shape the top and sides.
+
+## Compound moves
+
+These recipes support specific starting shapes. The names below come from
+the examples. If you rename a producing step, update its references too.
+
+| Operation | Supported construction |
+| --- | --- |
+| `squareBase` | Start the lesson with the inside facing up. A step named `base` establishes `base.front` and `base.back`. |
+| `petalFold` | Target `base.front`, turn over on `y`, then target `base.back`. Each call includes guide folds and releases. |
+| `narrowPoints` | Turn the completed bird base back to the first side and target `base`. The crane names this step `bird`. |
+| `insideReverseFold` | On the narrowed base, pair `bird.left` with `bird.leftRoot` or `bird.right` with `bird.rightRoot` as `target` and `crease`. A second bend can pair `neck.tip` with `neck.headLine`. Use `angleDeg` from 1 up to but excluding 180. |
+| `outsideReverseFold` | The isolated pocket supports both outside and inside reverses. First valley fold `south` to `north`, then use `pocket.packet` and `pocket.root` for a fold named `pocket`. Use `0.0001 ≤ angleDeg < 180`. |
+| `squashFold` | Valley fold `south` to `north`, then `east` to `west`. Target the second fold's `.flap`. |
+| `spreadWings` | Target `bird.wings` with `0 < angleDeg ≤ 90`. Only a checkpoint or body opening may follow. |
+| `openBody` | After spreading the wings, target `bird.body`. Give a positive `gapMm` within the available travel. The crane uses 6 mm. |
+
+The angle and gap limits are necessary conditions. Geometry and contact
+checks can still reject a move. Start with the [bird base](../examples/bird.instructions.json)
+or [crane](../examples/crane.instructions.json) to see the required order.
+The crane expands 11 authored steps into 32 motions.
+
+## Example files
+
+| Lesson | What to inspect |
+| --- | --- |
+| [Half fold](../examples/half.instructions.json) | A single point-to-point fold |
+| [Two diagonals](../examples/diagonals.instructions.json) | Checkpoint, inverse, turnover and a retained crease |
+| [Envelope](../examples/envelope.instructions.json) | Four corner folds and reopening the final flap |
+| [Dog face](../examples/dog.instructions.json) | A named tip and an exposed layer |
+| [Paper heart](../examples/heart.instructions.json) | Symmetric folds using material coordinates |
+| [Inside reverse](../examples/reverse.instructions.json) | Isolated pocket and root |
+| [Squash fold](../examples/squash.instructions.json) | A quarter-sheet pocket |
+| [Bird base](../examples/bird.instructions.json) | Two petal folds separated by a turnover |
+| [Traditional crane](../examples/crane.instructions.json) | Attached packets, wings and body opening |
+
+For diagnostic codes and export choices, see [Compile and replay](engine.md).

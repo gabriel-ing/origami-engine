@@ -1,9 +1,9 @@
 # Origami Engine
 ## Fold instruction language and compiler · Draft 0.1
 
-**Decision for review** · Authors describe moves on a sheet of paper. A compiler resolves the moves into a timed lesson that Fold Studio can replay from any step. Difficult geometry belongs in versioned, reusable recipes. A model author should be able to write a second crane without specifying a single triangle.
+**Decision for review** · Authors describe moves on a sheet of paper. A compiler resolves the moves into a timed lesson that the offline viewer can replay from any step. Difficult geometry belongs in versioned, reusable recipes. A model author should be able to write a second crane without specifying a single triangle.
 
-**Status** · This is a proposed contract. The repository includes a working diagonal-fold subset, an example that loads in Fold Studio, and a design example for the crane. The compound solver, general polygon splitting and collision certification are future work. “Must” identifies a conformance requirement for an implementation claiming the relevant profile.
+**Status** · This draft describes both implemented behaviour and design targets. The TypeScript compiler supports general flat folds and constrained compound recipes. The offline viewer replays all nine examples. Rigid and hinge motions can use Fold Studio output. Coupled motions require the native evaluator. Contact checks are sampled. See the [authoring guide](docs/authoring.md) and [compiler reference](docs/engine.md) for current support.
 
 ### 1. What an author writes
 
@@ -31,7 +31,8 @@ After the turnover, the original **ne** corner appears at the upper left. Its na
 |---|---|---|
 | `*.instructions.json` | Author | Named moves, sheet, colours, teaching text |
 | `*.fold.json` | Fold Studio | Resolved meshes, operations, layer hints and timed instruction ranges |
-| `*.report.json` | Author and test suite | Proposed validation result, discrepancies and coverage |
+| `*.engine.json` | Native viewer | Resolved lesson with coupled mechanisms |
+| `*.report.json` | Author and test suite | Compile or replay checks and sampled coverage |
 
 The source is authoritative. A player must be able to use the resolved lesson without the source, a network connection or access to the recipe library. A bare crease pattern does not determine a lesson timeline.
 
@@ -105,9 +106,9 @@ Outputs are `id.crease`, `id.flap` and `id.tip`. The last denotes the original `
 
 Keep the preceding pose, paper sides, crease history and ordering. Emit an instructional step with zero runs. A first-step checkpoint is invalid in the current player. Manual playback waits for acknowledgement. Continuous playback may apply the player's reading pause.
 
-### 5. Compound operations under design
+### 5. Compound operations
 
-The [crane example](examples/crane.instructions.json) is an authoring target. It illustrates 11 high-level calls. It is not a solved crane or a promise that the displayed parameters are feasible. The existing 44-step crane is a comparison fixture for future development.
+The [crane example](examples/crane.instructions.json) compiles 11 authored calls into 32 native motions. The following table describes the recipe contract. The current implementation supports [specific starting shapes and targets](docs/authoring.md#compound-moves).
 
 | Operation | Inputs and preconditions | Required outputs and behaviour |
 |---|---|---|
@@ -115,14 +116,16 @@ The [crane example](examples/crane.instructions.json) is an authoring target. It
 | `petalFold` | Accessible base flap as `target` | Establish and release both guide folds, then lift the tip and invert the side hinges together. Return `tip` and the two guide creases. Mark that base face complete |
 | `narrowPoints` | A base with both petals completed, first side uppermost | Narrow both sides and restore the starting orientation. Return `left`, `right`, `leftRoot`, `rightRoot`, `wings` and `body` |
 | `insideReverseFold` | A packet, a compatible root crease and `angleDeg` | Open a pocket, invert the point and close it inside. Return the resulting `tip` packet and, where defined by the recipe, `headLine` |
+| `outsideReverseFold` | Isolated half-sheet pocket, matching root and `angleDeg` | Invert the point on the outside of the pocket |
+| `squashFold` | Upper flap after south-to-north and east-to-west half folds | Open the pocket and flatten the rim along its guide |
 | `spreadWings` | Ordered wing pair and `angleDeg` | Rotate each wing outwards by the specified angle from its closed pose. Preserve its internal packet order and the body attachment |
 | `openBody` | Body region and positive `gapMm` | Increase the distance between the recipe's two wing-root landmarks to the requested final separation. Keep neck and tail supported |
 
-Angles are positive magnitudes in (0,180]. The recipe fixes the sign and the moving side. For a reverse fold the angle measures change in the root-to-tip direction in the packet's local profile plane. Constrain the direction, the root crease and the landing region together. Some angle and crease combinations have no solution. Reject them and identify the conflicting constraints. Do not silently move the crease.
+The schema accepts angles in (0,180]. Individual mechanisms enforce tighter bounds. The recipe fixes the sign and the moving side. For a reverse fold the angle measures change in the root-to-tip direction in the packet's local profile plane. Constrain the direction, the root crease and the landing region together. Some angle and crease combinations have no solution. Reject them and identify the conflicting constraints. Do not silently move the crease.
 
 **Recipe contract** · A versioned recipe declares typed inputs, required state, material landmarks, ordered substeps, moving and fixed regions, permitted contacts, solver constraints, outputs and measurable postconditions. The author selects a recipe. The recipe writer supplies the geometry. For example, the location of `neck.headLine` must come from a documented neck construction with a tested proportion. The word “neck” alone cannot determine it.
 
-**Teaching expansion** · A short author call can produce several visible instructions. Each child gets a deterministic local name such as `first.lift`, its own teaching text and a playback range. Retain the parent ID in a source map. Parent text introduces the move. For a duration override, distribute time by recipe weights. Reject a total too short for the player's per-step minimum. Emit at most 500 visible instructions after expansion.
+**Teaching expansion** · A short author call can produce several visible instructions. Each child gets a deterministic local name such as `first.lift`, its own teaching text and a playback range. Retain the parent ID in a source map. Parent text introduces the move. The current recipes divide an explicit duration evenly, assigning any remaining milliseconds to the first steps. Reject a total too short for the player's per-step minimum. Emit at most 500 visible instructions after expansion.
 
 #### Acceptance case for an inside reverse fold
 
@@ -144,7 +147,7 @@ Run contact checks across the full motion, including the open-to-invert transiti
 5. **Check playback.** Sample the actual exported interpolation at endpoints, key poses, interior points and contact events. Refine intervals until the required tolerances hold or report failure. Check material continuity across mesh changes.
 6. **Emit.** Write the player file, manifest of recipe versions, source map and validation report. Use stable tie-breaking, deterministic IDs and finite numbers. On error, leave the last successful build untouched.
 
-The prototype emits the player file only. The solver, adaptive sampling and report are requirements for the full implementation.
+The TypeScript implementation builds a fresh engine for each call. It uses analytic motions for supported mechanisms and adaptively samples the exported evaluator. It returns a lesson and a report with recipe revisions, a source map and metrics. Continuous contact certification remains a design target.
 
 ### 7. Paper identity and layer visibility
 
@@ -181,7 +184,7 @@ The compatibility target is the single-sheet reader in Fold Studio at revision `
 | Mesh | Stable mesh ID, sheet ID, vertices with original centred `uvMm`, faces with material vertex indices. Preserve shared indices within each operation |
 | Hinge | `startPositionsMm`, two-point `axisMm`, signed `angleDeg`, moving face IDs, start/end hints, crease segments in material space |
 | Rigid | Whole-mesh axis and rotation, optional translation, stack axis carried with the model |
-| Sampled | Increasing keys from 0 to 1, shared `positionsMm` and layer hints at each key. Use linear input interpolation and check the player's constraint projection |
+| Sampled (future target) | Increasing keys from 0 to 1, shared `positionsMm` and layer hints at each key. Use linear input interpolation and check the player's constraint projection |
 | Instruction | Stable ID, localised title and body, ordered runs referencing an operation and a range 0 ≤ from ≤ to ≤ 1. Empty runs hold the previous pose |
 
 Remeshing is permitted only at an operation boundary. Compare both charts at the union of their material vertices and intersections of material edges. For a multi-run instruction, crease visibility must follow the instant each fold is established. Until the target player handles intermediate marks, split such runs into separate teaching steps. Respect the current importer limits of 12,000,000 bytes, 500 steps, 2,000 vertices and 3,000 faces per mesh. Non-rigid sampled solves have a tighter limit of 500 vertices.
@@ -211,11 +214,12 @@ A full compiler returns a non-zero exit code and a structured diagnostic for inv
 | `E_STRAIN`, `E_SEAM`, `E_TARGET` | Metric violation, broken attachment or unreachable target |
 | `E_CONTACT`, `E_INDETERMINATE` | Illegal intersection or insufficient evidence to certify a path |
 | `E_LAYER_CYCLE`, `E_LAYER_ENCODING` | Contradictory local order or order unrepresentable by this player |
-| `E_UNSUPPORTED_PROFILE`, `E_SUBSET`, `E_OUTPUT` | Missing implementation, unsupported prototype move or invalid destination |
+| `E_UNSUPPORTED_PROFILE`, `E_SUBSET`, `E_OUTPUT` | Unsupported profile, unsupported move or invalid destination |
+| `E_LESSON` | Invalid or unsupported saved lesson |
 
 **Regression fixtures** · Compile the two-diagonal example twice and compare results. Replay forwards and backwards. Check the stationary seam, corner positions, retained first crease, the face visible after turning, and the second landing. Add crossed precreases, an exposed flap over a trapped flap, a deliberate layer cycle and a penetrating motion whose endpoints look valid. For the crane, check both square-base pockets, two petal folds, neck and tail separation, the beak and both wings from each side. Compare against geometric invariants and rendered material regions, never a screenshot alone.
 
-### 11. Implementation order
+### 11. Original implementation plan
 
 | Milestone | Exit condition |
 |---|---|
@@ -225,4 +229,4 @@ A full compiler returns a non-zero exit code and a structured diagnostic for inv
 | 3 · Coupled motion | A reverse fold and a body opening meet the phase postconditions. Deliberate intersections fail with reproducible diagnostics |
 | 4 · Author the crane | The short crane source generates a usable teaching sequence. No hand-edited positions, hard-coded crane branch in the player or unreported approximations |
 
-The highest-risk milestone is the first inside reverse fold. Prototype it on a single isolated pocket before adding more animal models. If the Fold Studio representation cannot encode a valid layer order, extend the player contract explicitly and version that change.
+The engine now supports isolated reverse folds and constrained packet inversions in the crane. Coupled output uses the native format. See [implementation history](PROGRESS.md) for current limitations and the roadmap.

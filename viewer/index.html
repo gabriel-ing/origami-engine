@@ -181,6 +181,15 @@
         justify-content: space-between;
         flex-wrap: wrap;
       }
+      #thickness {
+        flex: 1;
+        min-width: 70px;
+        width: 90px;
+      }
+      #edgeWidth {
+        min-width: 46px;
+        text-align: right;
+      }
       #style,
       #layer {
         max-width: 140px;
@@ -337,6 +346,11 @@
         <div class="row">
           <label for="style">Render style</label>
           <select id="style"></select>
+        </div>
+        <div class="row">
+          <label for="thickness">Edge thickness</label>
+          <input type="range" id="thickness" min="0" max="6" step="0.5" value="2" />
+          <output id="edgeWidth" for="thickness">2 px</output>
         </div>
         <div class="row">
           <label><input id="outside" type="color" /> Outside</label

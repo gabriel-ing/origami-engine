@@ -1,3 +1,4 @@
+import { drawEdges } from './edges.js'
 import { grain, lightFace, reflection, shadeLayers } from './styles.js'
 import type { Style } from './styles.js'
 import { cross, sub, unit, orient, dot, norm } from '../dist/math.js'
@@ -5,6 +6,7 @@ import type { Lesson, Operation, Vec, UV } from '../dist/index.js'
 
 export interface View {
   style: Style
+  thickness: number
   fit: boolean
   fast: boolean
   yaw: number
@@ -77,6 +79,7 @@ export function render(
       ? [k * uvMm[0] + w / 2, h / 2 - k * uvMm[1], 0]
       : [w / 2 + k * xx, h / 2 - k * (cb * y - sb * zz), k * (sb * y + cb * zz)]
   })
+  let edgeDepthScale = 1
   if (view.fit && !view.map) {
     const extents = [0, 1].map((i) => [
       Math.min(...vertices.map((v) => v[i])),
@@ -84,8 +87,9 @@ export function render(
     ])
     const k =
       Math.min(...extents.map(([a, b], i) => ((i ? h : w) * 0.76) / Math.max(1, b - a))) * view.zoom
+    // Preserve the original lighting. Edge geometry always needs uniform scaling.
+    if (!shaded) edgeDepthScale = k
     for (const v of vertices) {
-      // Keep the original rendering unchanged. Directional light needs a uniform scale.
       if (shaded) v[2] *= k
       for (const i of [0, 1])
         v[i] = (v[i] - (extents[i][0] + extents[i][1]) / 2) * k + (i ? h : w) / 2
@@ -197,5 +201,23 @@ export function render(
       style === 'matte' ? 0.36 : 0.62,
       view.fast,
     )
+  if (view.thickness > 0 && !view.map) {
+    if (edgeDepthScale !== 1) {
+      for (const v of vertices) v[2] *= edgeDepthScale
+      for (let i = 0; i < depth.length; i++) depth[i] *= edgeDepthScale
+    }
+    const outsideUp = lesson.metadata.materialOutside === 'A'
+    drawEdges(
+      image,
+      depth,
+      vertices,
+      mesh,
+      ranks,
+      view.layer,
+      view.thickness * scale,
+      outsideUp ? outside : inside,
+      outsideUp ? inside : outside,
+    )
+  }
   ctx.putImageData(image, 0, 0)
 }

@@ -2,7 +2,9 @@
 
 Compile material-point instructions into a single-sheet lesson for the
 offline viewer. Rigid and hinge motions also export to Fold Studio.
-Read [SPEC.md](SPEC.md) and [implementation status](PROGRESS.md).
+Start with the [viewer guide](docs/README.md), [authoring guide](docs/authoring.md)
+or [compiler reference](docs/engine.md). See the [draft spec](SPEC.md),
+[implementation history and roadmap](PROGRESS.md) and [repository guide](AGENTS.md).
 
 Install Node 22+ for development and run the following commands.
 
@@ -10,10 +12,11 @@ Install Node 22+ for development and run the following commands.
 npm ci
 npm test
 node tools/compile.mjs examples/dog.instructions.json dog.fold.json > dog.report.json
-node tests/player.mjs /path/to/fold-studio
+npm run viewer
 ```
 
-The last test requires a separate Fold Studio checkout. The compiler and
+The optional `node tests/player.mjs /path/to/fold-studio` importer test
+requires a separate Fold Studio checkout. The compiler and
 player data have no server dependency. Import compile from dist/index.js in
 a browser or post {id, source} to dist/worker.js as a module worker. Source
 can be a parsed object or JSON text. Pass text to detect duplicate keys.
@@ -39,7 +42,12 @@ default) adds fine grain and shadows between layers. Soft matte gives a
 smooth finish, Metallic foil adds moving highlights, Ink diagram emphasises
 fold lines, and Original restores the previous look. The style stays selected
 when switching lessons in the same session. It only affects the viewer, so
-saved lessons and reports stay unchanged. Material map uses flat colours.
+saved lessons and reports stay unchanged.
+
+Use **Edge thickness** to draw a visible rim from 0 to 6 px. The default
+is 2 px. Rotate the sheet to see the edge. This is a visual effect only.
+The solver still uses zero-thickness paper. **Material map** temporarily
+disables the style and thickness controls.
 
 Opening a saved lesson rechecks the mesh, timeline and sampled motions
 without requiring the source. **Save report** then exports a replay report.
