@@ -46,6 +46,13 @@ try {
   // Changing style redraws the current pose and leaves the camera and timeline alone.
   assert.equal(await page.inputValue('#style'), 'paper')
   const initial = await canvas()
+  const spacing = page.locator('#spacing')
+  assert.equal(await spacing.inputValue(), '35')
+  await spacing.press('Home')
+  assert.equal(await page.textContent('#gapWidth'), '0%')
+  assert.ok((await canvas()) !== initial)
+  await spacing.fill('35')
+  assert.ok((await canvas()) === initial)
   assert.equal(await page.inputValue('#thickness'), '2')
   const thickness = page.locator('#thickness')
   await thickness.press('Home')
@@ -65,13 +72,16 @@ try {
   await page.click('#uv')
   assert.ok(await page.isDisabled('#style'))
   assert.ok(await page.isDisabled('#thickness'))
+  assert.ok(await spacing.isDisabled())
   await page.click('#uv')
   assert.ok(await page.isEnabled('#style'))
   assert.ok(await page.isEnabled('#thickness'))
+  assert.ok(await spacing.isEnabled())
   assert.ok((await canvas()) === initial)
   const crane = await download('#save')
   assert.equal(crane.name, 'lesson.engine.json')
   await thickness.fill('3.5')
+  await spacing.fill('65')
   await page.selectOption('#style', 'foil')
   await page.selectOption('#example', { label: 'Paper heart' })
   await ready()
@@ -166,6 +176,41 @@ try {
   await ready()
   assert.equal(await page.textContent('#name'), 'Half fold')
   assert.equal(await page.textContent('#example option:checked'), 'half.instructions.json')
+  // Measure the actual separation of the two faces, independent of rims,
+  // shadows or colour. The unfolded sheet must stay exactly where it was.
+  await thickness.fill('0')
+  await page.click('#tilt')
+  const sheet = await canvas()
+  await spacing.press('Home')
+  assert.ok((await canvas()) === sheet)
+  await page.locator('#time').press('End')
+  await page.click('#tilt')
+  const saved = await download('#save')
+  const centreY = async (rank) => {
+    await page.selectOption('#layer', rank)
+    return page.locator('canvas').evaluate((c) => {
+      const { width, height } = c
+      const { data } = c.getContext('2d').getImageData(0, 0, width, height)
+      let sum = 0,
+        count = 0
+      for (let p = 0; p < width * height; p++) {
+        if (!data[4 * p + 3]) continue
+        sum += Math.floor(p / width)
+        count++
+      }
+      return (sum / count) * (c.clientHeight / height)
+    })
+  }
+  const gap = async () => (await centreY('1')) - (await centreY('0'))
+  assert.ok(Math.abs(await gap()) < 0.1)
+  await spacing.press('End')
+  assert.ok((await gap()) > 12)
+  await page.click('#flip')
+  assert.ok((await gap()) > 12)
+  await page.click('#top')
+  assert.ok(Math.abs(await gap()) < 0.1)
+  await page.selectOption('#layer', '')
+  assert.deepEqual((await download('#save')).buffer, saved.buffer)
   assert.deepEqual(errors, [])
   console.log('PASS: offline save, reopen, playback and recovery for both lesson formats.')
 } finally {

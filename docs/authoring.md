@@ -45,8 +45,8 @@ uses the structured fields for geometry and displays the text to the learner.
   1,400 to 60,000. An explicit recipe duration is split across its steps,
   each of which needs at least 1,400 ms.
 - The [schema](../schema/instructions.schema.json) lists accepted fields.
-  Unknown fields fail validation. Render style and edge thickness are viewer
-  settings. Keep them out of the JSON.
+  Unknown fields fail validation. Render style, layer spacing and edge thickness
+  are viewer settings. Keep them out of the JSON.
 
 ## Points move with the paper
 

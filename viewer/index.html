@@ -181,11 +181,13 @@
         justify-content: space-between;
         flex-wrap: wrap;
       }
+      #spacing,
       #thickness {
         flex: 1;
         min-width: 70px;
         width: 90px;
       }
+      #gapWidth,
       #edgeWidth {
         min-width: 46px;
         text-align: right;
@@ -285,6 +287,11 @@
           order: -1;
           flex-basis: 100%;
         }
+        #spacingRow {
+          padding-bottom: 10px;
+          margin-bottom: 16px;
+          border-bottom: 1px solid var(--line);
+        }
         #text {
           min-height: 0;
         }
@@ -310,7 +317,7 @@
         <div class="stage">
           <canvas aria-label="Paper model. Drag to orbit and scroll to zoom."></canvas>
           <div class="toolbar">
-            <button id="reset">Fit view</button><button id="top">Top</button
+            <button id="reset">Fit view</button><button id="top">Top</button><button id="tilt">Layers</button
             ><button id="flip">Other side</button><button id="uv">Material map</button>
           </div>
           <small id="status" role="status">Compiling and checking motion…</small>
@@ -346,6 +353,11 @@
         <div class="row">
           <label for="style">Render style</label>
           <select id="style"></select>
+        </div>
+        <div class="row" id="spacingRow">
+          <label for="spacing">Layer spacing</label>
+          <input type="range" id="spacing" min="0" max="100" step="1" value="35" />
+          <output id="gapWidth" for="spacing">35%</output>
         </div>
         <div class="row">
           <label for="thickness">Edge thickness</label>

@@ -13,8 +13,17 @@ const input = (id: string) => $(id) as HTMLInputElement
 const canvas = document.querySelector('canvas')!
 const url = URL.createObjectURL(new Blob([WORKER], { type: 'text/javascript' }))
 const style = select('style')
+const spacing = input('spacing')
 const thickness = input('thickness')
 style.replaceChildren(...Object.entries(styles).map(([value, label]) => new Option(label, value)))
+// Keep the spacing control in view with the model on narrow screens.
+const narrow = matchMedia('(max-width: 780px)')
+function placeSpacing() {
+  if (narrow.matches) $('count').before($('spacingRow'))
+  else style.parentElement!.after($('spacingRow'))
+}
+narrow.onchange = placeSpacing
+placeSpacing()
 let local = ''
 let current = '0'
 let request = 0
@@ -66,10 +75,11 @@ function draw() {
     )
     if (previous && ranks.includes(Number(previous))) layer.value = previous
   }
-  style.disabled = thickness.disabled = map
+  style.disabled = thickness.disabled = spacing.disabled = map
   render(canvas, lesson, op, t, sample(lesson.geometry.meshes[0], op, t), {
     fit,
     style: style.value as Style,
+    spacing: spacing.valueAsNumber,
     thickness: thickness.valueAsNumber,
     fast: playing || dragging,
     yaw,
@@ -218,6 +228,14 @@ $('top').onclick = () => {
   map = false
   draw()
 }
+$('tilt').onclick = () => {
+  yaw = -0.12
+  pitch = 1.35
+  map = false
+  fit = true
+  zoom = 0.9
+  draw()
+}
 $('flip').onclick = () => {
   yaw += Math.PI
   pitch = -pitch
@@ -237,12 +255,16 @@ $('uv').onclick = () => {
 $('time').oninput = () => seek(input('time').valueAsNumber)
 $('step').onchange = () => seek(Number(select('step').value))
 style.onchange = draw
+spacing.oninput = () => {
+  $('gapWidth').textContent = spacing.value + '%'
+  draw()
+}
 thickness.oninput = () => {
   $('edgeWidth').textContent = thickness.value + ' px'
   draw()
 }
 for (const name of ['outside', 'inside', 'wire', 'creases', 'layer']) $(name).oninput = draw
-for (const target of [canvas, input('time'), thickness]) {
+for (const target of [canvas, input('time'), thickness, spacing]) {
   target.onpointerdown = (e) => {
     target.setPointerCapture(e.pointerId)
     dragging = true

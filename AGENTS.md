@@ -42,10 +42,12 @@ TypeScript and JavaScript files.
   coupled Fold Studio export remain open. Preserve strict-option errors
   until the corresponding guarantees and tests are in place.
 - `viewer/main.ts` handles controls and worker requests. Only accept the
-  latest successful load. Keep style, edge thickness and colour overrides
-  local to rendering. The material map stays flat. Physical geometry has
-  zero thickness. Rendering code lives in `viewer/render.ts`,
-  `viewer/styles.ts` and `viewer/edges.ts`.
+  latest successful load. Keep style, layer spacing, edge thickness
+  and colour overrides local to rendering. The material map stays flat.
+  Physical geometry has zero thickness. `viewer/layers.ts` computes display
+  offsets from overlapping panels. Keep them out of the evaluator, contact
+  checks and exports. Check spacing with the rim disabled. Rendering and
+  lighting live in `viewer/render.ts`, `viewer/styles.ts` and `viewer/edges.ts`.
 - `tools/viewer.mjs` embeds the worker and examples into a single offline
   file. Register new examples there and link them in the authoring guide.
   Keep generated `dist/` and `site/` files out of commits.

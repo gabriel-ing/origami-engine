@@ -4,7 +4,7 @@
 
 The offline viewer includes nine lessons, including the 12-step paper heart
 and 32-motion crane. It supports both saved lesson formats, five render
-styles and adjustable visual edge thickness. See the [guides](docs/README.md)
+styles, layer spacing and edge thickness. See the [guides](docs/README.md)
 for current usage. The milestones below describe the state at each stage.
 
 Contact checks are sampled. Continuous certification and export of coupled
@@ -121,7 +121,10 @@ The ninth example, [Paper heart](examples/heart.instructions.json), uses
 core moves. Offline browser checks cover its saved lesson alongside the
 crane and two diagonals. Natural paper, Soft matte, Metallic foil, Ink
 diagram and Original share the same evaluator. The edge slider draws a
-rim in screen pixels and leaves poses, contacts and exports unchanged.
+rim in screen pixels. The Layers camera and spacing slider let users inspect
+overlapping panels separately. The viewer derives offsets from overlap and
+rank at each endpoint, then interpolates them during playback. Poses,
+contacts and exports stay unchanged.
 
 ## Roadmap
 

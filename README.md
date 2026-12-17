@@ -44,10 +44,12 @@ fold lines, and Original restores the previous look. The style stays selected
 when switching lessons in the same session. It only affects the viewer, so
 saved lessons and reports stay unchanged.
 
-Use **Edge thickness** to draw a visible rim from 0 to 6 px. The default
-is 2 px. Rotate the sheet to see the edge. This is a visual effect only.
-The solver still uses zero-thickness paper. **Material map** temporarily
-disables the style and thickness controls.
+Choose **Layers** for a low viewing angle and adjust **Layer spacing**
+under **Inspect paper** or below playback on narrow screens. The default
+is 35%. Increase it to trace a flap
+through the stack, or use 0% to see the exact folded pose. **Edge thickness**
+controls the rim separately (0–6 px, default 2 px). The solver still uses
+zero-thickness paper. **Material map** disables all three appearance controls.
 
 Opening a saved lesson rechecks the mesh, timeline and sampled motions
 without requiring the source. **Save report** then exports a replay report.

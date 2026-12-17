@@ -1,3 +1,4 @@
+import { layerTriangles } from './layers.js'
 import { drawEdges } from './edges.js'
 import { grain, lightFace, reflection, shadeLayers } from './styles.js'
 import type { Style } from './styles.js'
@@ -6,6 +7,7 @@ import type { Lesson, Operation, Vec, UV } from '../dist/index.js'
 
 export interface View {
   style: Style
+  spacing: number
   thickness: number
   fit: boolean
   fast: boolean
@@ -30,7 +32,7 @@ function onCrease(p: UV, [a, b]: [UV, UV], eps: number) {
 }
 
 /** Orthographic software depth buffer. Signed layer order resolves true
- * depth ties, without shifting a single physical or displayed vertex. */
+ * depth ties, after applying viewer-only layer offsets. */
 export function render(
   canvas: HTMLCanvasElement,
   lesson: Lesson,
@@ -79,7 +81,8 @@ export function render(
       ? [k * uvMm[0] + w / 2, h / 2 - k * uvMm[1], 0]
       : [w / 2 + k * xx, h / 2 - k * (cb * y - sb * zz), k * (sb * y + cb * zz)]
   })
-  let edgeDepthScale = 1
+
+  let lightingScale = 1
   if (view.fit && !view.map) {
     const extents = [0, 1].map((i) => [
       Math.min(...vertices.map((v) => v[i])),
@@ -87,14 +90,23 @@ export function render(
     ])
     const k =
       Math.min(...extents.map(([a, b], i) => ((i ? h : w) * 0.76) / Math.max(1, b - a))) * view.zoom
-    // Preserve the original lighting. Edge geometry always needs uniform scaling.
-    if (!shaded) edgeDepthScale = k
+    // Keep the original preset’s lighting while fitting all three axes uniformly.
+    if (!shaded) lightingScale = k
     for (const v of vertices) {
-      if (shaded) v[2] *= k
+      v[2] *= k
       for (const i of [0, 1])
         v[i] = (v[i] - (extents[i][0] + extents[i][1]) / 2) * k + (i ? h : w) / 2
     }
   }
+  const triangles = layerTriangles(
+    mesh,
+    op,
+    t,
+    vertices,
+    view.map ? 0 : (view.spacing / 100) * Math.min(16 * scale, Math.min(w, h) * 0.04),
+    side,
+    [sa, sb * ca, cb * ca],
+  )
   const marks = operations
     .slice(0, operations.indexOf(op) + (t === 1 ? 1 : 0))
     .flatMap((o) => o.creases)
@@ -103,7 +115,7 @@ export function render(
     inside = rgb(view.inside)
   mesh.faces.forEach(({ vertices: ids }, j) => {
     if (view.layer !== '' && ranks[j] !== Number(view.layer)) return
-    const [a, b, c] = ids.map((i) => vertices[i])
+    const [a, b, c] = triangles[j]
     const det = orient(a, b, c)
     if (Math.abs(det) < 1e-8) return
     const current = unit(cross(sub(b, a), sub(c, a)))
@@ -114,7 +126,9 @@ export function render(
         : Math.sign(orient(start[0], start[1], start[2]))
     const layer = ranks[j] * sign * Math.sign(-det)
     const color = det < 0 === (lesson.metadata.materialOutside === 'A') ? outside : inside
-    const channels = view.map ? color : lightFace(style, color, current)
+    const lightNormal =
+      lightingScale === 1 ? current : unit([current[0], current[1], current[2] * lightingScale])
+    const channels = view.map ? color : lightFace(style, color, lightNormal)
     normals[j] = current
     const [ua, ub, uc] = ids.map((i) => mesh.vertices[i].uvMm)
     const reflectionOffset = Math.sign(det) * (current[0] * 0.68 + current[1] * 0.42)
@@ -201,16 +215,12 @@ export function render(
       style === 'matte' ? 0.36 : 0.62,
       view.fast,
     )
-  if (view.thickness > 0 && !view.map) {
-    if (edgeDepthScale !== 1) {
-      for (const v of vertices) v[2] *= edgeDepthScale
-      for (let i = 0; i < depth.length; i++) depth[i] *= edgeDepthScale
-    }
+  if ((view.thickness > 0 || view.spacing > 0) && !view.map) {
     const outsideUp = lesson.metadata.materialOutside === 'A'
     drawEdges(
       image,
       depth,
-      vertices,
+      triangles,
       mesh,
       ranks,
       view.layer,
