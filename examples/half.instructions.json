@@ -1,0 +1,5 @@
+{
+ "format":"fold-instructions","version":"0.1","title":"Half fold",
+ "sheet":{"sizeMm":150,"outside":"#285BA4","inside":"#FFF4D8","up":"inside"},
+ "steps":[{"id":"half","op":"fold","from":"east","to":"west","text":"Bring the right edge to the left edge."}]
+}

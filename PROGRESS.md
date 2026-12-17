@@ -29,3 +29,12 @@ fan triangulation, point location, signed rotations, nested undo, turnover and
 exposed connected component selection. Four test groups pass including 90
 scale and orientation variations. Accessibility currently uses positive-area
 planar overlap. Motion validation follows in milestone 4.
+
+## 2. Compiler
+
+Added a build-time standalone validator derived from the 0.1 schema, a module
+worker, JSON diagnostics and a CLI with atomic output replacement. Migrated
+the Python regression suite and regenerated the diagonal fixture. The common
+refinement may use two triangles for repeated folds on the same diagonal.
+All four core examples replay in both directions. Fold Studio itself has not
+been exercised because the separate checkout was unavailable.

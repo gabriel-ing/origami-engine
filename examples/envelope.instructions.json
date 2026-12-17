@@ -1,0 +1,11 @@
+{
+  "format":"fold-instructions","version":"0.1","title":"Envelope",
+  "sheet":{"sizeMm":150,"outside":"#185C65","inside":"#FFEAC2","up":"inside"},
+  "steps":[
+    {"id":"left","op":"fold","from":"nw","to":"center","text":"Bring the upper left corner to the centre."},
+    {"id":"right","op":"fold","from":"se","to":"center","text":"Bring the opposite corner to meet it."},
+    {"id":"pocket","op":"fold","from":"sw","to":"center","text":"Fold the lower left corner in."},
+    {"id":"close","op":"fold","from":"ne","to":"center","text":"Close the envelope."},
+    {"id":"open","op":"unfold","of":"close","text":"Lift the last flap to open the envelope."}
+  ]
+}

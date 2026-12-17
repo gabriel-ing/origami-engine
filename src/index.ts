@@ -1,0 +1,95 @@
+import { Engine } from './engine.js'
+import { fail, FoldError } from './error.js'
+import { parse, points } from './source.js'
+import type { Point } from './source.js'
+import { resolve } from './player.js'
+import type { Vec } from './math.js'
+
+export { parse, FoldError, Engine }
+export { sample } from './player.js'
+export type { Operation, Lesson, Mesh } from './player.js'
+export type { Source, Step, Point } from './source.js'
+export type { Vec, UV, Axis } from './math.js'
+
+/** Compile atomically. Pass raw JSON to enable duplicate-key checks. */
+export function compile(input: unknown) {
+  const source = parse(input),
+    size = source.sheet.sizeMm
+  const engine = new Engine(size)
+  const names = new Map(Object.entries(points))
+  const point = (p: Point, field: string) => {
+    const uv = typeof p === 'string' ? names.get(p) : p
+    if (!uv)
+      fail(
+        'E_REF',
+        'Unknown point ' + p,
+        'Use a built-in point, UV pair or earlier fold.tip.',
+        field,
+      )
+    return uv
+  }
+  const mm = ([x, y]: number[]): Vec => [(x - 0.5) * size, (y - 0.5) * size, 0]
+  const flaps = new Map<string, number>()
+  source.steps.forEach((s, i) => {
+    try {
+      switch (s.op) {
+        case 'fold': {
+          const from = point(s.from, '/from')
+          flaps.set(s.id + '.flap', engine.motions.length)
+          engine.fold(s.id, mm(from), mm(point(s.to, '/to')), s.direction, s.layers)
+          names.set(s.id + '.tip', from)
+          break
+        }
+        case 'unfold':
+          engine.unfold(s.id, s.of)
+          flaps.delete(s.of + '.flap')
+          break
+        case 'turnOver':
+          engine.turnOver(s.id, s.axis)
+          break
+        case 'checkpoint':
+          if (!i) fail('E_NO_POSE', 'A checkpoint needs an earlier pose.', 'Start with a motion.')
+          break
+        default:
+          fail('E_SUBSET', s.op + ' has no verified motion.', 'Use a supported operation.', '/op')
+      }
+    } catch (error) {
+      if (error instanceof FoldError) {
+        error.step = s.id
+        error.path = '/steps/' + i + error.path
+      }
+      throw error
+    }
+  })
+  const lesson = resolve(engine, source)
+  if (new TextEncoder().encode(JSON.stringify(lesson)).length > 12000000)
+    fail('E_OUTPUT', 'Resolved lesson exceeds 12 MB.', 'Reduce the number of folds.')
+  const {
+    operations,
+    meshes: [mesh],
+  } = lesson.geometry
+  const report = {
+    contact: 'unchecked',
+    recipes: {},
+    sourceMap: source.steps.map((s, i) => ({ id: s.id, path: '/steps/' + i })),
+    targetsMm: Object.fromEntries(engine.targetErrors),
+    points: Object.fromEntries(names),
+    flaps: Object.fromEntries([...flaps].map(([name, i]) => [name, operations[i].movingFaces])),
+    creases: Object.fromEntries(
+      operations.filter((m) => m.creases.length).map((m) => [m.id + '.crease', m.creases]),
+    ),
+    edges: Object.fromEntries(
+      ['south', 'east', 'north', 'west'].map((name, i) => {
+        const axis = (i + 1) % 2
+        return [
+          name,
+          mesh.vertices
+            .filter((v) => v.uvMm[axis] === mesh.vertices[i].uvMm[axis])
+            .sort((a, b) => (i < 2 ? 1 : -1) * (a.uvMm[i % 2] - b.uvMm[i % 2]))
+            .map((v) => v.id),
+        ]
+      }),
+    ),
+  }
+  return { lesson, report }
+}
