@@ -79,6 +79,7 @@
         min-height: 0;
       }
       .stage {
+        overflow: hidden;
         position: relative;
         min-height: 0;
         background:
@@ -180,6 +181,7 @@
         justify-content: space-between;
         flex-wrap: wrap;
       }
+      #style,
       #layer {
         max-width: 140px;
         padding: 5px;
@@ -332,6 +334,10 @@
         <p id="text">Select an example or open instructions or a saved lesson.</p>
         <hr />
         <h2>Inspect paper</h2>
+        <div class="row">
+          <label for="style">Render style</label>
+          <select id="style"></select>
+        </div>
         <div class="row">
           <label><input id="outside" type="color" /> Outside</label
           ><label><input id="inside" type="color" /> Inside</label>

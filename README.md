@@ -34,6 +34,13 @@ accepts source instructions and this engine's single-sheet exports from
 **Save lesson**. These use `.fold.json` for rigid and hinge motions or
 `.engine.json` for lessons with coupled motions. Files over 12 MB are rejected.
 
+Under **Inspect paper**, choose a **Render style**. Natural paper (the
+default) adds fine grain and shadows between layers. Soft matte gives a
+smooth finish, Metallic foil adds moving highlights, Ink diagram emphasises
+fold lines, and Original restores the previous look. The style stays selected
+when switching lessons in the same session. It only affects the viewer, so
+saved lessons and reports stay unchanged. Material map uses flat colours.
+
 Opening a saved lesson rechecks the mesh, timeline and sampled motions
 without requiring the source. **Save report** then exports a replay report.
 Source references and original target errors are only available when

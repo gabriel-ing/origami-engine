@@ -2,6 +2,8 @@ import { sample } from '../dist/player.js'
 import type { openDocument } from '../dist/saved.js'
 import type { Lesson } from '../dist/index.js'
 import { render } from './render.js'
+import { styles } from './styles.js'
+import type { Style } from './styles.js'
 
 declare const WORKER: string, EXAMPLES: string[]
 type Result = ReturnType<typeof openDocument>
@@ -10,6 +12,8 @@ const select = (id: string) => $(id) as HTMLSelectElement
 const input = (id: string) => $(id) as HTMLInputElement
 const canvas = document.querySelector('canvas')!
 const url = URL.createObjectURL(new Blob([WORKER], { type: 'text/javascript' }))
+const style = select('style')
+style.replaceChildren(...Object.entries(styles).map(([value, label]) => new Option(label, value)))
 let local = ''
 let current = '0'
 let request = 0
@@ -19,6 +23,7 @@ let worker: Worker,
   playing = false,
   position = 0,
   last = 0
+let dragging = false
 let fit = false,
   yaw = -0.35,
   pitch = 0.38,
@@ -60,9 +65,11 @@ function draw() {
     )
     if (previous && ranks.includes(Number(previous))) layer.value = previous
   }
+  style.disabled = map
   render(canvas, lesson, op, t, sample(lesson.geometry.meshes[0], op, t), {
     fit,
-    fast: playing,
+    style: style.value as Style,
+    fast: playing || dragging,
     yaw,
     pitch,
     zoom,
@@ -227,8 +234,18 @@ $('uv').onclick = () => {
 }
 $('time').oninput = () => seek(input('time').valueAsNumber)
 $('step').onchange = () => seek(Number(select('step').value))
+style.onchange = draw
 for (const name of ['outside', 'inside', 'wire', 'creases', 'layer']) $(name).oninput = draw
-canvas.onpointerdown = (e) => canvas.setPointerCapture(e.pointerId)
+for (const target of [canvas, input('time')]) {
+  target.onpointerdown = (e) => {
+    target.setPointerCapture(e.pointerId)
+    dragging = true
+  }
+  target.onlostpointercapture = () => {
+    dragging = false
+    draw()
+  }
+}
 canvas.onpointermove = (e) => {
   if (!canvas.hasPointerCapture(e.pointerId) || map) return
   yaw += e.movementX * 0.012
