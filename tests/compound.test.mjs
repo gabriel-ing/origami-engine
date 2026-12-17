@@ -68,3 +68,17 @@ for (const outside of [false, true])
       }
     },
   )
+test('squash opens the pocket, pins one diagonal and flattens the rim', () => {
+  const { operations, mesh } = verify(get('squash'))
+  const op = operations.at(-1)
+  const p = sample(mesh, op, 0.5),
+    q = sample(mesh, op, 1)
+  assert.ok(p[2][2] > 70)
+  assert.deepEqual(p[1], [-75, 75, 0])
+  assert.deepEqual(q[2], [75, 75, 0])
+  assert.ok(
+    norm(sub(q[mesh.vertices.findIndex((v) => v.uvMm[0] === 75 && v.uvMm[1] === 0)], [0, 75, 0])) <
+      1e-7,
+  )
+  assert.equal(op.creases.length, 2)
+})

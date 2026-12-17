@@ -20,7 +20,7 @@ export type Step = { id: string; text: string; title?: string; durationMs?: numb
   | { op: 'unfold'; of: string }
   | { op: 'turnOver'; axis: 'x' | 'y' }
   | { op: 'checkpoint' | 'squareBase' }
-  | { op: 'petalFold' | 'narrowPoints'; target: string }
+  | { op: 'petalFold' | 'narrowPoints' | 'squashFold'; target: string }
   | {
       op: 'insideReverseFold' | 'outsideReverseFold'
       target: string

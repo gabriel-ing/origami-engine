@@ -1,3 +1,4 @@
+import { squashPocket } from './recipes.js'
 import { wings } from './wings.js'
 import { Packets } from './packet.js'
 import { check } from './check.js'
@@ -90,6 +91,10 @@ export function compile(input: unknown) {
         sourceMap.push({ id: s.id, parent: author.id, path: '/steps/' + i })
 
         switch (s.op) {
+          case 'squashFold':
+            squashPocket(engine, s.id, s.target)
+            recipes.squashFold = '1'
+            break
           case 'spreadWings':
           case 'openBody': {
             if (!packets || s.target !== packets.id + (s.op === 'spreadWings' ? '.wings' : '.body'))

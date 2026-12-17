@@ -1,3 +1,4 @@
+import { squash } from './kinematics.js'
 import { deploy } from './wings.js'
 import { pleat } from './kinematics.js'
 import { square, petal, reverse } from './kinematics.js'
@@ -23,6 +24,7 @@ export function resolve(engine: Engine, source: Source) {
   }
   const hint = (i: number) => ({ axis: [0, 0, 1] as Vec, ranks: cells.map(({ f }) => f.ranks[i]) })
   const headings: Record<string, string> = {
+    squashFold: 'Squash the pocket',
     squareBase: 'Collapse the square base',
     petalFold: 'Lift the petal',
     insideReverseFold: 'Inside reverse fold',
@@ -95,6 +97,10 @@ export function sample(mesh: Mesh, op: Operation, t: number) {
     }
     if (op.joint === 'reverse') {
       const solve = reverse(t, op.degrees, op.outside)
+      return mesh.vertices.map((v) => solve([...v.uvMm, 0]))
+    }
+    if (op.joint === 'squash') {
+      const solve = squash(t)
       return mesh.vertices.map((v) => solve([...v.uvMm, 0]))
     }
     if (op.joint === 'square') return op.startPositionsMm.map(square(t))

@@ -75,3 +75,11 @@ lessons embedded. A Chromium run with networking disabled exercised the
 crane, playback, inspection flip, UV map, a local JSON file and recovery from
 invalid input. The viewer uses the exported evaluator and a separate
 orthographic depth buffer. Coplanar ties use transported ranks.
+
+## 5c. Quarter-sheet squash
+
+Added an isolated squashFold for the upper flap after two perpendicular
+half folds. A first trial used a constant angular velocity for the outer
+diagonal and failed strain validation at progress 0.03125. Solving the
+diagonal and rim dot product together passes the same regression. The
+offline build now includes the eighth example.

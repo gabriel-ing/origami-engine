@@ -1,3 +1,4 @@
+import { squash } from './kinematics.js'
 import { narrow } from './packet.js'
 import { reverse } from './kinematics.js'
 import { incidence } from './chart.js'
@@ -187,4 +188,43 @@ export function invert(e: Engine, s: Extract<Step, { crease: string }>) {
     degrees: s.angleDeg,
     creases,
   })
+}
+
+export function squashPocket(e: Engine, id: string, target: string) {
+  const [lower, upper] = e.motions
+  if (
+    e.motions.length !== 2 ||
+    lower.kind !== 'hinge' ||
+    upper.kind !== 'hinge' ||
+    lower.angleDeg !== 180 ||
+    upper.angleDeg !== 180 ||
+    e.rest.some(
+      ([x, y], i) =>
+        norm(sub(e.poses[1][i], [x, Math.abs(y), 0])) > e.eps ||
+        norm(sub(e.now[i], [-Math.abs(x), Math.abs(y), 0])) > e.eps,
+    )
+  )
+    fail(
+      'E_SUBSET',
+      'This squash requires the upper quarter-sheet pocket.',
+      'Fold south to north, then east to west.',
+    )
+  if (target !== upper.id + '.flap')
+    fail('E_REF', 'Missing quarter-sheet flap.', 'Use ' + upper.id + '.flap.', '/target')
+  e.split(([x, y]) => x + y)
+  const creases: Segment[] = []
+  for (const { a, b, faces } of incidence(e.panels)) {
+    if (
+      faces.length === 2 &&
+      [a, b].every((i) => Math.abs(e.rest[i][0] - Math.abs(e.rest[i][1])) < e.eps)
+    )
+      creases.push({ segmentMm: [flat(e.rest[a]), flat(e.rest[b])], assignment: 'valley' })
+  }
+  for (const f of e.panels) {
+    const x = avg(f, e.rest, 0),
+      y = avg(f, e.rest, 1)
+    f.ranks.push(x < 0 ? rank(f) : (y < 0 ? 2 : 3) + (x > Math.abs(y) ? 1 : 0))
+  }
+  e.poses.push(e.rest.map(squash(1)))
+  e.motions.push({ id, kind: 'coupled', joint: 'squash', scale: e.size, creases })
 }

@@ -11,8 +11,8 @@ const bundle = async (file, define = {}) =>
       define,
     })
   ).outputFiles[0].text
-const examples = ['crane', 'bird', 'reverse', 'dog', 'envelope', 'half', 'diagonals'].map((name) =>
-  readFileSync('examples/' + name + '.instructions.json', 'utf8'),
+const examples = ['crane', 'bird', 'reverse', 'squash', 'dog', 'envelope', 'half', 'diagonals'].map(
+  (name) => readFileSync('examples/' + name + '.instructions.json', 'utf8'),
 )
 const script = await bundle('viewer/main.ts', {
   WORKER: JSON.stringify(await bundle('dist/worker.js')),

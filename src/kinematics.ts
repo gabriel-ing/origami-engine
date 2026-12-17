@@ -1,7 +1,7 @@
 import { add, mul, sub, orient, unit, rotation } from './math.js'
 import type { Vec } from './math.js'
 
-export type Joint = 'square' | 'petal'
+export type Joint = 'square' | 'petal' | 'squash'
 const O: Vec = [0, 0, 0]
 
 /** Solve the two fixed 45 degree sector constraints for each intermediate
@@ -116,5 +116,20 @@ export function pleat(t: number, m: Pleat) {
       out += length * dy
     }
     return [m.side * out, -down, Math.sign(u + v) * width * s]
+  }
+}
+
+/** Squash a quarter-sheet pocket. The back diagonal stays pinned, the
+ * other rotates about the upright hinge, and the rim bisects their arc. */
+export function squash(t: number) {
+  const s = Math.sin((t * Math.PI) / 2),
+    c = t === 1 ? 0 : Math.cos((t * Math.PI) / 2)
+  const rim: Vec = [-c * c, s * s, Math.SQRT2 * s * c]
+  const right: Vec = [(3 * s * s - 1) / (1 + s * s), 1, (2 * Math.SQRT2 * s * c) / (1 + s * s)]
+  return ([x, y]: Vec): Vec => {
+    if (x <= 0) return [x, Math.abs(y), 0]
+    const diagonal: Vec = y >= 0 ? right : [-1, 1, 0]
+    const u = Math.min(x, Math.abs(y))
+    return add(mul(diagonal, u), add(mul(rim, x - u), [0, Math.abs(y) - u, 0]))
   }
 }
