@@ -1,0 +1,23 @@
+# Technical audit and implementation plan
+
+Baseline 2ff5e21. The diagonal fixture and player test define the wire contract.
+The prototype bakes in a four-triangle fan, one pending inverse and a whole-sheet
+winding sign. It cannot track new cuts through nested inverses, opposite
+assignments on stacked material or which layer can leave a stack. The schema
+allows proposed recipes without a solver and has no author syntax for referring
+to arbitrary edge points other than UV. The draft sampled player path can
+strain paper between keys. Metric and contact claims must remain separate.
+
+1. Build a scale-independent material subdivision, preserve indices and ancestry,
+   and test arbitrary bisectors, rotations, accessible components and inverses.
+2. Validate source and names, replay on a common refined chart, export the
+   player contract, port prototype tests and retire Python.
+3. Derive and test coupled rigid motions with explicit preconditions and
+   closure constraints. Fail closed on unimplemented recipes.
+4. Test contact and order separately from metric preservation. Record sampling
+   times, errors and known counterexamples. Benchmark representative lessons.
+5. Ship an offline viewer and exercise real browser playback. Treat the crane
+   as an acceptance case until every constituent motion is verified.
+
+Each milestone is committed after testing. See SPEC.md for tolerances and
+the proposed operations.
