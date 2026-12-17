@@ -21,3 +21,11 @@ strain paper between keys. Metric and contact claims must remain separate.
 
 Each milestone is committed after testing. See SPEC.md for tolerances and
 the proposed operations.
+
+## 1. Material geometry
+
+Implemented convex cell clipping, edge-indexed refinement of every endpoint,
+fan triangulation, point location, signed rotations, nested undo, turnover and
+exposed connected component selection. Four test groups pass including 90
+scale and orientation variations. Accessibility currently uses positive-area
+planar overlap. Motion validation follows in milestone 4.
