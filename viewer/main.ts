@@ -1,15 +1,18 @@
 import { sample } from '../dist/player.js'
-import type { compile, Lesson } from '../dist/index.js'
+import type { openDocument } from '../dist/saved.js'
+import type { Lesson } from '../dist/index.js'
 import { render } from './render.js'
 
 declare const WORKER: string, EXAMPLES: string[]
-type Result = ReturnType<typeof compile>
+type Result = ReturnType<typeof openDocument>
 const $ = (id: string) => document.getElementById(id)!
 const select = (id: string) => $(id) as HTMLSelectElement
 const input = (id: string) => $(id) as HTMLInputElement
 const canvas = document.querySelector('canvas')!
 const url = URL.createObjectURL(new Blob([WORKER], { type: 'text/javascript' }))
 let local = ''
+let current = '0'
+let request = 0
 let worker: Worker,
   lesson: Lesson,
   report: Result['report'],
@@ -22,6 +25,7 @@ let fit = false,
   zoom = 1,
   map = false
 function message(text: string, bad = false) {
+  $('status').removeAttribute('aria-busy')
   $('status').textContent = text
   $('status').classList.toggle('error', bad)
 }
@@ -94,22 +98,47 @@ function tick(now: number) {
   draw()
   requestAnimationFrame(tick)
 }
-function load(source: string, preview = false) {
+async function load(example: string, file?: File, preview = false) {
+  const id = ++request
   pause()
   worker?.terminate()
-  message('Compiling and checking motion…')
+  const chooser = select('example')
+  chooser.value = current
+  message('Loading and checking motion…')
+  $('status').setAttribute('aria-busy', 'true')
+  let source: string
+  try {
+    if (file && file.size > 12000000) throw Error('File exceeds 12 MB.')
+    source = file ? await file.text() : example === 'local' ? local : EXAMPLES[Number(example)]
+  } catch (error) {
+    if (id === request) message(String(error), true)
+    return
+  }
+  if (id !== request) return
   worker = new Worker(url)
-  worker.onerror = (e) => message(e.message, true)
+  worker.onerror = (e) => {
+    if (id === request) message(e.message, true)
+  }
   worker.onmessage = ({
     data,
   }: {
-    data: Result & { error?: { code: string; message: string; path: string; suggestion: string } }
+    data: Result | { error: { code: string; message: string; path?: string; suggestion?: string } }
   }) => {
-    if (data.error) {
+    if (id !== request) return
+    worker.terminate()
+    if ('error' in data) {
       const e = data.error
-      message([e.code, e.path, e.message, e.suggestion].join(' '), true)
+      message([e.code, e.path, e.message, e.suggestion].filter(Boolean).join(' '), true)
       return
     }
+    pause()
+    if (file) {
+      chooser.querySelector('[value=local]')?.remove()
+      chooser.add(new Option(file.name, 'local'))
+      local = source
+    }
+    current = example
+    chooser.value = current
     lesson = data.lesson
     report = data.report
     const steps = lesson.instructions.steps
@@ -123,6 +152,7 @@ function load(source: string, preview = false) {
     select('layer').value = ''
     const m = lesson.geometry.meshes[0]
     $('metrics').textContent = [
+      'kind' in report ? 'Rechecked saved lesson' : 'Compiled instructions',
       m.vertices.length + ' vertices · ' + m.faces.length + ' triangles',
       Object.values(report.samples).flat().length + ' sampled poses',
       'Max strain ' + report.metrics.strain.value.toExponential(2),
@@ -137,7 +167,7 @@ function load(source: string, preview = false) {
     fit = preview
     draw()
   }
-  worker.postMessage({ id: 1, source })
+  worker.postMessage({ id, source, action: 'open' })
 }
 function save(doc: unknown, name: string) {
   const a = document.createElement('a')
@@ -214,23 +244,10 @@ new ResizeObserver(draw).observe(canvas)
 select('example').replaceChildren(
   ...EXAMPLES.map((s, i) => new Option(JSON.parse(s).title, String(i))),
 )
-$('example').onchange = () =>
-  load(select('example').value === 'local' ? local : EXAMPLES[Number(select('example').value)])
-$('load').onchange = async () => {
+$('example').onchange = () => load(select('example').value)
+$('load').onchange = () => {
   const file = input('load').files?.[0]
-  if (file) {
-    try {
-      const text = await file.text()
-      const chooser = select('example')
-      chooser.querySelector('[value=local]')?.remove()
-      chooser.add(new Option(file.name, 'local'))
-      chooser.value = 'local'
-      local = text
-      load(text)
-    } catch (err) {
-      message(String(err), true)
-    }
-    input('load').value = ''
-  }
+  input('load').value = ''
+  if (file) load('local', file)
 }
-load(EXAMPLES[0], true)
+load('0', undefined, true)

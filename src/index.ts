@@ -193,7 +193,7 @@ export function compile(input: unknown, options: CompileOptions = {}) {
   } = lesson.geometry
   let validation
   try {
-    validation = check(lesson, engine)
+    validation = check(lesson, engine, engine.targetErrors)
   } catch (error) {
     if (error instanceof FoldError) {
       const entry = sourceMap.find((s) => s.id === error.step)

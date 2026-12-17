@@ -1,12 +1,18 @@
+import { openDocument } from './saved.js'
 import type { CompileOptions } from './index.js'
 import { compile, FoldError } from './index.js'
+
 self.onmessage = ({
   data,
 }: {
-  data: { id: number; source: unknown; options?: CompileOptions }
+  data:
+    | { id: number; source: unknown; options?: CompileOptions; action?: 'compile' }
+    | { id: number; source: string; action: 'open' }
 }) => {
   try {
-    self.postMessage({ id: data.id, ...compile(data.source, data.options) })
+    const result =
+      data.action === 'open' ? openDocument(data.source) : compile(data.source, data.options)
+    self.postMessage({ id: data.id, ...result })
   } catch (error) {
     self.postMessage({
       id: data.id,

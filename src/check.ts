@@ -5,7 +5,7 @@ import { norm, sub, orient, mix } from './math.js'
 import type { Vec } from './math.js'
 import { sample } from './player.js'
 import type { Lesson } from './player.js'
-import type { Engine } from './engine.js'
+import type { Chart } from './chart.js'
 
 /** Midpoint sagitta controls refinement. This is a sampling strategy, never
  * a proof that the unsampled parts of an interval are contact-free. */
@@ -24,7 +24,7 @@ function times(evaluate: (t: number) => Vec[], size: number) {
   return result
 }
 
-export function check(lesson: Lesson, e: Engine) {
+export function check(lesson: Lesson, e: Chart, targetErrors?: Map<string, number>) {
   const {
     meshes: [mesh],
     operations,
@@ -76,8 +76,8 @@ export function check(lesson: Lesson, e: Engine) {
       }
       const list = times(evaluate, e.size)
       samples[m.id] = list
-      if (e.targetErrors.has(m.id))
-        measure('targetMm', e.targetErrors.get(m.id)!, m.id, e.size * 1e-5, 'E_TARGET')
+      if (targetErrors?.has(m.id))
+        measure('targetMm', targetErrors.get(m.id)!, m.id, e.size * 1e-5, 'E_TARGET')
       const fixed = new Set<number>()
       if (m.kind === 'hinge') {
         const moving = new Set(m.movingFaces)
@@ -95,10 +95,13 @@ export function check(lesson: Lesson, e: Engine) {
         }
         const boundary = t === 0 || t === 1
         if (boundary) {
-          const ref = e.poses[i + t]
-          p.forEach((v, j) =>
-            measure('seamMm', norm(sub(v, ref[j])), m.id, e.size * 1e-6, 'E_SEAM'),
-          )
+          // Saved lessons have no planner poses. Check each motion against its
+          // recorded start and the following motion's start where available.
+          const ref = e.poses[i + t] ?? operations[i + t]?.startPositionsMm
+          if (ref)
+            p.forEach((v, j) =>
+              measure('seamMm', norm(sub(v, ref[j])), m.id, e.size * 1e-6, 'E_SEAM'),
+            )
         }
         const ranks = t === 1 ? m.endLayerHint.ranks : m.startLayerHint.ranks
         const near =

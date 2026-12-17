@@ -1,7 +1,8 @@
 # Origami Engine
 
-Compile material-point instructions into a static, single-sheet Fold Studio
-lesson. Read [SPEC.md](SPEC.md) and [implementation status](PROGRESS.md).
+Compile material-point instructions into a single-sheet lesson for the
+offline viewer. Rigid and hinge motions also export to Fold Studio.
+Read [SPEC.md](SPEC.md) and [implementation status](PROGRESS.md).
 
 Install Node 22+ for development and run the following commands.
 
@@ -21,4 +22,21 @@ error and the original request ID.
 
 Try the [half fold](examples/half.instructions.json), [diagonals](examples/diagonals.instructions.json),
 [dog face](examples/dog.instructions.json) and [envelope](examples/envelope.instructions.json).
-The [crane](examples/crane.instructions.json) remains an acceptance target.
+The [crane](examples/crane.instructions.json) expands to 32 native motions.
+
+## Offline viewer
+
+Run `npm run viewer` and open `site/index.html` directly in a browser. The
+file includes the compiler worker, player and eight examples. **Open JSON**
+accepts source instructions and this engine's single-sheet exports from
+**Save lesson**. These use `.fold.json` for rigid and hinge motions or
+`.engine.json` for lessons with coupled motions. Files over 12 MB are rejected.
+
+Opening a saved lesson rechecks the mesh, timeline and sampled motions
+without requiring the source. **Save report** then exports a replay report.
+Source references and original target errors are only available when
+compiling instructions. A failed import leaves the previous lesson selected.
+
+Run the offline browser test with `npm run test:viewer`. Set `CHROMIUM_PATH`
+to a local Chromium executable or install the test browser first with
+`npx playwright-core install chromium --only-shell`.

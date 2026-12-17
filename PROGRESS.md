@@ -92,3 +92,12 @@ A strict output option rejects incompatible coupled operations and a strict
 continuous option rejects unsupported certification. All 24 regular tests pass.
 The opt-in limits suite reproduces two open issues, including a narrow
 intersection missed by 33 uniformly spaced samples.
+
+## Offline lesson round trips
+
+The viewer now reopens both exported formats in its worker. The offline
+Chromium test saves and reopens the crane and two diagonals, scrubs each
+timeline and compares the exported bytes. Failed imports preserve the
+selected file, frame, timeline and report. A delayed file read cannot
+replace a more recent selection. All 27 regular tests and the browser
+test pass. Contact checks remain sampled.

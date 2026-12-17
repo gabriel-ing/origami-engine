@@ -1,4 +1,4 @@
-import type { Engine } from './engine.js'
+import type { Chart } from './chart.js'
 import type { Operation } from './player.js'
 import { unit, dot, sub } from './math.js'
 import type { Vec } from './math.js'
@@ -9,7 +9,7 @@ const angle = (a: Vec, b: Vec) =>
 
 /** Measure directions from independent material landmarks on the resolved
  * endpoint. Angular constraints use unsigned magnitudes in degrees. */
-export function angularResidual(e: Engine, m: Operation, pose: Vec[]) {
+export function angularResidual(e: Chart, m: Operation, pose: Vec[]) {
   if (m.kind !== 'coupled') return
   const h = e.size / 2
   const at = (x: number, y: number) => e.locate([x * h, y * h, 0], pose)

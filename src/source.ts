@@ -45,7 +45,7 @@ export interface Source {
 
 // JSON.parse checks the grammar. A string token followed by a colon is always
 // an object key. Decode escapes before comparing keys in that object's scope.
-function read(text: string) {
+export function readJSON(text: string) {
   let value: unknown
   try {
     value = JSON.parse(text)
@@ -66,7 +66,7 @@ function read(text: string) {
   return value
 }
 export function parse(input: unknown): Source {
-  const value = typeof input === 'string' ? read(input) : input
+  const value = typeof input === 'string' ? readJSON(input) : input
   const doc = value as Source
   if (!validate(value)) {
     const issues = validate.errors

@@ -1,0 +1,129 @@
+// Run against the standalone file. No development server or network access.
+import assert from 'node:assert/strict'
+import { readFile } from 'node:fs/promises'
+import { chromium } from 'playwright-core'
+
+const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH })
+try {
+  const page = await browser.newPage({ offline: true, viewport: { width: 1024, height: 760 } })
+  const errors = []
+  page.on('pageerror', (e) => errors.push(e.message))
+  page.on('request', (req) => {
+    if (/^https?:/.test(req.url())) errors.push(req.url())
+  })
+  const ready = async () => {
+    await page.waitForSelector('#status[aria-busy]', { state: 'detached' })
+    assert.equal(await page.locator('#status.error').count(), 0, await page.textContent('#status'))
+  }
+  const download = async (button) => {
+    const pending = page.waitForEvent('download')
+    await page.click(button)
+    const file = await pending
+    return {
+      name: file.suggestedFilename(),
+      mimeType: 'application/json',
+      buffer: await readFile(await file.path()),
+    }
+  }
+  const open = async (file) => {
+    await page.setInputFiles('#load', file)
+    await ready()
+  }
+  const canvas = () => page.locator('canvas').evaluate((c) => c.toDataURL())
+  const snapshot = async () => ({
+    title: await page.textContent('#name'),
+    selection: await page.textContent('#example option:checked'),
+    steps: await page.locator('#step option').allTextContents(),
+    time: await page.inputValue('#time'),
+    text: await page.textContent('#text'),
+    metrics: await page.textContent('#metrics'),
+    image: await canvas(),
+  })
+  await page.goto(new URL('../site/index.html', import.meta.url).href)
+  await ready()
+  assert.equal(await page.evaluate(() => navigator.onLine), false)
+  assert.equal(await page.locator('#step option').count(), 32)
+  const crane = await download('#save')
+  assert.equal(crane.name, 'lesson.engine.json')
+  await open('examples/diagonals.instructions.json')
+  const diagonals = await download('#save')
+  assert.equal(diagonals.name, 'lesson.fold.json')
+  assert.deepEqual(
+    JSON.parse(diagonals.buffer),
+    JSON.parse(await readFile('examples/diagonals.fold.json')),
+  )
+
+  for (const file of [crane, diagonals]) {
+    await open(file)
+    const doc = JSON.parse(file.buffer)
+    assert.equal(await page.textContent('#name'), doc.metadata.title.en)
+    assert.equal(await page.textContent('#example option:checked'), file.name)
+    assert.equal(await page.locator('#step option').count(), doc.instructions.steps.length)
+    assert.equal(await page.inputValue('#time'), '0')
+    const first = await canvas()
+    await page.locator('#time').press('End')
+    assert.equal(await page.textContent('#progress'), '100%')
+    assert.ok((await canvas()) !== first)
+    await page.locator('#time').press('Home')
+    assert.ok((await canvas()) === first)
+    assert.deepEqual((await download('#save')).buffer, file.buffer)
+    const report = JSON.parse((await download('#report')).buffer)
+    assert.equal(report.kind, 'replay')
+    assert.equal(Object.keys(report.samples).length, doc.geometry.operations.length)
+  }
+
+  await page.click('#next')
+  const before = await snapshot()
+  assert.equal(before.time, '1')
+  const badJoint = JSON.parse(crane.buffer)
+  badJoint.geometry.operations.at(-1).sides.pop()
+  const broken = JSON.parse(diagonals.buffer)
+  broken.geometry.meshes[0].faces[0].vertices[0] = 9999
+  const report = await download('#report')
+  for (const contents of [
+    '{',
+    '{"format":"fold-instructions"}',
+    JSON.stringify(broken),
+    JSON.stringify(badJoint),
+    report.buffer,
+  ]) {
+    await page.setInputFiles('#load', {
+      name: 'broken.json',
+      mimeType: 'application/json',
+      buffer: Buffer.from(contents),
+    })
+    await page.waitForSelector('#status.error')
+    assert.match(await page.textContent('#status'), /^E_(SCHEMA|LESSON)/)
+    assert.deepEqual(await snapshot(), before)
+    assert.deepEqual((await download('#save')).buffer, diagonals.buffer)
+    assert.deepEqual((await download('#report')).buffer, report.buffer)
+  }
+  await page.click('#play')
+  await page.waitForFunction(() => document.querySelector('#time').valueAsNumber > 1)
+  await page.click('#play')
+  await page.selectOption('#example', { label: 'Half fold' })
+  await ready()
+  await page.selectOption('#example', 'local')
+  await ready()
+  assert.deepEqual((await download('#save')).buffer, diagonals.buffer)
+  // Hold an older file read open until a newer selection has succeeded.
+  await page.evaluate(() => {
+    const read = File.prototype.text
+    File.prototype.text = function () {
+      File.prototype.text = read
+      return new Promise((resolve) => {
+        window.finishRead = async () => resolve(await read.call(this))
+      })
+    }
+  })
+  await page.setInputFiles('#load', 'examples/dog.instructions.json')
+  await open('examples/half.instructions.json')
+  await page.evaluate(() => window.finishRead())
+  await ready()
+  assert.equal(await page.textContent('#name'), 'Half fold')
+  assert.equal(await page.textContent('#example option:checked'), 'half.instructions.json')
+  assert.deepEqual(errors, [])
+  console.log('PASS: offline save, reopen, playback and recovery for both lesson formats.')
+} finally {
+  await browser.close()
+}
