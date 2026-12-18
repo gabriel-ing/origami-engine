@@ -15,15 +15,35 @@ try {
     await page.waitForSelector('#status[aria-busy]', { state: 'detached' })
     assert.equal(await page.locator('#status.error').count(), 0, await page.textContent('#status'))
   }
+  // Exercise real browser downloads once for each export control. The remaining
+  // round trips capture the exact blob and filename at the download boundary:
+  // rapid consecutive native downloads can be suppressed by Chromium.
+  const nativeDownload = async (button) => {
+    const [file] = await Promise.all([page.waitForEvent('download'), page.click(button)])
+    const buffer = await readFile(await file.path())
+    await file.delete()
+    return { name: file.suggestedFilename(), mimeType: 'application/json', buffer }
+  }
   const download = async (button) => {
-    const pending = page.waitForEvent('download')
-    await page.click(button)
-    const file = await pending
-    return {
-      name: file.suggestedFilename(),
-      mimeType: 'application/json',
-      buffer: await readFile(await file.path()),
-    }
+    const file = await page.evaluate(async (selector) => {
+      const click = HTMLAnchorElement.prototype.click
+      let pending
+      HTMLAnchorElement.prototype.click = function () {
+        if (!this.download || !this.href.startsWith('blob:')) return click.call(this)
+        const name = this.download
+        pending = fetch(this.href)
+          .then((response) => response.arrayBuffer())
+          .then((bytes) => ({ name, bytes: Array.from(new Uint8Array(bytes)) }))
+      }
+      try {
+        document.querySelector(selector).click()
+        if (!pending) throw Error('No export requested by ' + selector)
+        return await pending
+      } finally {
+        HTMLAnchorElement.prototype.click = click
+      }
+    }, button)
+    return { name: file.name, mimeType: 'application/json', buffer: Buffer.from(file.bytes) }
   }
   const open = async (file) => {
     await page.setInputFiles('#load', file)
@@ -82,7 +102,11 @@ try {
   assert.ok(await page.isEnabled('#thickness'))
   assert.ok(await spacing.isEnabled())
   assert.ok((await canvas()) === initial)
-  const crane = await download('#save')
+  const crane = await nativeDownload('#save')
+  const nativeReport = await nativeDownload('#report')
+  assert.equal(nativeReport.name, 'lesson.report.json')
+  assert.deepEqual(nativeReport.buffer, (await download('#report')).buffer)
+  assert.deepEqual(crane.buffer, (await download('#save')).buffer)
   assert.equal(crane.name, 'lesson.engine.json')
   await thickness.fill('3.5')
   await spacing.fill('65')

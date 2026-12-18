@@ -61,8 +61,11 @@ viewers load the generated catalogue from the same directory.
 
 Every `examples/*.instructions.json` and `examples/*.assembly.json` source is
 included automatically. No backend or GitHub credentials are needed. Rebuild
-and redeploy after changing the models. Viewer CI builds a private
-`origami-viewer` artifact from `dist/viewer/` on every push to main.
+and redeploy after changing the models. Viewer CI uploads the static viewer
+and full engine build as the `origami-viewer` and `origami-dist` artifacts.
+Successful builds of main also publish a persistent
+[origami-dist.zip](https://github.com/gabriel-ing/origami-engine/releases/latest/download/origami-dist.zip)
+release asset. Extract it and open `dist/viewer/index.html` offline.
 The previous `npm run viewer` command remains an alias and
 `site/index.html` is still generated for compatibility.
 
