@@ -50,19 +50,21 @@ stay in place. The lesson ends with the folded spring. It does not simulate a ju
 
 ## Advanced collection
 
-After the 32-step crane, choose **Library → Advanced**. The first three projects
+After the 32-step crane, choose **Library → Advanced**. Five projects
 use a single square. The ornament uses eight. The suggested difficulty reflects the precision and
 coordination involved. Use the timeline to inspect the moves below.
 
 | Model | Square | Steps | What to try |
 | --- | --- | --- | --- |
 | [Ember dragon](../examples/dragon.instructions.json) | 250 mm | 41 | From step 28, nest three reverse folds on each end. Shape each wing separately from step 36. |
+| [Phoenix in flight](../examples/phoenix.instructions.json) | 250 mm | 41 | Shape the beak and tail with nested reverse folds, then bend each wing at three stations. |
+| [Dense Miura tessellation](../examples/dense-miura.instructions.json) | 300 mm | 45 | Align 144 panels and 121 interior crossings during the final collapse. |
 | [Solstice star](../examples/star.instructions.json) | 300 mm | 45 | Tuck the rim behind, then bisect the sectors. At step 45, gather 32 alternating creases into 16 points. |
 | [Miura tessellation](../examples/miura.instructions.json) | 300 mm | 37 | Precrease through a pleated stack. At step 37, bring 100 panels together across 81 interior crossings. |
 | [Pinwheel ornament](../examples/pinwheel.assembly.json) | 8 × 100 mm | 8 | Slide each folded kite into place. Watch the last two long edges meet at step 8. |
 
-Use **Save lesson** to keep the first three lessons in an `.engine.json`
-file or the ornament in an `.assembly.json` file. All four use the native player. The engine samples contact during
+Use **Save lesson** to keep the single-sheet lessons in an `.engine.json`
+file or the ornament in an `.assembly.json` file. All six use the native player. The engine samples contact during
 playback checks. These instructions have yet to be tested with physical paper.
 
 The [assembly timeline](assembly.md) starts with folded units. On the

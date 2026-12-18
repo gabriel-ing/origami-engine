@@ -250,6 +250,22 @@ try {
   assert.ok(Math.abs(await gap()) < 0.1)
   await page.selectOption('#layer', '')
   assert.deepEqual((await download('#save')).buffer, saved.buffer)
+  for (const [label, steps] of [
+    ['Phoenix in flight', 41],
+    ['Dense Miura tessellation', 45],
+  ]) {
+    await page.selectOption('#example', { label })
+    await ready()
+    assert.equal(await page.locator('#step option').count(), steps)
+    const start = await canvas()
+    await page.locator('#time').press('End')
+    assert.notEqual(await canvas(), start)
+    const file = await download('#save')
+    assert.equal(file.name, 'lesson.engine.json')
+    await open(file)
+    await page.locator('#time').press('End')
+    assert.equal(await page.textContent('#progress'), '100%')
+  }
   // Covers are generated offline. Browsing never replaces the lesson.
   const previous = await snapshot()
   await page.click('#browse')

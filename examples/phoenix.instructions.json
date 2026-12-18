@@ -1,0 +1,193 @@
+{
+  "format": "fold-instructions",
+  "version": "0.1",
+  "profile": "compound",
+  "title": "Phoenix in flight",
+  "sheet": {
+    "sizeMm": 250,
+    "outside": "#D35A19",
+    "inside": "#FFDA80",
+    "up": "inside"
+  },
+  "steps": [
+    {
+      "id": "base",
+      "op": "squareBase",
+      "text": "Make the square base with its open corners towards you."
+    },
+    {
+      "id": "first",
+      "op": "petalFold",
+      "target": "base.front",
+      "text": "Lift the front point and bring both sides to the centre."
+    },
+    {
+      "id": "over",
+      "op": "turnOver",
+      "axis": "y",
+      "text": "Turn the model over."
+    },
+    {
+      "id": "second",
+      "op": "petalFold",
+      "target": "base.back",
+      "text": "Repeat the petal fold on the other side."
+    },
+    {
+      "id": "home",
+      "op": "turnOver",
+      "axis": "y",
+      "text": "Return to the first side."
+    },
+    {
+      "id": "bird",
+      "op": "narrowPoints",
+      "target": "base",
+      "text": "Narrow both lower points on both sides."
+    },
+    {
+      "id": "neck",
+      "op": "insideReverseFold",
+      "target": "bird.left",
+      "crease": "bird.leftRoot",
+      "at": 0.35,
+      "angleDeg": 148,
+      "title": "Raise the neck",
+      "text": "Reverse the left point high between the layers to raise the neck.",
+      "durationMs": 3200
+    },
+    {
+      "id": "tail",
+      "op": "insideReverseFold",
+      "target": "bird.right",
+      "crease": "bird.rightRoot",
+      "at": 0.35,
+      "angleDeg": 95,
+      "title": "Set the tail",
+      "text": "Reverse the right point outwards to extend the tail.",
+      "durationMs": 3200
+    },
+    {
+      "id": "jaw",
+      "op": "insideReverseFold",
+      "target": "neck.tip",
+      "crease": "neck.headLine",
+      "at": 0.69,
+      "angleDeg": 90,
+      "title": "Form the beak",
+      "text": "Reverse the neck tip down to make the beak.",
+      "durationMs": 3200
+    },
+    {
+      "id": "hook",
+      "op": "insideReverseFold",
+      "target": "tail.tip",
+      "crease": "tail.headLine",
+      "at": 0.64,
+      "angleDeg": 42,
+      "title": "Shape the tail",
+      "text": "Reverse the outer tail section downwards.",
+      "durationMs": 3200
+    },
+    {
+      "id": "horn",
+      "op": "insideReverseFold",
+      "target": "jaw.tip",
+      "crease": "jaw.headLine",
+      "at": 0.875,
+      "angleDeg": 45,
+      "title": "Turn the beak tip",
+      "text": "Reverse the last eighth of the point to finish the beak.",
+      "durationMs": 3200
+    },
+    {
+      "id": "barb",
+      "op": "insideReverseFold",
+      "target": "hook.tip",
+      "crease": "hook.headLine",
+      "at": 0.86,
+      "angleDeg": 55,
+      "title": "Lift the tail tip",
+      "text": "Reverse the end of the tail upwards.",
+      "durationMs": 3200
+    },
+    {
+      "id": "wings",
+      "op": "spreadWings",
+      "target": "bird.wings",
+      "angleDeg": 45,
+      "title": "Spread the wings",
+      "text": "Ease the wings apart and hold them high above the body.",
+      "durationMs": 3200
+    },
+    {
+      "id": "body",
+      "op": "openBody",
+      "target": "bird.body",
+      "gapMm": 20,
+      "title": "Open the body",
+      "text": "Ease the wing roots apart by 20 mm.",
+      "durationMs": 3200
+    },
+    {
+      "id": "armfront",
+      "op": "bendWing",
+      "target": "wings.front",
+      "at": 0.3,
+      "angleDeg": 75,
+      "title": "Shape the inner wing \u00b7 front",
+      "text": "Bend the wing at 30% of its original length to shape the inner feathers.",
+      "durationMs": 3200
+    },
+    {
+      "id": "armback",
+      "op": "bendWing",
+      "target": "wings.back",
+      "at": 0.3,
+      "angleDeg": 75,
+      "title": "Shape the inner wing \u00b7 back",
+      "text": "Bend the wing at 30% of its original length to shape the inner feathers.",
+      "durationMs": 3200
+    },
+    {
+      "id": "knucklefront",
+      "op": "bendWing",
+      "target": "wings.front",
+      "at": 0.61,
+      "angleDeg": 110,
+      "title": "Shape the outer wing \u00b7 front",
+      "text": "Bend the wing at 61% of its original length to shape the outer feathers.",
+      "durationMs": 3200
+    },
+    {
+      "id": "knuckleback",
+      "op": "bendWing",
+      "target": "wings.back",
+      "at": 0.61,
+      "angleDeg": 110,
+      "title": "Shape the outer wing \u00b7 back",
+      "text": "Bend the wing at 61% of its original length to shape the outer feathers.",
+      "durationMs": 3200
+    },
+    {
+      "id": "clawfront",
+      "op": "bendWing",
+      "target": "wings.front",
+      "at": 0.82,
+      "angleDeg": 65,
+      "title": "Raise the wing tip \u00b7 front",
+      "text": "Bend the wing at 82% of its original length to lift the tip.",
+      "durationMs": 3200
+    },
+    {
+      "id": "clawback",
+      "op": "bendWing",
+      "target": "wings.back",
+      "at": 0.82,
+      "angleDeg": 65,
+      "title": "Raise the wing tip \u00b7 back",
+      "text": "Bend the wing at 82% of its original length to lift the tip.",
+      "durationMs": 3200
+    }
+  ]
+}

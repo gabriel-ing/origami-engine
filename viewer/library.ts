@@ -17,8 +17,10 @@ export function camera(example?: Example) {
     case 'crane':
       return { yaw: -0.48, pitch: 0.75 }
     case 'dragon':
+    case 'phoenix':
       return { yaw: -0.39, pitch: 0.89 }
     case 'miura':
+    case 'dense-miura':
       return { yaw: 0.28, pitch: 1 }
     case 'star':
       return { yaw: 0.06, pitch: -0.19 }

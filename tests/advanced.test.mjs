@@ -178,3 +178,51 @@ test('unsatisfiable vertex constraints identify the authored step', () => {
   d.steps.push({ id: 'again', op: 'turnOver', text: 'Flip', axis: 'x' })
   assert.throws(() => compile(d), { code: 'E_SUBSET', step: 'again' })
 })
+
+test('new advanced models replay their final folds with stable geometry', () => {
+  for (const [name, count] of [
+    ['phoenix', 41],
+    ['dense-miura', 45],
+  ]) {
+    const { lesson, report } = compile(source(name))
+    const {
+      meshes: [mesh],
+      operations,
+    } = lesson.geometry
+    assert.equal(operations.length, count)
+    assert.equal(report.contact, 'sampled')
+    assert.ok(report.metrics.strain.value < 1e-8)
+    assert.ok(report.metrics.seamMm.value < 1e-7)
+    assert.equal(
+      JSON.stringify(openDocument(JSON.stringify(lesson)).lesson),
+      JSON.stringify(lesson),
+    )
+    const last = operations.at(-1)
+    const middle = sample(mesh, last, 0.5)
+    const end = sample(mesh, last, 1)
+    assert.ok(middle.some((point, i) => norm(sub(point, end[i])) > 1))
+    for (const face of mesh.faces)
+      for (const [a, b] of [
+        [0, 1],
+        [1, 2],
+        [2, 0],
+      ]) {
+        const [i, j] = [face.vertices[a], face.vertices[b]]
+        close(norm(sub(middle[i], middle[j])), norm(sub(end[i], end[j])))
+      }
+    if (name === 'dense-miura') {
+      assert.equal(mesh.faces.length, 288)
+      assert.equal(last.creases.length, 264)
+      assert.ok(Math.max(...end.map((p) => p[2])) - Math.min(...end.map((p) => p[2])) > 20)
+    } else {
+      const bends = operations.filter((op) => op.joint === 'wings' && op.bends)
+      assert.equal(bends.length, 6)
+      for (const op of bends) {
+        const side = op.bends.at(-1).side
+        const pose = sample(mesh, op, 0.5)
+        for (const [i, point] of pose.entries())
+          if (op.sides[i] !== side) close(norm(sub(point, op.startPositionsMm[i])), 0)
+      }
+    }
+  }
+})

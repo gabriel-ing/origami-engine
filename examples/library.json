@@ -16,6 +16,8 @@
   { "file": "stocking", "group": "Christmas", "level": 4 },
   { "file": "tree", "group": "Christmas", "level": 5, "diamond": true },
   { "file": "dragon", "group": "Advanced" },
+  { "file": "phoenix", "group": "Advanced" },
+  { "file": "dense-miura", "group": "Advanced" },
   { "file": "star", "group": "Advanced" },
   { "file": "miura", "group": "Advanced" },
   { "file": "pinwheel", "group": "Advanced", "assembly": true },
