@@ -142,5 +142,8 @@ five seasonal outlines and the browser test opens each difficulty level.
 
 ## Roadmap
 
+- [ ] Make folds reusable across models, starting with independently raised
+  flaps. See the [engine handoff](docs/engine-handoff.md) for the proposed
+  phases and acceptance tests.
 - [ ] Add optional direction arrows to teaching steps so learners can see
   which part of the paper moves and where it lands.
