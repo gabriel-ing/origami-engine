@@ -12,7 +12,18 @@ export interface Example {
 }
 
 export function camera(example?: Example) {
-  return example?.file === 'crane' ? { yaw: -0.48, pitch: 0.75 } : { yaw: -0.14, pitch: 0.24 }
+  switch (example?.file) {
+    case 'crane':
+      return { yaw: -0.48, pitch: 0.75 }
+    case 'dragon':
+      return { yaw: -0.39, pitch: 0.89 }
+    case 'miura':
+      return { yaw: 0.28, pitch: 1 }
+    case 'star':
+      return { yaw: 0.06, pitch: -0.19 }
+    default:
+      return { yaw: -0.14, pitch: 0.24 }
+  }
 }
 
 // Saved lessons omit viewer settings. Recognise the built-in diamond
@@ -73,7 +84,11 @@ export function library(examples: Example[], url: string, choose: (index: string
     grid.replaceChildren(...items.map((item) => cards.get(item)!))
     const queue = items
       .filter((item) => !cards.get(item)!.dataset.ready)
-      .sort((a, b) => Number(a.file === 'crane') - Number(b.file === 'crane'))
+      .sort(
+        (a, b) =>
+          Number(['crane', 'dragon'].includes(a.file)) -
+          Number(['crane', 'dragon'].includes(b.file)),
+      )
     function paint(item: Example, lesson: Lesson) {
       const card = cards.get(item)!
       cover(card.querySelector('canvas')!, item, lesson)
@@ -99,7 +114,7 @@ export function library(examples: Example[], url: string, choose: (index: string
     }
     next()
   }
-  for (const group of ['Christmas', 'Models', 'Practice']) {
+  for (const group of ['Christmas', 'Advanced', 'Models', 'Practice']) {
     const tab = document.createElement('button')
     tab.textContent = group
     tab.onclick = () => show(group)

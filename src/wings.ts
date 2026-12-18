@@ -13,30 +13,57 @@ export interface Wings {
   depth: number
   degrees: number
   opening: number
+  bends?: { side: number; at: number; degrees: number }[]
 }
 
 /** Opposed rotations on two independent flaps. The second hinge at -depth
  * carries the wing root, with equal counter-rotation to hold wing pitch. */
 export function deploy(m: Wings, t: number) {
   const pitch = ((m.degrees * Math.PI) / 180) * (m.opening ? 1 : t)
-  const phi = m.opening * t
+  const phi = m.opening * (m.bends?.length ? 1 : t)
+  const span = Math.max(...m.reference.map((p, i) => (m.sides[i] ? p[1] : 0)))
+  const pitchBySide = new Map([
+    [1, pitch],
+    [-1, pitch],
+  ])
+  // Integrate changes of direction along the original wing. Only the
+  // newest outboard section rotates during this operation.
+  const turns =
+    m.bends?.map(({ side, at, degrees }, i) => {
+      const before = pitchBySide.get(side)!
+      const after =
+        before + ((degrees * Math.PI) / 180 - before) * (i === m.bends!.length - 1 ? t : 1)
+      pitchBySide.set(side, after)
+      return {
+        side,
+        root: at * span,
+        dy: Math.cos(after) - Math.cos(before),
+        dz: Math.sin(after) - Math.sin(before),
+      }
+    }) ?? []
   return m.reference.map(([x, y, z], i): Vec => {
     const side = m.sides[i]
     if (!side) return [x, y, z]
     const strip = Math.min(y, 0) + m.depth,
       wing = Math.max(0, y)
-    return [
+    const point: Vec = [
       x,
       strip * Math.cos(phi) - m.depth + wing * Math.cos(pitch),
       side * (strip * Math.sin(phi) + wing * Math.sin(pitch)),
     ]
+    for (const bend of turns)
+      if (bend.side === side && y > bend.root) {
+        point[1] += (y - bend.root) * bend.dy
+        point[2] += side * (y - bend.root) * bend.dz
+      }
+    return point
   })
 }
 
 /** Flood only across material attachments above the second hinge. */
-function bind(e: Engine, depth: number) {
-  e.split((p) => p[1])
-  e.split((p) => p[1] + depth)
+function bind(e: Engine, depth: number, flatBase: Vec[]) {
+  e.split((p) => p[1], flatBase)
+  e.split((p) => p[1] + depth, flatBase)
   const sides = e.rest.map(() => 0)
   for (const sign of [1, -1]) {
     const tip = e.rest.findIndex(([x, y]) => sign * x === e.size / 2 && sign * y === e.size / 2)
@@ -54,7 +81,7 @@ function bind(e: Engine, depth: number) {
   return sides
 }
 
-export function wings(e: Engine, id: string, degrees: number, gap?: number) {
+export function wings(e: Engine, id: string, flatBase: Vec[], degrees: number, gap?: number) {
   const last = e.motions.at(-1)
   const depth = (ratio * e.size) / Math.sqrt(32)
   let joint: Wings
@@ -81,7 +108,7 @@ export function wings(e: Engine, id: string, degrees: number, gap?: number) {
       joint: 'wings',
       degrees,
       depth,
-      sides: bind(e, depth),
+      sides: bind(e, depth, flatBase),
       reference: e.now,
       opening: 0,
     }
@@ -113,4 +140,66 @@ export function wings(e: Engine, id: string, degrees: number, gap?: number) {
       fail('E_TARGET', 'Wing roots missed the required separation.')
     e.targetErrors.set(id, Math.abs(distance - gap))
   }
+}
+
+export function validBends(m: Wings) {
+  if (m.bends === undefined) return true
+  if (!m.opening || !Array.isArray(m.bends) || !m.bends.length || m.bends.length > 12) return false
+  const last = new Map<number, { at: number; degrees: number }>()
+  for (const bend of m.bends) {
+    if (!bend || (bend.side !== 1 && bend.side !== -1)) return false
+    const prev = last.get(bend.side)
+    if (
+      !Number.isFinite(bend.at) ||
+      bend.at <= (prev?.at ?? 0) ||
+      bend.at >= 1 ||
+      !Number.isFinite(bend.degrees) ||
+      bend.degrees < 5 ||
+      bend.degrees > 175 ||
+      bend.degrees === (prev?.degrees ?? m.degrees)
+    )
+      return false
+    last.set(bend.side, bend)
+  }
+  return true
+}
+
+export function bendWing(e: Engine, id: string, side: number, at: number, degrees: number) {
+  const last = e.motions.at(-1)
+  if (last?.kind !== 'coupled' || last.joint !== 'wings' || !last.opening)
+    fail('E_REF', 'Open the body before shaping the wings.')
+  const bends = [...(last.bends ?? []), { side, at, degrees }]
+  const joint = { ...last, bends }
+  if (!validBends(joint))
+    fail(
+      'E_TARGET',
+      'Use a new pitch and work from the root towards the wingtip, with at most twelve bends.',
+    )
+  const { reference, sides } = joint
+  const level = at * e.size * (1 - ratio) * Math.SQRT1_2
+  // Only the selected wing is cut. Chart.split refines every prior pose,
+  // including the shared flat reference, along the same material edges.
+  e.split((p, i) => (sides[i] === side ? p[1] - level : -level), reference)
+  while (sides.length < e.rest.length) sides.push(side)
+  const creases: Segment[] = []
+  const delta =
+    degrees - (last.bends?.filter((b) => b.side === side).at(-1)?.degrees ?? last.degrees)
+  for (const { a, b, faces } of incidence(e.panels)) {
+    if (
+      faces.length !== 2 ||
+      [a, b].some((i) => sides[i] !== side || Math.abs(reference[i][1] - level) > e.eps)
+    )
+      continue
+    const flap = faces.find((f) => f.ring.some((i) => reference[i][1] > level + e.eps))
+    if (!flap) continue
+    const [x, y, z] = flap.ring.map((i) => reference[i])
+    creases.push({
+      segmentMm: [flat(e.rest[a]), flat(e.rest[b])],
+      assignment: delta * side * orient(x, y, z) > 0 ? 'valley' : 'mountain',
+    })
+  }
+  if (!creases.length) fail('E_TARGET', 'The requested crease misses the wing.')
+  for (const f of e.panels) f.ranks.push(f.ranks.at(-1)!)
+  e.poses.push(deploy(joint, 1))
+  e.motions.push({ ...joint, id, creases })
 }

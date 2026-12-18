@@ -69,10 +69,10 @@ export class Chart {
       }
     return fail('E_REF', 'Point outside the material chart.')
   }
-  split(distance: (p: Vec) => number, reference = this.now) {
+  split(distance: (p: Vec, index: number) => number, reference = this.now) {
     const cache = new Map<string, number>()
-    const signed = reference.map((p) => {
-      const d = distance(p)
+    const signed = reference.map((p, i) => {
+      const d = distance(p, i)
       return Math.abs(d) <= this.eps ? 0 : d
     })
     this.panels = this.panels.flatMap((face) => {

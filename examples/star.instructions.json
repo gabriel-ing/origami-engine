@@ -1,0 +1,10 @@
+{
+  "format": "fold-instructions",
+  "version": "0.1",
+  "profile": "compound",
+  "title": "Solstice star",
+  "sheet": { "sizeMm": 300, "outside": "#E5931E", "inside": "#8C2722", "up": "outside" },
+  "steps": [
+    { "id": "sun", "op": "pleatedStar", "points": 16, "angleDeg": 59, "title": "Raise the star", "text": "Lift the centre and fan the rim out below it. Pinch the ridges alternately with the valleys, easing all sixteen points into the same rhythm." }
+  ]
+}

@@ -1,6 +1,8 @@
 import { compile } from './index.js'
 import { readJSON } from './source.js'
 import { Chart } from './chart.js'
+import { validGrid } from './miura.js'
+import { validBends } from './wings.js'
 import { check } from './check.js'
 import { fail } from './error.js'
 import { norm, sub } from './math.js'
@@ -37,7 +39,7 @@ function ids(items: { id: string }[], path: string) {
   return names
 }
 
-function motion(m: Operation, n: number, faces: Set<string>, path: string) {
+function motion(m: Operation, n: number, faces: Set<string>, path: string, size: number) {
   requireField(pose(m.startPositionsMm, n), path + '/startPositionsMm')
   for (const hint of [m.startLayerHint, m.endLayerHint]) {
     requireField(
@@ -102,10 +104,25 @@ function motion(m: Operation, n: number, faces: Set<string>, path: string) {
           (m.side === 1 || m.side === -1) &&
           Array.isArray(m.bends) &&
           m.bends.length >= 1 &&
-          m.bends.length <= 2 &&
-          m.bends.every((b) => angle(b?.degrees) && Number.isFinite(b.root)),
+          m.bends.length <= 4 &&
+          m.bends.every(
+            (b, i) =>
+              angle(b?.degrees) && Number.isFinite(b.root) && b.root > (m.bends[i - 1]?.root ?? 0),
+          ),
         path + '/bends',
       )
+      break
+    case 'star':
+      requireField(
+        [8, 16].includes(m.points) &&
+          Number.isFinite(m.degrees) &&
+          m.degrees >= 1 &&
+          m.degrees <= 65,
+        path + '/star',
+      )
+      break
+    case 'miura':
+      requireField(m.size === size && validGrid(m), path + '/miura')
       break
     case 'wings':
       requireField(
@@ -118,7 +135,8 @@ function motion(m: Operation, n: number, faces: Set<string>, path: string) {
           m.degrees <= 90 &&
           Number.isFinite(m.opening) &&
           m.opening >= 0 &&
-          m.opening <= Math.PI / 2,
+          m.opening <= Math.PI / 2 &&
+          validBends(m),
         path + '/wings',
       )
       break
@@ -221,7 +239,7 @@ function openSaved(input: unknown) {
   for (const [i, m] of ops.entries()) {
     const path = '/geometry/operations/' + i
     requireField(m.mesh === mesh.id && m.sheet === sheet.id, path)
-    motion(m, vertices.length, faceIds, path)
+    motion(m, vertices.length, faceIds, path, chart.size)
     if (i === 0)
       requireField(
         m.startPositionsMm.every((p, j) => norm(sub(p, chart.rest[j])) <= chart.eps),

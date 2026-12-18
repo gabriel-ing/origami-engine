@@ -29,9 +29,13 @@ export type Step = { id: string; text: string; title?: string; durationMs?: numb
       op: 'insideReverseFold' | 'outsideReverseFold'
       target: string
       crease: string
+      at?: number
       angleDeg: number
     }
   | { op: 'spreadWings'; target: string; angleDeg: number }
+  | { op: 'pleatedStar'; points: 8 | 16; angleDeg: number }
+  | { op: 'miuraFold'; rows: number; columns: number; skew: number; angleDeg: number }
+  | { op: 'bendWing'; target: string; at: number; angleDeg: number }
   | { op: 'openBody'; target: string; gapMm: number }
 )
 export interface Source {

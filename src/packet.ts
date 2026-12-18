@@ -66,10 +66,26 @@ export class Packets {
     if (s.op !== 'insideReverseFold' || s.angleDeg >= 180 || s.angleDeg < 1)
       fail('E_TARGET', 'Unsupported packet direction or degenerate angle.')
     const { side } = packet
-    const root = ((packet.bends.length ? 1.65 : 0.7) * e.size) / Math.sqrt(8)
+    const at = s.at ?? (packet.bends.length ? 0.825 : 0.35)
+    if (at < 0.35)
+      fail('E_TARGET', 'The reverse would enter the supporting body.', 'Use at least 0.35.', '/at')
+    const root = (at * e.size) / Math.SQRT2
+    const previous = packet.bends.at(-1)
+    if (previous && root <= previous.root + e.eps)
+      fail(
+        'E_TARGET',
+        'The next reverse must be farther along the original spine.',
+        'Increase at.',
+        '/at',
+      )
     const slope = Math.tan((s.angleDeg * Math.PI) / 360)
     const cut = ([x, y]: Vec) => -y - root - (side * x) / slope
-    e.split(cut, this.reference)
+    // The opposite point is a different material packet. Extending the
+    // crease through it creates unnecessary cuts in every earlier pose.
+    e.split(
+      (p, i) => (side * (e.rest[i][0] - e.rest[i][1]) < -e.eps ? -root : cut(p)),
+      this.reference,
+    )
     const bends = [...packet.bends, { root, degrees: s.angleDeg }]
     const joint: Pleat = { kind: 'coupled', joint: 'pleat', side, bends, reference: this.reference }
     const solve = pleat(1, joint)
@@ -95,7 +111,6 @@ export class Packets {
     e.poses.push(end)
     e.motions.push({ ...joint, id: s.id, creases })
     this.active.delete(s.target)
-    if (bends.length === 1)
-      this.active.set(s.id + '.tip', { side, bends, root: s.id + '.headLine' })
+    if (bends.length < 4) this.active.set(s.id + '.tip', { side, bends, root: s.id + '.headLine' })
   }
 }

@@ -17,6 +17,8 @@ export type Motion = { id: string; creases: Segment[] } & (
       angleDeg: number
     }
   | { kind: 'coupled'; joint: import('./kinematics.js').Joint; scale: number }
+  | import('./star.js').Star
+  | import('./miura.js').Miura
   | import('./wings.js').Wings
   | import('./kinematics.js').Pleat
   | { kind: 'coupled'; joint: 'reverse'; outside: boolean; degrees: number }

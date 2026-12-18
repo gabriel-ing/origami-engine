@@ -2,9 +2,15 @@
 
 ## Current status
 
-The offline viewer has 19 lessons across Christmas, Models and Practice.
+The offline viewer has 22 lessons across Christmas, Models, Advanced and Practice.
 The [Christmas collection](docs/README.md#christmas-collection) has five levels.
-It supports both saved lesson formats, five render
+The [advanced collection](docs/README.md#advanced-collection) adds nested
+reverses and independent wing bends on the dragon, a 16-point radial
+collapse and a 100-panel Miura grid. The contact checker chooses the
+sweep axis with fewer overlapping intervals to keep dense models within
+the existing work budget.
+
+The viewer supports both saved lesson formats, five render
 styles, layer spacing and edge thickness. See the [guides](docs/README.md)
 for current usage. The milestones below describe the state at each stage.
 

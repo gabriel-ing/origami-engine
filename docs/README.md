@@ -15,7 +15,7 @@ npm run viewer
 ```
 
 Open `site/index.html` directly. The file contains the compiler worker, validator,
-player and all 19 lessons. You can copy the file to another machine and
+player and all 22 lessons. You can copy the file to another machine and
 use it offline. Rebuild it after editing the viewer, engine or examples.
 
 The viewer opens on the finished crane. Press **Play** to start at the first
@@ -25,11 +25,27 @@ and changes the layer order for subsequent folds.
 
 ## Model library
 
-**Library** pauses playback. Browse the five Christmas projects, nine other
-models or five practice lessons. A card shows the finished fold and the
+**Library** pauses playback. Browse the five Christmas projects, nine models,
+three advanced projects or five practice lessons. A card shows the finished fold and the
 number of teaching steps. Select a card to inspect the result and press
 **Play** to fold from the start. The dropdown opens the first instruction
 directly. **Close** or Escape returns to the same pose.
+
+## Advanced collection
+
+After the 32-step crane, choose **Library → Advanced**. Each lesson starts
+with a single square. The suggested difficulty reflects the precision and
+coordination involved. Use the timeline to inspect the moves below.
+
+| Model | Square | Steps | What to try |
+| --- | --- | --- | --- |
+| [Ember dragon](../examples/dragon.instructions.json) | 250 mm | 41 | From step 28, nest three reverse folds on each end. Shape each wing separately from step 36. |
+| [Solstice star](../examples/star.instructions.json) | 300 mm | 45 | Tuck the rim behind, then bisect the sectors. At step 45, gather 32 alternating creases into 16 points. |
+| [Miura tessellation](../examples/miura.instructions.json) | 300 mm | 37 | Precrease through a pleated stack. At step 37, bring 100 panels together across 81 interior crossings. |
+
+Use **Save lesson** to keep the coordinated motions in an `.engine.json`
+file. All three require the native player. The engine samples contact during
+playback checks. These instructions have yet to be tested with physical paper.
 
 ## Christmas collection
 

@@ -1,4 +1,6 @@
 import { subdivide } from './references.js'
+import { starPose } from './star.js'
+import { miuraPose } from './miura.js'
 import { deploy } from './wings.js'
 import { square, petal, reverse, pleat, squash } from './kinematics.js'
 import { norm, sub } from './math.js'
@@ -89,6 +91,11 @@ export type Mesh = Lesson['geometry']['meshes'][number]
 export function sample(mesh: Mesh, op: Operation, t: number) {
   if (!(t >= 0 && t <= 1)) throw RangeError('Progress outside [0,1]')
   if (op.kind === 'coupled') {
+    if (op.joint === 'star') return op.startPositionsMm.map(starPose(op, t))
+    if (op.joint === 'miura') {
+      const evaluate = miuraPose(op, t)
+      return mesh.vertices.map((v) => evaluate(v.uvMm))
+    }
     if (op.joint === 'wings') return deploy(op, t)
     if (op.joint === 'pleat') {
       const solve = pleat(t, op)

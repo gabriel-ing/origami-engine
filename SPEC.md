@@ -3,7 +3,7 @@
 
 **Decision for review** · Authors describe moves on a sheet of paper. A compiler resolves the moves into a timed lesson that the offline viewer can replay from any step. Difficult geometry belongs in versioned, reusable recipes. A model author should be able to write a second crane without specifying a single triangle.
 
-**Status** · This draft describes both implemented behaviour and design targets. The TypeScript compiler supports general flat folds and constrained compound recipes. The offline viewer replays all 19 examples. Rigid and hinge motions can use Fold Studio output. Coupled motions require the native evaluator. Contact checks are sampled. See the [authoring guide](docs/authoring.md) and [compiler reference](docs/engine.md) for current support.
+**Status** · This draft describes both implemented behaviour and design targets. The TypeScript compiler supports general flat folds and constrained compound recipes. The offline viewer replays all 22 examples. Rigid and hinge motions can use Fold Studio output. Coupled motions require the native evaluator. Contact checks are sampled. See the [authoring guide](docs/authoring.md) and [compiler reference](docs/engine.md) for current support.
 
 ### 1. What an author writes
 
@@ -115,11 +115,14 @@ The [crane example](examples/crane.instructions.json) compiles 11 authored calls
 | `squareBase` | Open square, inside up | Establish the diagonal and straight precreases. Collapse both pockets together. Return a base with `front` and `back` flaps and a closed far point |
 | `petalFold` | Accessible base flap as `target` | Establish and release both guide folds, then lift the tip and invert the side hinges together. Return `tip` and the two guide creases. Mark that base face complete |
 | `narrowPoints` | A base with both petals completed, first side uppermost | Narrow both sides and restore the starting orientation. Return `left`, `right`, `leftRoot`, `rightRoot`, `wings` and `body` |
-| `insideReverseFold` | A packet, a compatible root crease and `angleDeg` | Open a pocket, invert the point and close it inside. Return the resulting `tip` packet and, where defined by the recipe, `headLine` |
+| `insideReverseFold` | A packet, a compatible root crease, `angleDeg` and optional `at` on a narrowed point | Open a pocket, invert the point and close it inside. Return the resulting `tip` packet and, where defined by the recipe, `headLine` |
 | `outsideReverseFold` | Isolated half-sheet pocket, matching root and `angleDeg` | Invert the point on the outside of the pocket |
 | `squashFold` | Upper flap after south-to-north and east-to-west half folds | Open the pocket and flatten the rim along its guide |
-| `spreadWings` | Ordered wing pair and `angleDeg` | Rotate each wing outwards by the specified angle from its closed pose. Preserve its internal packet order and the body attachment |
+| `spreadWings` | Ordered wing pair and `angleDeg` | Rotate each wing outwards by the specified angle from its closed pose. Preserve its internal packet order and the body attachment. Return `front` and `back` wing targets |
 | `openBody` | Body region and positive `gapMm` | Increase the distance between the recipe's two wing-root landmarks to the requested final separation. Keep neck and tail supported |
+| `bendWing` | One spread wing after opening the body, span fraction `at` and absolute pitch `angleDeg` | Hinge the outer section while keeping the opposite wing fixed. Work outwards on each side |
+| `pleatedStar` | Fresh square, `points` and `angleDeg` | Fold the rim behind, precrease the diameters and collapse alternating radial pleats together |
+| `miuraFold` | Fresh square, `rows`, `columns`, `skew` and `angleDeg` | Precrease the zigzags through the pleated strip, reopen it and collapse the grid with rigid panels |
 
 The schema accepts angles in (0,180]. Individual mechanisms enforce tighter bounds. The recipe fixes the sign and the moving side. For a reverse fold the angle measures change in the root-to-tip direction in the packet's local profile plane. Constrain the direction, the root crease and the landing region together. Some angle and crease combinations have no solution. Reject them and identify the conflicting constraints. Do not silently move the crease.
 

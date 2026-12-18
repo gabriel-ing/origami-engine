@@ -32,11 +32,13 @@ The [crane](examples/crane.instructions.json) expands to 32 native motions.
 ## Offline viewer
 
 Run `npm run viewer` and open `site/index.html` directly in a browser. The
-file includes the compiler worker, player and 19 lessons. Choose **Library**
-to browse **Christmas**, **Models** or **Practice**. Each card opens the
+file includes the compiler worker, player and 22 lessons. Choose **Library**
+to browse **Christmas**, **Models**, **Advanced** or **Practice**. Each card opens the
 finished model. Press **Play** to start folding, or use the example dropdown
 to begin on the first instruction. The [Christmas collection](docs/README.md#christmas-collection)
-has five levels from a Santa hat to a three-tier tree.
+has five levels from a Santa hat to a three-tier tree. The
+[advanced collection](docs/README.md#advanced-collection) adds the Ember dragon,
+Solstice star and a 100-panel Miura tessellation.
 
 **Open JSON** accepts source instructions and this engine's single-sheet exports from
 **Save lesson**. These use `.fold.json` for rigid and hinge motions or

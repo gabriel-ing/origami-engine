@@ -1,3 +1,5 @@
+import { starSteps } from './star.js'
+import { miuraSteps } from './miura.js'
 import { squash } from './kinematics.js'
 import { narrow } from './packet.js'
 import { reverse } from './kinematics.js'
@@ -61,6 +63,8 @@ export function lift(e: Engine, id: string) {
 }
 
 export function expand(s: Step, back: boolean): Step[] {
+  if (s.op === 'pleatedStar') return distribute(s, starSteps(s))
+  if (s.op === 'miuraFold') return distribute(s, miuraSteps(s))
   if (s.op === 'narrowPoints') return distribute(s, narrow(s))
   if (s.op !== 'squareBase' && s.op !== 'petalFold') return [s]
   const result: Step[] = []

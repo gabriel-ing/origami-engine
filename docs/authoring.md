@@ -87,11 +87,28 @@ the examples. If you rename a producing step, update its references too.
 | `squareBase` | Start the lesson with the inside facing up. A step named `base` establishes `base.front` and `base.back`. |
 | `petalFold` | Target `base.front`, turn over on `y`, then target `base.back`. Each call includes guide folds and releases. |
 | `narrowPoints` | Turn the completed bird base back to the first side and target `base`. The crane names this step `bird`. |
-| `insideReverseFold` | On the narrowed base, pair `bird.left` with `bird.leftRoot` or `bird.right` with `bird.rightRoot` as `target` and `crease`. A second bend can pair `neck.tip` with `neck.headLine`. Use `angleDeg` from 1 up to but excluding 180. |
+| `insideReverseFold` | On the narrowed base, pair `bird.left` with `bird.leftRoot` or `bird.right` with `bird.rightRoot` as `target` and `crease`. For each further bend, pair the previous step’s `.tip` and `.headLine` (up to four reverses per side). Use `angleDeg` from 1 up to but excluding 180. |
 | `outsideReverseFold` | The isolated pocket supports both outside and inside reverses. First valley fold `south` to `north`, then use `pocket.packet` and `pocket.root` for a fold named `pocket`. Use `0.0001 ≤ angleDeg < 180`. |
 | `squashFold` | Valley fold `south` to `north`, then `east` to `west`. Target the second fold's `.flap`. |
-| `spreadWings` | Target `bird.wings` with `0 < angleDeg ≤ 90`. Only a checkpoint or body opening may follow. |
+| `spreadWings` | Target `bird.wings` with `0 < angleDeg ≤ 90`. Open the body before bending individual wings. |
 | `openBody` | After spreading the wings, target `bird.body`. Give a positive `gapMm` within the available travel. The crane uses 6 mm. |
+| `bendWing` | After `openBody`, target `wings.front` or `wings.back` for a spread named `wings`. Set `0 < at < 1` along the original wing from root to tip. Increase it on each wing separately. Choose a new absolute pitch `angleDeg` from 5 to 175 measured from upright (90 is horizontal). Up to 12 bends total. |
+| `pleatedStar` | Start with a fresh square. Set `points` to 8 or 16 and `angleDeg` to the mean downward spoke angle from flat, from 1 to 65. |
+| `miuraFold` | Start with a fresh square. Set integer `rows` and `columns` from 2 to 12, `0 < skew ≤ 1` and `0 < angleDeg < 90` for the tilt of the horizontal segments. |
+
+On a narrowed point, `insideReverseFold` accepts an optional `at` measured
+along the original half-diagonal from the centre. Use `0.35 ≤ at < 1` and
+increase it on each side. The default is 0.35 for the first bend and 0.825
+thereafter. Set later positions explicitly to keep them increasing.
+See the [dragon](../examples/dragon.instructions.json) for both kinds of bend.
+
+The [star](../examples/star.instructions.json) expands into 12 rim folds,
+a fold and release per diameter, then one collapse. The
+[Miura grid](../examples/miura.instructions.json) expands into
+`2 × (rows + columns) − 3` motions. Its `skew` is the horizontal offset
+per row divided by row height. Keep `skew × columns < 2 × rows` and
+`skew × tan(angleDeg) < 1` using degrees. Only checkpoints may follow
+either collapse.
 
 The angle and gap limits are necessary conditions. Geometry and contact
 checks can still reject a move. Start with the [bird base](../examples/bird.instructions.json)
@@ -106,7 +123,7 @@ crease and the tree for exposed pleats on both sides.
 
 To add a lesson, save its source in `examples/<file>.instructions.json`
 and add a row in [library.json](../examples/library.json). Choose a group
-of `Models`, `Practice` or `Christmas`. The Christmas collection uses
+of `Models`, `Advanced`, `Practice` or `Christmas`. The Christmas collection uses
 `level` from 1 to 5. Set `diamond` to `true` to display the sheet with
 the original northeast corner at the top. This rotates the camera by 45°
 and leaves UVs and saved geometry unchanged. The viewer recognises these

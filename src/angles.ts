@@ -22,7 +22,23 @@ export function angularResidual(e: Chart, m: Operation, pose: Vec[]) {
     const joint = spine(root)
     return Math.abs(angle(sub(joint, spine(before)), sub(at(m.side, -m.side), joint)) - degrees)
   }
+  if (m.joint === 'star') {
+    const elevation = (theta: number) =>
+      angle([0, 0, 1], sub(at(0.5 * Math.cos(theta), 0.5 * Math.sin(theta)), at(0, 0))) - 90
+    return Math.abs((elevation(0) + elevation(Math.PI / m.points)) / 2 - m.degrees)
+  }
+  if (m.joint === 'miura') {
+    const ray = sub(at(-1 + 1 / m.columns, -1 + 1 / m.rows), at(-1, -1 + 1 / m.rows))
+    return Math.abs(angle([1, 0, 0], ray) - m.degrees)
+  }
   if (m.joint === 'wings') {
+    if (m.bends) {
+      const bend = m.bends.at(-1)!
+      const root = bend.side * (ratio + (1 - ratio) * bend.at)
+      return Math.abs(
+        angle([0, 1, 0], sub(at(bend.side, bend.side), at(root, root))) - bend.degrees,
+      )
+    }
     return Math.max(
       ...[1, -1].map((s) =>
         Math.abs(angle([0, 1, 0], sub(at(s, s), at(s * ratio, s * ratio))) - m.degrees),

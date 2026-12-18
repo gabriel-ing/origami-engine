@@ -87,14 +87,32 @@ export function contacts(
   ranks?: number[],
   near?: Vec[],
 ) {
-  const boxes = tris
-    .map((ids, i) => ({ ...bounds(ids.map((j) => pose[j])), i }))
-    .sort((a, b) => a.low[0] - b.low[0])
-  for (let i = 0; i < boxes.length; i++) {
-    const a = boxes[i]
-    for (let j = i + 1; j < boxes.length; j++) {
-      const b = boxes[j]
-      if (b.low[0] > a.high[0] + eps) break
+  const boxes = tris.map((ids, i) => ({ ...bounds(ids.map((j) => pose[j])), i }))
+  // Sweep along the least crowded projection. A long folded packet can
+  // otherwise spend the entire pair budget on disjoint triangles.
+  function candidates(axis: number) {
+    const sorted = boxes.slice().sort((a, b) => a.low[axis] - b.low[axis])
+    let count = 0
+    for (const [i, box] of sorted.entries()) {
+      let lo = i + 1,
+        hi = sorted.length
+      while (lo < hi) {
+        const mid = (lo + hi) >>> 1
+        if (sorted[mid].low[axis] <= box.high[axis] + eps) lo = mid + 1
+        else hi = mid
+      }
+      count += lo - i - 1
+    }
+    return { axis, sorted, count }
+  }
+  const x = candidates(0),
+    y = candidates(1)
+  const { axis: sweep, sorted } = x.count <= y.count ? x : y
+  for (let i = 0; i < sorted.length; i++) {
+    const a = sorted[i]
+    for (let j = i + 1; j < sorted.length; j++) {
+      const b = sorted[j]
+      if (b.low[sweep] > a.high[sweep] + eps) break
       if (--budget.pairs < 0)
         fail(
           'E_INDETERMINATE',

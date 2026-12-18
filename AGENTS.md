@@ -34,6 +34,10 @@ TypeScript and JavaScript files.
 - `src/recipes.ts`, `src/kinematics.ts`, `src/packet.ts` and `src/wings.ts`
   implement constrained mechanisms. Keep recipes reusable, name their
   prerequisites, and reject unsupported inputs with a structured error.
+  Keep wing and packet cuts local to the selected material. Check that
+  the opposite side stays fixed. Grid and radial collapses live in
+  `src/miura.ts` and `src/star.ts`. Exercise them with the Advanced fixtures
+  in `tests/advanced.test.mjs`, including saved replay and intermediate poses.
 - `src/player.ts` resolves the lesson and samples exported operations.
   Keep the evaluator deterministic for forward and backward seeks.
   Coordinate changes to saved formats with `src/saved.ts` and `src/worker.ts`.

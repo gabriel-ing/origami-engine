@@ -39,6 +39,7 @@
         {"type":"array","minItems":2,"maxItems":2,"items":{"type":"number","minimum":0,"maximum":1}}
       ]
     },
+    "station": {"type":"number","exclusiveMinimum":0,"exclusiveMaximum":1},
     "angle": {"type":"number","exclusiveMinimum":0,"maximum":180},
     "step": {
       "type": "object",
@@ -64,10 +65,22 @@
         {"properties":{"op":{"const":"turnOver"},"axis":{"enum":["x","y"]}},"required":["axis"]},
         {"properties":{"op":{"const":"checkpoint"}},"not":{"required":["durationMs"]}},
         {"properties":{"op":{"const":"squareBase"}}},
+        {
+          "properties":{"op":{"const":"pleatedStar"},"points":{"enum":[8,16]},"angleDeg":{"type":"number","minimum":1,"maximum":65}},
+          "required":["points","angleDeg"]
+        },
+        {
+          "properties":{"op":{"const":"miuraFold"},"rows":{"type":"integer","minimum":2,"maximum":12},"columns":{"type":"integer","minimum":2,"maximum":12},"skew":{"type":"number","exclusiveMinimum":0,"maximum":1},"angleDeg":{"type":"number","exclusiveMinimum":0,"exclusiveMaximum":90}},
+          "required":["rows","columns","skew","angleDeg"]
+        },
         {"properties":{"op":{"enum":["petalFold","narrowPoints","squashFold"]},"target":{"$ref":"#/$defs/ref"}},"required":["target"]},
         {
-          "properties":{"op":{"enum":["insideReverseFold","outsideReverseFold"]},"target":{"$ref":"#/$defs/ref"},"crease":{"$ref":"#/$defs/ref"},"angleDeg":{"$ref":"#/$defs/angle"}},
+          "properties":{"op":{"enum":["insideReverseFold","outsideReverseFold"]},"target":{"$ref":"#/$defs/ref"},"crease":{"$ref":"#/$defs/ref"},"at":{"$ref":"#/$defs/station"},"angleDeg":{"$ref":"#/$defs/angle"}},
           "required":["target","crease","angleDeg"]
+        },
+        {
+          "properties":{"op":{"const":"bendWing"},"target":{"$ref":"#/$defs/ref"},"at":{"$ref":"#/$defs/station"},"angleDeg":{"type":"number","minimum":5,"maximum":175}},
+          "required":["target","at","angleDeg"]
         },
         {
           "properties":{"op":{"const":"spreadWings"},"target":{"$ref":"#/$defs/ref"},"angleDeg":{"$ref":"#/$defs/angle"}},

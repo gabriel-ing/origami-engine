@@ -1,6 +1,8 @@
+import { star } from './star.js'
+import { collapseGrid } from './miura.js'
 import { boundary, regions } from './references.js'
 import { squashPocket } from './recipes.js'
-import { wings } from './wings.js'
+import { wings, bendWing } from './wings.js'
 import { Packets } from './packet.js'
 import { check } from './check.js'
 import { collapse, lift, expand, invert } from './recipes.js'
@@ -55,6 +57,7 @@ export function compile(input: unknown, options: CompileOptions = {}) {
   const steps: Step[] = [],
     sourceMap: { id: string; parent: string; path: string }[] = []
   const recipes: Record<string, string> = {}
+  let spread = ''
   let base = '',
     back = false,
     baseIndex = -1
@@ -63,13 +66,22 @@ export function compile(input: unknown, options: CompileOptions = {}) {
   source.steps.forEach((author, i) => {
     try {
       const prev = engine.motions.at(-1)
+      if ((author.op === 'miuraFold' || author.op === 'pleatedStar') && i !== 0)
+        fail('E_SUBSET', 'This collapse needs a fresh sheet.')
+      if (
+        prev?.kind === 'coupled' &&
+        (prev.joint === 'miura' || prev.joint === 'star') &&
+        author.op !== 'checkpoint'
+      )
+        fail('E_SUBSET', 'Only a checkpoint may follow this collapse.')
       if (
         prev?.kind === 'coupled' &&
         prev.joint === 'wings' &&
         author.op !== 'openBody' &&
+        author.op !== 'bendWing' &&
         author.op !== 'checkpoint'
       )
-        fail('E_SUBSET', 'Only body opening or a checkpoint may follow spread wings.')
+        fail('E_SUBSET', 'Only body opening, wing bends or a checkpoint may follow spread wings.')
       if (author.op === 'squareBase') {
         if (i !== 0 || source.sheet.up !== 'inside')
           fail('E_TARGET', 'Start with inside up and an open square.', 'Place squareBase first.')
@@ -110,20 +122,47 @@ export function compile(input: unknown, options: CompileOptions = {}) {
             squashPocket(engine, s.id, s.target)
             recipes.squashFold = '1'
             break
+          case 'pleatedStar':
+            star(engine, s)
+            recipes.pleatedStar = '1'
+            break
+          case 'miuraFold':
+            collapseGrid(engine, s)
+            recipes.miuraFold = '1'
+            break
+          case 'bendWing': {
+            const side = s.target === spread + '.front' ? 1 : s.target === spread + '.back' ? -1 : 0
+            if (!side || !spread)
+              fail('E_REF', 'Choose a front or back wing from spreadWings.', '', '/target')
+            bendWing(engine, s.id, side, s.at, s.angleDeg)
+            recipes.bendWing = '1'
+            break
+          }
           case 'spreadWings':
           case 'openBody': {
             if (!packets || s.target !== packets.id + (s.op === 'spreadWings' ? '.wings' : '.body'))
               fail('E_REF', 'Missing wing pair or body.', 'Use a narrowed base.', '/target')
-            if (s.op === 'spreadWings') wings(engine, s.id, s.angleDeg)
-            else wings(engine, s.id, 0, s.gapMm)
-            recipes[s.op] = '1'
+            if (s.op === 'spreadWings') {
+              wings(engine, s.id, packets.reference, s.angleDeg)
+              spread = s.id
+            } else wings(engine, s.id, packets.reference, 0, s.gapMm)
+            recipes[s.op] = s.op === 'spreadWings' ? '2' : '1'
             break
           }
           case 'insideReverseFold':
           case 'outsideReverseFold':
             if (packets) packets.invert(engine, s)
-            else invert(engine, s)
-            recipes[s.op] = '1'
+            else {
+              if (s.at !== undefined)
+                fail(
+                  'E_SUBSET',
+                  'Only a narrowed point supports a custom reverse position.',
+                  '',
+                  '/at',
+                )
+              invert(engine, s)
+            }
+            recipes[s.op] = packets ? '2' : '1'
             break
           case 'squareBase':
             baseIndex = engine.motions.length
