@@ -1,3 +1,4 @@
+import { fanPose } from './fan.js'
 import { vertexPose } from './radial.js'
 import { identity, inFrame } from './pocket.js'
 import { subdivide } from './references.js'
@@ -29,6 +30,8 @@ export function resolve(engine: Engine, source: Source) {
   const headings: Record<string, string> = {
     squashFold: 'Squash the pocket',
     waterbombBase: 'Collapse the waterbomb base',
+    fanBase: 'Gather the fan',
+    closeFan: 'Flatten the fan',
     rabbitEar: 'Fold a rabbit ear',
     squareBase: 'Collapse the square base',
     petalFold: 'Lift the petal',
@@ -96,6 +99,10 @@ export type Mesh = Lesson['geometry']['meshes'][number]
 export function sample(mesh: Mesh, op: Operation, t: number) {
   if (!(t >= 0 && t <= 1)) throw RangeError('Progress outside [0,1]')
   if (op.kind === 'coupled') {
+    if (op.joint === 'fan') {
+      const solve = fanPose(op, t)
+      return mesh.vertices.map((v) => solve(v.uvMm))
+    }
     if (op.joint === 'vertex') {
       const solve = vertexPose(op, t)
       return mesh.vertices.map((v, i) => solve([...v.uvMm, 0], op.startPositionsMm[i]))

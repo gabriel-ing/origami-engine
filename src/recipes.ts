@@ -1,3 +1,4 @@
+import { frogSteps } from './fan.js'
 import { starSteps } from './star.js'
 import { miuraSteps } from './miura.js'
 import { squash } from './kinematics.js'
@@ -78,6 +79,7 @@ export function expand(s: Step, back: boolean): Step[] {
   if (s.op === 'pleatedStar') return distribute(s, starSteps(s))
   if (s.op === 'miuraFold') return distribute(s, miuraSteps(s))
   if (s.op === 'narrowPoints') return distribute(s, narrow(s))
+  if (s.op === 'frogBase') return distribute(s, frogSteps(s))
   if (s.op === 'fishBase')
     return distribute(s, [
       {

@@ -97,6 +97,18 @@ function motion(m: Operation, n: number, faces: Set<string>, path: string, size:
       path + '/frame',
     )
   switch (m.joint) {
+    case 'fan':
+      requireField(
+        m.size === size &&
+          Array.isArray(m.petals) &&
+          m.petals.every((x) => Number.isInteger(x) && x >= 0 && x < 4) &&
+          new Set(m.petals).size === m.petals.length &&
+          ((m.action === 'gather' && !m.petals.length) ||
+            (m.action === 'lift' && m.petals.length) ||
+            (m.action === 'close' && m.petals.length === 4)),
+        path + '/fan',
+      )
+      break
     case 'vertex':
       requireField(validVertex(m, size), path + '/vertex')
       break

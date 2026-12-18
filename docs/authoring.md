@@ -116,9 +116,12 @@ the examples. If you rename a producing step, update its references too.
 | `kiteBase` | Start with a fresh square. Bring the left and bottom edges to the southwest–northeast diagonal in two folds. |
 | `waterbombBase` | Start with a fresh square. Precrease the horizontal and both diagonals, then tuck the sides into a double triangle. Its apex lies at the origin. |
 | `rabbitEar` | Set `tip` to `nw`, `ne`, `se` or `sw`. Fold the triangular half at that corner, leaving the other half fixed. Only an open square or the free half opposite an earlier ear is supported. |
+| `fanBase` | Gather a fresh square into eight paired walls. A step named `fan` exposes four edge tips for `petalFold`. |
+| `closeFan` | Flatten the gathered walls together after all four petals have been lifted. |
+| `frogBase` | Expand into `fanBase`, four petal folds and `closeFan`. The [jumping frog](../examples/frog.instructions.json) uses the simpler waterbomb construction. |
 | `fishBase` | Start with a fresh square. Pinch two opposite rabbit ears at `sw` and `ne`. |
 | `squareBase` | Start the lesson with the inside facing up. A step named `base` establishes `base.front` and `base.back`. |
-| `petalFold` | Target `base.front`, turn over on `y`, then target `base.back`. Each call includes guide folds and releases. |
+| `petalFold` | Target `base.front`, turn over on `y`, then target `base.back`. Each call includes guide folds and releases. On a gathered fan, target `fan.east`, `fan.north`, `fan.west` and `fan.south` once each in any order. |
 | `narrowPoints` | Turn the completed bird base back to the first side and target `base`. The crane names this step `bird`. |
 | `insideReverseFold` | On the narrowed base, pair `bird.left` with `bird.leftRoot` or `bird.right` with `bird.rightRoot` as `target` and `crease`. For each further bend, pair the previous step’s `.tip` and `.headLine` (up to four reverses per side). Use `angleDeg` from 1 up to but excluding 180. |
 | `outsideReverseFold` | The isolated pocket supports both outside and inside reverses. Valley fold across the centre of an open square, then use `pocket.packet` and `pocket.root` for a fold named `pocket`. Use `0.0001 ≤ angleDeg < 180`. |

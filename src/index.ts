@@ -1,3 +1,4 @@
+import { fan } from './fan.js'
 import { rabbitEar } from './radial.js'
 import { star } from './star.js'
 import { collapseGrid } from './miura.js'
@@ -100,7 +101,11 @@ export function compile(input: unknown, options: CompileOptions = {}) {
           fail('E_TARGET', 'Start with inside up and an open square.', 'Place squareBase first.')
         base = author.id
       }
-      if (author.op === 'petalFold') {
+      const openFan = prev?.kind === 'coupled' && prev.joint === 'fan' && prev.action !== 'close'
+      if (openFan && !['petalFold', 'closeFan', 'checkpoint'].includes(author.op))
+        fail('E_SUBSET', 'Finish the fan before further shaping.')
+      if (author.op === 'frogBase') recipes.frogBase = '1'
+      if (author.op === 'petalFold' && !openFan) {
         if (!base || ![base + '.front', base + '.back'].includes(author.target))
           fail(
             'E_REF',
@@ -124,7 +129,7 @@ export function compile(input: unknown, options: CompileOptions = {}) {
         fail('E_REF', 'Narrowing requires both completed petals with the first side up.')
       if (author.op === 'fold' || author.op === 'unfold' || author.op === 'turnOver')
         packets = undefined
-      for (const s of expand(author, back)) {
+      for (const s of openFan ? [author] : expand(author, back)) {
         if (steps.length >= 500)
           fail('E_OUTPUT', 'Too many teaching steps.', 'Reduce the lesson to 500 expanded steps.')
         steps.push(s)
@@ -183,7 +188,18 @@ export function compile(input: unknown, options: CompileOptions = {}) {
             collapse(engine, s.id)
             recipes.squareBase = '1'
             break
+          case 'fanBase':
+          case 'closeFan':
+            fan(engine, s.id, s.op === 'fanBase' ? 'gather' : 'close')
+            recipes[s.op] = '1'
+            break
           case 'petalFold':
+            if (openFan || author.op === 'frogBase') {
+              fan(engine, s.id, 'lift', s.target)
+              recipes.petalFold = '2'
+              names.set(s.id + '.tip', points[s.target.split('.').at(-1)!])
+              break
+            }
             lift(engine, s.id)
             recipes.petalFold = '1'
             names.set(s.id + '.tip', points[back ? 'sw' : 'ne'])

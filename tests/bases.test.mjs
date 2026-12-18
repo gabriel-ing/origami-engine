@@ -70,3 +70,43 @@ test('a return pleat needs an active fold and keeps other material still', () =>
     path: '/steps/1/from',
   })
 })
+test('four petal lifts bind to distinct edge tips and close to a frog base', () => {
+  const { lesson } = run({ op: 'frogBase' })
+  const {
+    meshes: [mesh],
+    operations,
+  } = openDocument(JSON.stringify(lesson)).lesson.geometry
+  assert.equal(operations.length, 6)
+  const end = sample(mesh, operations.at(-1), 1)
+  const raised = 100 * (1 - Math.SQRT2)
+  for (let j = 0; j < 4; j++) {
+    const op = operations[j + 1]
+    assert.equal(op.creases.length, 6)
+    const i = mesh.vertices.findIndex(
+      (v) =>
+        Math.hypot(
+          v.uvMm[0] - 100 * Math.cos((j * Math.PI) / 2),
+          v.uvMm[1] - 100 * Math.sin((j * Math.PI) / 2),
+        ) < 1e-7,
+    )
+    near(end[i], [0, raised, 0])
+    const half = sample(mesh, op, 0.5),
+      lift = sample(mesh, op, 0.75)
+    near(half[i], [0, -100, 0])
+    assert.ok(lift[i][2] > 29)
+    for (let k = 0; k < 4; k++) near(lift[k], [0, -100 * Math.SQRT2, 0])
+    assert.deepEqual(sample(mesh, op, 0.5), half)
+  }
+  assert.ok(end.every((p) => Math.abs(p[2]) < 1e-8))
+})
+test('fan petals may be selected in a different order, once per exposed pair', () => {
+  const base = { op: 'fanBase' }
+  const petals = ['south', 'east', 'west', 'north'].map((tip) => ({
+    op: 'petalFold',
+    target: 's0.' + tip,
+  }))
+  const { report } = run(base, ...petals, { op: 'closeFan' })
+  assert.deepEqual(report.points['s1.tip'], [0.5, 0])
+  assert.throws(() => run(base, petals[0], petals[0]), { code: 'E_REF', step: 's2' })
+  assert.throws(() => run(base, petals[0], { op: 'closeFan' }), { code: 'E_SUBSET', step: 's2' })
+})

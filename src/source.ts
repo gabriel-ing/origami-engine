@@ -30,7 +30,17 @@ export type Step = { id: string; text: string; title?: string; durationMs?: numb
   | { op: 'hinge'; target: string; crease: string; direction: Direction; angleDeg: number }
   | { op: 'unfold'; of: string }
   | { op: 'turnOver'; axis: 'x' | 'y' }
-  | { op: 'checkpoint' | 'squareBase' | 'waterbombBase' | 'kiteBase' | 'fishBase' }
+  | {
+      op:
+        | 'checkpoint'
+        | 'squareBase'
+        | 'waterbombBase'
+        | 'kiteBase'
+        | 'fishBase'
+        | 'fanBase'
+        | 'frogBase'
+        | 'closeFan'
+    }
   | { op: 'rabbitEar'; tip: 'nw' | 'ne' | 'se' | 'sw' }
   | { op: 'petalFold' | 'narrowPoints' | 'squashFold'; target: string }
   | {

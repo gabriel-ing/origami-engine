@@ -23,6 +23,7 @@ export type Motion = { id: string; creases: Segment[] } & (
       scale: number
       frame?: import('./pocket.js').Frame
     }
+  | import('./fan.js').Fan
   | import('./radial.js').Vertex
   | import('./star.js').Star
   | import('./miura.js').Miura
