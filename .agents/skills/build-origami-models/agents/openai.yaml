@@ -1,0 +1,13 @@
+interface:
+  display_name: Build Origami Models
+  short_description: Create and validate Origami Engine lessons
+  default_prompt: Use $build-origami-models to build and validate an origami model.
+  icon_small: assets/icon.svg
+  icon_large: assets/icon.svg
+policy:
+  products:
+  - chatgpt
+  - codex
+  - api
+  - atlas
+  allow_implicit_invocation: true
