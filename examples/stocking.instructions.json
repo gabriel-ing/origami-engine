@@ -1,0 +1,18 @@
+{
+  "format": "fold-instructions",
+  "version": "0.1",
+  "title": "Christmas stocking",
+  "sheet": {"sizeMm": 180, "outside": "#C32238", "inside": "#FFF6DF", "up": "outside"},
+  "steps": [
+    {"id": "guide", "op": "fold", "from": "west", "to": "east", "text": "Start red side up. Fold the left edge across to the right edge.", "title": "Find the centre"},
+    {"id": "open", "op": "unfold", "of": "guide", "text": "Unfold the sheet. Use the vertical crease as a guide for the leg.", "title": "Open the guide"},
+    {"id": "cuff", "op": "fold", "from": "north", "to": [0.5, 0.74], "text": "Turn the top edge down to show the white lining. Keep it parallel to the bottom edge.", "title": "Make the cuff"},
+    {"id": "left", "op": "fold", "from": "west", "to": "center", "direction": "mountain", "text": "Bring the left edge behind the sheet to the centre crease. Include the cuff.", "title": "Fold behind on the left"},
+    {"id": "right", "op": "fold", "from": "east", "to": "center", "direction": "mountain", "text": "Bring the right edge behind to meet it. The strip is now half the original width.", "title": "Fold behind on the right"},
+    {"id": "leftIn", "op": "fold", "from": [0.25, 0.5], "to": [0.5, 0.5], "direction": "mountain", "text": "Fold the new left edge behind to the same centre crease.", "title": "Narrow the leg"},
+    {"id": "rightIn", "op": "fold", "from": [0.75, 0.5], "to": [0.5, 0.5], "direction": "mountain", "text": "Fold the right edge behind in the same way. Check that the cuff spans the full width.", "title": "Match the other side"},
+    {"id": "toeA", "op": "fold", "from": [0.375, 0], "to": [0.435, 0.06], "text": "Fold a small triangle up at the bottom left. This corner becomes the top of the toe.", "title": "Prepare the toe"},
+    {"id": "heel", "op": "fold", "from": [0.4, 0.37], "to": [0.48, 0.45], "text": "Swing the lower section up to the right along a diagonal. Leave the leg upright and the sole horizontal.", "title": "Turn the heel"},
+    {"id": "roundToe", "op": "fold", "from": [0.625, 0], "to": [0.565, 0.06], "direction": "mountain", "text": "Tuck the lower right corner behind to match the slant at the top of the toe.", "title": "Finish the toe"}
+  ]
+}

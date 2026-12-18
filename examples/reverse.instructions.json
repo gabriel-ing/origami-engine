@@ -1,0 +1,7 @@
+{
+ "format":"fold-instructions","version":"0.1","profile":"compound","title":"Inside reverse",
+ "sheet":{"sizeMm":150,"outside":"#285BA4","inside":"#FFF4D8","up":"inside"},
+ "steps":[
+ {"id":"pocket","op":"fold","from":"south","to":"north","text":"Bring the bottom edge up to the top edge."},
+ {"id":"tip","op":"insideReverseFold","target":"pocket.packet","crease":"pocket.root","angleDeg":135,"text":"Open both walls, invert the right point and close the pocket around it."}]
+}

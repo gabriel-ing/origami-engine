@@ -1,0 +1,25 @@
+{
+  "name": "origami-engine",
+  "version": "0.1.0",
+  "type": "module",
+  "exports": {
+    ".": "./dist/index.js",
+    "./worker": "./dist/worker.js"
+  },
+  "types": "./dist/index.d.ts",
+  "scripts": {
+    "build": "tsc && node tools/schema.mjs",
+    "test": "npm run build && node --test tests/*.test.mjs",
+    "bench": "npm run build && node tools/benchmark.mjs",
+    "viewer": "npm run build && tsc -p viewer && node tools/viewer.mjs",
+    "test:limits": "npm run build && node --test tests/limits.mjs",
+    "test:viewer": "npm run viewer && node tests/viewer.mjs"
+  },
+  "devDependencies": {
+    "ajv": "^8.17.1",
+    "esbuild": "0.25.12",
+    "playwright-core": "1.56.1",
+    "prettier": "3.6.2",
+    "typescript": "5.9.3"
+  }
+}

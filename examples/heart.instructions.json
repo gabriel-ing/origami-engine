@@ -1,0 +1,20 @@
+{
+  "format": "fold-instructions",
+  "version": "0.1",
+  "title": "Paper heart",
+  "sheet": { "sizeMm": 200, "outside": "#CE3555", "inside": "#FFB499", "up": "inside" },
+  "steps": [
+    { "id": "upperLeft", "op": "fold", "from": "nw", "to": "center", "text": "Start with the peach side up. Fold the top left corner to the centre." },
+    { "id": "lowerRight", "op": "fold", "from": "se", "to": "center", "text": "Bring the opposite corner to meet the first tip." },
+    { "id": "upperRight", "op": "fold", "from": "ne", "to": "center", "text": "Fold the top right corner to the same point." },
+    { "id": "lowerLeft", "op": "fold", "from": "sw", "to": "center", "text": "Bring the last corner in to complete the diamond." },
+    { "id": "turn", "op": "turnOver", "axis": "y", "text": "Turn the diamond over from left to right." },
+    { "id": "notch", "op": "fold", "from": "north", "to": [0.5, 0.4], "text": "Fold the top point down to 20 mm below the centre of the diamond." },
+    { "id": "base", "op": "fold", "from": "south", "to": [0.5, 0.7], "text": "Bring the bottom point up to the middle of the new top edge." },
+    { "id": "rightLobe", "op": "fold", "from": [0.25, 0.35], "to": [0.5, 0.6], "text": "Swing the right side up so the lower right edge lies along the centre line." },
+    { "id": "leftLobe", "op": "fold", "from": [0.75, 0.35], "to": [0.5, 0.6], "text": "Repeat on the left. The two edges should meet down the middle." },
+    { "id": "peaks", "op": "fold", "from": "west", "to": [0.1, 0.5], "direction": "mountain", "text": "Fold both peaks behind the heart, creasing 10 mm below the tips." },
+    { "id": "rightCorner", "op": "fold", "from": [0.175, 0.675], "to": [0.275, 0.675], "direction": "mountain", "text": "Fold the right corner behind along a vertical crease 10 mm from the tip." },
+    { "id": "leftCorner", "op": "fold", "from": [0.825, 0.675], "to": [0.725, 0.675], "direction": "mountain", "text": "Fold the left corner behind by the same amount to finish the heart." }
+  ]
+}

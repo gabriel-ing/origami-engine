@@ -27,7 +27,7 @@
     }
   },
   "if": {"required": ["profile"], "properties": {"profile": {"const": "compound"}}},
-  "else": {"properties": {"steps": {"items": {"properties": {"op": {"enum": ["fold","unfold","turnOver","checkpoint"]}}}}}},
+  "else": {"properties": {"steps": {"items": {"properties": {"op": {"enum": ["fold","hinge","unfold","turnOver","checkpoint"]}}}}}},
   "$defs": {
     "text": {"type": "string", "pattern": "\\S", "maxLength": 2000},
     "id": {"type": "string", "pattern": "^[a-z][a-zA-Z0-9_]{0,47}$"},
@@ -39,6 +39,7 @@
         {"type":"array","minItems":2,"maxItems":2,"items":{"type":"number","minimum":0,"maximum":1}}
       ]
     },
+    "station": {"type":"number","exclusiveMinimum":0,"exclusiveMaximum":1},
     "angle": {"type":"number","exclusiveMinimum":0,"maximum":180},
     "step": {
       "type": "object",
@@ -56,18 +57,54 @@
             "op": {"const":"fold"},
             "from":{"$ref":"#/$defs/point"}, "to":{"$ref":"#/$defs/point"},
             "direction":{"enum":["valley","mountain"],"default":"valley"},
-            "layers":{"enum":["all","exposed"],"default":"all"}
+            "layers":{"enum":["all","exposed","previous"],"default":"all"}
           },
           "required":["from","to"]
+        },
+        {
+          "properties": {
+            "op":{"const":"hinge"},
+            "target":{"$ref":"#/$defs/ref"}, "crease":{"$ref":"#/$defs/ref"},
+            "direction":{"enum":["valley","mountain"]},
+            "angleDeg":{"type":"number","exclusiveMinimum":0,"exclusiveMaximum":180}
+          },
+          "required":["target","crease","direction","angleDeg"]
         },
         {"properties":{"op":{"const":"unfold"},"of":{"$ref":"#/$defs/id"}},"required":["of"]},
         {"properties":{"op":{"const":"turnOver"},"axis":{"enum":["x","y"]}},"required":["axis"]},
         {"properties":{"op":{"const":"checkpoint"}},"not":{"required":["durationMs"]}},
-        {"properties":{"op":{"const":"squareBase"}}},
-        {"properties":{"op":{"enum":["petalFold","narrowPoints"]},"target":{"$ref":"#/$defs/ref"}},"required":["target"]},
+        {"properties":{"op":{"enum":["squareBase","waterbombBase","kiteBase","fishBase","fanBase","frogBase","closeFan"]}}},
+        {"properties":{"op":{"const":"sinkFold"},"target":{"$ref":"#/$defs/ref"},"at":{"$ref":"#/$defs/station"}},"required":["target","at"]},
+        {"properties":{"op":{"const":"swivelFold"},"target":{"$ref":"#/$defs/ref"},"angleDeg":{"type":"number","minimum":5,"maximum":85}},"required":["target","angleDeg"]},
         {
-          "properties":{"op":{"const":"insideReverseFold"},"target":{"$ref":"#/$defs/ref"},"crease":{"$ref":"#/$defs/ref"},"angleDeg":{"$ref":"#/$defs/angle"}},
+          "properties":{
+            "op":{"const":"vertexFold"},
+            "center":{"$ref":"#/$defs/point"},
+            "fixed":{"$ref":"#/$defs/point"},
+            "creases":{"type":"array","minItems":4,"maxItems":4,"items":{
+              "type":"object","additionalProperties":false,"required":["through","direction"],
+              "properties":{"through":{"$ref":"#/$defs/point"},"direction":{"enum":["valley","mountain"]},"angleDeg":{"type":"number","minimum":0.01,"maximum":179.99}}
+            }}
+          },
+          "required":["center","fixed","creases"]
+        },
+        {"properties":{"op":{"const":"rabbitEar"},"tip":{"enum":["nw","ne","sw","se"]}},"required":["tip"]},
+        {
+          "properties":{"op":{"const":"pleatedStar"},"points":{"enum":[8,16]},"angleDeg":{"type":"number","minimum":1,"maximum":65}},
+          "required":["points","angleDeg"]
+        },
+        {
+          "properties":{"op":{"const":"miuraFold"},"rows":{"type":"integer","minimum":2,"maximum":12},"columns":{"type":"integer","minimum":2,"maximum":12},"skew":{"type":"number","exclusiveMinimum":0,"maximum":1},"angleDeg":{"type":"number","exclusiveMinimum":0,"exclusiveMaximum":90}},
+          "required":["rows","columns","skew","angleDeg"]
+        },
+        {"properties":{"op":{"enum":["petalFold","narrowPoints","squashFold"]},"target":{"$ref":"#/$defs/ref"}},"required":["target"]},
+        {
+          "properties":{"op":{"enum":["insideReverseFold","outsideReverseFold"]},"target":{"$ref":"#/$defs/ref"},"crease":{"$ref":"#/$defs/ref"},"tip":{"$ref":"#/$defs/point"},"at":{"$ref":"#/$defs/station"},"angleDeg":{"$ref":"#/$defs/angle"}},
           "required":["target","crease","angleDeg"]
+        },
+        {
+          "properties":{"op":{"const":"bendWing"},"target":{"$ref":"#/$defs/ref"},"at":{"$ref":"#/$defs/station"},"angleDeg":{"type":"number","minimum":5,"maximum":175}},
+          "required":["target","at","angleDeg"]
         },
         {
           "properties":{"op":{"const":"spreadWings"},"target":{"$ref":"#/$defs/ref"},"angleDeg":{"$ref":"#/$defs/angle"}},

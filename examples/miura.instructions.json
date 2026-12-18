@@ -1,0 +1,10 @@
+{
+  "format": "fold-instructions",
+  "version": "0.1",
+  "profile": "compound",
+  "title": "Miura tessellation",
+  "sheet": { "sizeMm": 300, "outside": "#137D86", "inside": "#B5E4DA", "up": "outside" },
+  "steps": [
+    { "id": "map", "op": "miuraFold", "rows": 10, "columns": 10, "skew": 0.55, "angleDeg": 54, "title": "Collapse the 100 panels", "text": "Pinch the first zigzag into a ridge. Alternate ridges and valleys across the sheet, reversing the horizontal folds at each crossing. Ease the four edges in together." }
+  ]
+}

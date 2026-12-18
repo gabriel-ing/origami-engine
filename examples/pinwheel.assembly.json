@@ -1,0 +1,316 @@
+{
+  "format": "assembly-instructions",
+  "version": "0.1",
+  "title": "Pinwheel ornament",
+  "units": [
+    {
+      "id": "coral",
+      "document": {
+        "format": "fold-instructions",
+        "version": "0.1",
+        "profile": "compound",
+        "title": "Kite module",
+        "sheet": {
+          "sizeMm": 100,
+          "up": "inside",
+          "inside": "#FF9B56",
+          "outside": "#C44832"
+        },
+        "steps": [
+          {
+            "id": "kite",
+            "op": "kiteBase",
+            "text": "Fold the lower edge to match the first flap along the diagonal."
+          }
+        ]
+      }
+    },
+    {
+      "id": "azure",
+      "document": {
+        "format": "fold-instructions",
+        "version": "0.1",
+        "profile": "compound",
+        "title": "Kite module",
+        "sheet": {
+          "sizeMm": 100,
+          "up": "inside",
+          "inside": "#37BAC4",
+          "outside": "#08576B"
+        },
+        "steps": [
+          {
+            "id": "kite",
+            "op": "kiteBase",
+            "text": "Fold the lower edge to match the first flap along the diagonal."
+          }
+        ]
+      }
+    }
+  ],
+  "parts": [
+    {
+      "id": "ray1",
+      "unit": "coral",
+      "angleDeg": -45,
+      "entryMm": [
+        0,
+        0,
+        0
+      ],
+      "join": {
+        "kind": "origin",
+        "anchor": [
+          0,
+          0
+        ]
+      },
+      "text": "Place the first folded kite with its narrow tip at the centre."
+    },
+    {
+      "id": "ray2",
+      "unit": "azure",
+      "angleDeg": 0,
+      "entryMm": [
+        45.9619408,
+        45.9619408,
+        0
+      ],
+      "join": {
+        "kind": "edge",
+        "part": "ray1",
+        "from": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            0.41421356237309515
+          ]
+        ],
+        "to": [
+          [
+            0,
+            0
+          ],
+          [
+            0.41421356237309515,
+            1
+          ]
+        ]
+      },
+      "text": "Slide the blue kite in until its long edge meets the previous unit."
+    },
+    {
+      "id": "ray3",
+      "unit": "coral",
+      "angleDeg": 45,
+      "entryMm": [
+        0.0,
+        65.0,
+        0
+      ],
+      "join": {
+        "kind": "edge",
+        "part": "ray2",
+        "from": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            0.41421356237309515
+          ]
+        ],
+        "to": [
+          [
+            0,
+            0
+          ],
+          [
+            0.41421356237309515,
+            1
+          ]
+        ]
+      },
+      "text": "Slide the coral kite in until its long edge meets the previous unit."
+    },
+    {
+      "id": "ray4",
+      "unit": "azure",
+      "angleDeg": 90,
+      "entryMm": [
+        -45.9619408,
+        45.9619408,
+        0
+      ],
+      "join": {
+        "kind": "edge",
+        "part": "ray3",
+        "from": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            0.41421356237309515
+          ]
+        ],
+        "to": [
+          [
+            0,
+            0
+          ],
+          [
+            0.41421356237309515,
+            1
+          ]
+        ]
+      },
+      "text": "Slide the blue kite in until its long edge meets the previous unit."
+    },
+    {
+      "id": "ray5",
+      "unit": "coral",
+      "angleDeg": 135,
+      "entryMm": [
+        -65.0,
+        0.0,
+        0
+      ],
+      "join": {
+        "kind": "edge",
+        "part": "ray4",
+        "from": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            0.41421356237309515
+          ]
+        ],
+        "to": [
+          [
+            0,
+            0
+          ],
+          [
+            0.41421356237309515,
+            1
+          ]
+        ]
+      },
+      "text": "Slide the coral kite in until its long edge meets the previous unit."
+    },
+    {
+      "id": "ray6",
+      "unit": "azure",
+      "angleDeg": 180,
+      "entryMm": [
+        -45.9619408,
+        -45.9619408,
+        0
+      ],
+      "join": {
+        "kind": "edge",
+        "part": "ray5",
+        "from": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            0.41421356237309515
+          ]
+        ],
+        "to": [
+          [
+            0,
+            0
+          ],
+          [
+            0.41421356237309515,
+            1
+          ]
+        ]
+      },
+      "text": "Slide the blue kite in until its long edge meets the previous unit."
+    },
+    {
+      "id": "ray7",
+      "unit": "coral",
+      "angleDeg": 225,
+      "entryMm": [
+        -0.0,
+        -65.0,
+        0
+      ],
+      "join": {
+        "kind": "edge",
+        "part": "ray6",
+        "from": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            0.41421356237309515
+          ]
+        ],
+        "to": [
+          [
+            0,
+            0
+          ],
+          [
+            0.41421356237309515,
+            1
+          ]
+        ]
+      },
+      "text": "Slide the coral kite in until its long edge meets the previous unit."
+    },
+    {
+      "id": "ray8",
+      "unit": "azure",
+      "angleDeg": 270,
+      "entryMm": [
+        45.9619408,
+        -45.9619408,
+        0
+      ],
+      "join": {
+        "kind": "edge",
+        "part": "ray7",
+        "from": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            0.41421356237309515
+          ]
+        ],
+        "to": [
+          [
+            0,
+            0
+          ],
+          [
+            0.41421356237309515,
+            1
+          ]
+        ]
+      },
+      "text": "Slide the blue kite in until its long edge meets the previous unit."
+    }
+  ]
+}

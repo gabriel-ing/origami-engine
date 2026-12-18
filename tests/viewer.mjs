@@ -1,0 +1,306 @@
+// Run against the standalone file. No development server or network access.
+import assert from 'node:assert/strict'
+import { readFile } from 'node:fs/promises'
+import { chromium } from 'playwright-core'
+
+const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH })
+try {
+  const page = await browser.newPage({ offline: true, viewport: { width: 1024, height: 760 } })
+  const errors = []
+  page.on('pageerror', (e) => errors.push(e.message))
+  page.on('request', (req) => {
+    if (/^https?:/.test(req.url())) errors.push(req.url())
+  })
+  const ready = async () => {
+    await page.waitForSelector('#status[aria-busy]', { state: 'detached' })
+    assert.equal(await page.locator('#status.error').count(), 0, await page.textContent('#status'))
+  }
+  const download = async (button) => {
+    const pending = page.waitForEvent('download')
+    await page.click(button)
+    const file = await pending
+    return {
+      name: file.suggestedFilename(),
+      mimeType: 'application/json',
+      buffer: await readFile(await file.path()),
+    }
+  }
+  const open = async (file) => {
+    await page.setInputFiles('#load', file)
+    await ready()
+  }
+  const canvas = () => page.locator('.stage canvas').evaluate((c) => c.toDataURL())
+  const snapshot = async () => ({
+    title: await page.textContent('#name'),
+    selection: await page.textContent('#example option:checked'),
+    steps: await page.locator('#step option').allTextContents(),
+    time: await page.inputValue('#time'),
+    text: await page.textContent('#text'),
+    metrics: await page.textContent('#metrics'),
+    image: await canvas(),
+  })
+  await page.goto(new URL('../site/index.html', import.meta.url).href)
+  await ready()
+  assert.equal(await page.evaluate(() => navigator.onLine), false)
+  assert.equal(await page.locator('#step option').count(), 32)
+  // Changing style redraws the current pose and leaves the camera and timeline alone.
+  assert.equal(await page.inputValue('#style'), 'paper')
+  const initial = await canvas()
+  const spacing = page.locator('#spacing')
+  assert.equal(await spacing.inputValue(), '35')
+  await spacing.press('Home')
+  assert.equal(await page.textContent('#gapWidth'), '0%')
+  assert.ok((await canvas()) !== initial)
+  await spacing.fill('35')
+  assert.ok((await canvas()) === initial)
+  assert.equal(await page.inputValue('#thickness'), '2')
+  const thickness = page.locator('#thickness')
+  await thickness.press('Home')
+  assert.equal(await page.textContent('#edgeWidth'), '0 px')
+  assert.ok((await canvas()) !== initial)
+  await thickness.fill('2')
+  assert.ok((await canvas()) === initial)
+  const images = new Set([initial])
+  for (const style of ['matte', 'foil', 'ink', 'original']) {
+    await page.selectOption('#style', style)
+    assert.equal(await page.inputValue('#time'), '32')
+    images.add(await canvas())
+  }
+  assert.equal(images.size, 5)
+  await page.selectOption('#style', 'paper')
+  assert.ok((await canvas()) === initial)
+  await page.click('#uv')
+  assert.ok(await page.isDisabled('#style'))
+  assert.ok(await page.isDisabled('#thickness'))
+  assert.ok(await spacing.isDisabled())
+  await page.click('#uv')
+  assert.ok(await page.isEnabled('#style'))
+  assert.ok(await page.isEnabled('#thickness'))
+  assert.ok(await spacing.isEnabled())
+  assert.ok((await canvas()) === initial)
+  const crane = await download('#save')
+  assert.equal(crane.name, 'lesson.engine.json')
+  await thickness.fill('3.5')
+  await spacing.fill('65')
+  await page.selectOption('#style', 'foil')
+  await page.selectOption('#example', { label: 'Paper heart' })
+  await ready()
+  assert.equal(await page.locator('#step option').count(), 12)
+  await page.locator('#time').press('End')
+  const finishedHeart = await canvas()
+  const heart = await download('#save')
+  assert.equal(heart.name, 'lesson.fold.json')
+  await open(heart)
+  assert.equal(await page.textContent('#name'), 'Paper heart')
+  assert.equal(await page.inputValue('#style'), 'foil')
+  assert.equal(await thickness.inputValue(), '3.5')
+  assert.ok((await canvas()) !== finishedHeart)
+  await page.locator('#time').press('End')
+  assert.ok((await canvas()) === finishedHeart)
+  await page.selectOption('#example', { label: 'Butterfly' })
+  await ready()
+  await page.locator('#time').press('End')
+  const butterfly = await download('#save')
+  assert.equal(butterfly.name, 'lesson.fold.json')
+  assert.deepEqual(
+    JSON.parse(butterfly.buffer)
+      .geometry.operations.slice(-2)
+      .map((op) => op.angleDeg),
+    [161, 153],
+  )
+  await open('examples/diagonals.instructions.json')
+  const diagonals = await download('#save')
+  assert.equal(diagonals.name, 'lesson.fold.json')
+  assert.deepEqual(
+    JSON.parse(diagonals.buffer),
+    JSON.parse(await readFile('examples/diagonals.fold.json')),
+  )
+
+  for (const file of [crane, butterfly, diagonals]) {
+    await open(file)
+    const doc = JSON.parse(file.buffer)
+    assert.equal(await page.textContent('#name'), doc.metadata.title.en)
+    assert.equal(await page.textContent('#example option:checked'), file.name)
+    assert.equal(await page.locator('#step option').count(), doc.instructions.steps.length)
+    assert.equal(await page.inputValue('#time'), '0')
+    const first = await canvas()
+    await page.locator('#time').press('End')
+    assert.equal(await page.textContent('#progress'), '100%')
+    assert.ok((await canvas()) !== first)
+    await page.locator('#time').press('Home')
+    assert.ok((await canvas()) === first)
+    assert.deepEqual((await download('#save')).buffer, file.buffer)
+    const report = JSON.parse((await download('#report')).buffer)
+    assert.equal(report.kind, 'replay')
+    assert.equal(Object.keys(report.samples).length, doc.geometry.operations.length)
+  }
+
+  await page.click('#next')
+  const before = await snapshot()
+  assert.equal(before.time, '1')
+  const badJoint = JSON.parse(crane.buffer)
+  badJoint.geometry.operations.at(-1).sides.pop()
+  const broken = JSON.parse(diagonals.buffer)
+  broken.geometry.meshes[0].faces[0].vertices[0] = 9999
+  const report = await download('#report')
+  for (const contents of [
+    '{',
+    '{"format":"fold-instructions"}',
+    JSON.stringify(broken),
+    JSON.stringify(badJoint),
+    report.buffer,
+  ]) {
+    await page.setInputFiles('#load', {
+      name: 'broken.json',
+      mimeType: 'application/json',
+      buffer: Buffer.from(contents),
+    })
+    await page.waitForSelector('#status.error')
+    assert.match(await page.textContent('#status'), /^E_(SCHEMA|LESSON)/)
+    assert.deepEqual(await snapshot(), before)
+    assert.deepEqual((await download('#save')).buffer, diagonals.buffer)
+    assert.deepEqual((await download('#report')).buffer, report.buffer)
+  }
+  await page.click('#play')
+  await page.selectOption('#style', 'matte')
+  assert.equal(await page.textContent('#play'), 'Pause')
+  await page.waitForFunction(() => document.querySelector('#time').valueAsNumber > 1)
+  await page.click('#play')
+  await page.selectOption('#example', { label: 'Half fold' })
+  await ready()
+  await page.selectOption('#example', 'local')
+  await ready()
+  assert.deepEqual((await download('#save')).buffer, diagonals.buffer)
+  // Hold an older file read open until a newer selection has succeeded.
+  await page.evaluate(() => {
+    const read = File.prototype.text
+    File.prototype.text = function () {
+      File.prototype.text = read
+      return new Promise((resolve) => {
+        window.finishRead = async () => resolve(await read.call(this))
+      })
+    }
+  })
+  await page.setInputFiles('#load', 'examples/dog.instructions.json')
+  await open('examples/half.instructions.json')
+  await page.evaluate(() => window.finishRead())
+  await ready()
+  assert.equal(await page.textContent('#name'), 'Half fold')
+  assert.equal(await page.textContent('#example option:checked'), 'half.instructions.json')
+  // Measure the actual separation of the two faces, independent of rims,
+  // shadows or colour. The unfolded sheet must stay exactly where it was.
+  await thickness.fill('0')
+  await page.click('#tilt')
+  const sheet = await canvas()
+  await spacing.press('Home')
+  assert.ok((await canvas()) === sheet)
+  await page.locator('#time').press('End')
+  await page.click('#tilt')
+  const saved = await download('#save')
+  const centreY = async (rank) => {
+    await page.selectOption('#layer', rank)
+    return page.locator('.stage canvas').evaluate((c) => {
+      const { width, height } = c
+      const { data } = c.getContext('2d').getImageData(0, 0, width, height)
+      let sum = 0,
+        count = 0
+      for (let p = 0; p < width * height; p++) {
+        if (!data[4 * p + 3]) continue
+        sum += Math.floor(p / width)
+        count++
+      }
+      return (sum / count) * (c.clientHeight / height)
+    })
+  }
+  const gap = async () => (await centreY('1')) - (await centreY('0'))
+  assert.ok(Math.abs(await gap()) < 0.1)
+  await spacing.press('End')
+  assert.ok((await gap()) > 12)
+  await page.click('#flip')
+  assert.ok((await gap()) > 12)
+  await page.click('#top')
+  assert.ok(Math.abs(await gap()) < 0.1)
+  await page.selectOption('#layer', '')
+  assert.deepEqual((await download('#save')).buffer, saved.buffer)
+  // Covers are generated offline. Browsing never replaces the lesson.
+  const previous = await snapshot()
+  await page.click('#browse')
+  const cards = page.locator('#cards button')
+  const coversReady = () =>
+    page.waitForSelector('#cards button:not([data-ready])', { state: 'detached' })
+  await coversReady()
+  assert.deepEqual(
+    await page.locator('#cards span').allTextContents(),
+    [1, 2, 3, 4, 5].map((n) => 'Level ' + n),
+  )
+  for (const [group, count] of [
+    ['Models', 11],
+    ['Advanced', 4],
+    ['Practice', 5],
+    ['Christmas', 5],
+  ]) {
+    await page.locator('#collections button', { hasText: group }).click()
+    await coversReady()
+    assert.equal(await cards.count(), count)
+    assert.ok(
+      await page.locator('#cards canvas').evaluateAll((nodes) =>
+        nodes.every((c) =>
+          c
+            .getContext('2d')
+            .getImageData(0, 0, c.width, c.height)
+            .data.some((v) => v > 0),
+        ),
+      ),
+    )
+  }
+  await page.keyboard.press('Escape')
+  assert.deepEqual(await snapshot(), previous)
+  await page.setViewportSize({ width: 340, height: 760 })
+  for (const [i, steps] of [4, 5, 8, 10, 11].entries()) {
+    await page.click('#browse')
+    assert.ok(await page.locator('#library').evaluate((el) => el.scrollWidth <= el.clientWidth))
+    const title = await cards.nth(i).locator('strong').textContent()
+    await cards.nth(i).click()
+    await ready()
+    assert.equal(await page.textContent('#name'), title)
+    assert.equal(await page.inputValue('#time'), String(steps))
+    assert.equal(await spacing.inputValue(), '100')
+  }
+  const tree = await download('#save')
+  await page.click('#top')
+  await page.click('#reset')
+  const finishedTree = await canvas()
+  await open(tree)
+  await page.locator('#time').press('End')
+  await page.click('#top')
+  await page.click('#reset')
+  assert.ok((await canvas()) === finishedTree)
+  await page.selectOption('#example', { label: 'Pinwheel ornament' })
+  await ready()
+  assert.equal(await page.locator('#step option').count(), 8)
+  assert.ok(await spacing.isHidden())
+  assert.ok(await page.locator('#uv').isHidden())
+  const firstUnit = await canvas()
+  await page.locator('#time').press('End')
+  const ornament = await canvas()
+  assert.ok(ornament !== firstUnit)
+  const assembly = await download('#save')
+  assert.equal(assembly.name, 'lesson.assembly.json')
+  assert.equal(JSON.parse(assembly.buffer).parts.length, 8)
+  await open(assembly)
+  assert.match(await page.textContent('#metrics'), /Rechecked saved assembly/)
+  assert.ok((await canvas()) === firstUnit)
+  await page.locator('#time').press('End')
+  assert.ok((await canvas()) === ornament)
+  assert.deepEqual((await download('#save')).buffer, assembly.buffer)
+  await page.selectOption('#example', { label: 'Half fold' })
+  await ready()
+  assert.ok(await spacing.isEnabled())
+  assert.ok(await page.locator('#uv').isVisible())
+  assert.deepEqual(errors, [])
+  console.log(
+    'PASS: offline save, reopen, playback and recovery for single-sheet and assembly formats.',
+  )
+} finally {
+  await browser.close()
+}

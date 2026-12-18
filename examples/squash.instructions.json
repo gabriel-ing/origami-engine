@@ -1,0 +1,8 @@
+{
+ "format":"fold-instructions","version":"0.1","profile":"compound","title":"Squash fold",
+ "sheet":{"sizeMm":150,"outside":"#A54830","inside":"#FFEAC7","up":"inside"},
+ "steps":[
+ {"id":"double","op":"fold","from":"south","to":"north","text":"Fold the lower edge up to the upper edge."},
+ {"id":"pocket","op":"fold","from":"east","to":"west","text":"Bring the right edge to the left."},
+ {"id":"fan","op":"squashFold","target":"pocket.flap","text":"Open the upper pocket. Lower its rim to the centre line and flatten both sides."}]
+}

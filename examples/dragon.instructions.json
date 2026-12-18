@@ -1,0 +1,29 @@
+{
+  "format": "fold-instructions",
+  "version": "0.1",
+  "profile": "compound",
+  "title": "Ember dragon",
+  "sheet": {"sizeMm": 250, "outside": "#B83D20", "inside": "#FFC266", "up": "inside"},
+  "steps": [
+    {"id": "base", "op": "squareBase", "text": "Make the square base with its open corners towards you."},
+    {"id": "first", "op": "petalFold", "target": "base.front", "text": "Lift the front point and bring both sides to the centre."},
+    {"id": "over", "op": "turnOver", "axis": "y", "text": "Turn the model over."},
+    {"id": "second", "op": "petalFold", "target": "base.back", "text": "Repeat the petal fold on the other side."},
+    {"id": "home", "op": "turnOver", "axis": "y", "text": "Return to the first side."},
+    {"id": "bird", "op": "narrowPoints", "target": "base", "text": "Narrow both lower points on both sides."},
+    {"id": "neck", "op": "insideReverseFold", "target": "bird.left", "crease": "bird.leftRoot", "at": 0.35, "angleDeg": 132, "title": "Raise the neck", "text": "Reverse the left point up between the layers. Set the first bend 35% of the way down the original spine.", "durationMs": 3200},
+    {"id": "tail", "op": "insideReverseFold", "target": "bird.right", "crease": "bird.rightRoot", "at": 0.35, "angleDeg": 115, "title": "Set the tail", "text": "Reverse the right point between the layers, just above horizontal.", "durationMs": 3200},
+    {"id": "jaw", "op": "insideReverseFold", "target": "neck.tip", "crease": "neck.headLine", "at": 0.69, "angleDeg": 74, "title": "Form the snout", "text": "Open the neck along its spine. Reverse the last 31% of the original point forwards and down.", "durationMs": 3200},
+    {"id": "hook", "op": "insideReverseFold", "target": "tail.tip", "crease": "tail.headLine", "at": 0.64, "angleDeg": 64, "title": "Kink the tail", "text": "Press the outer 36% of the tail inside the packet to make a descending section.", "durationMs": 3200},
+    {"id": "horn", "op": "insideReverseFold", "target": "jaw.tip", "crease": "jaw.headLine", "at": 0.875, "angleDeg": 76, "title": "Lift the horn", "text": "Reverse the last eighth of the original point back upwards, pinching all the snout layers together.", "durationMs": 3200},
+    {"id": "barb", "op": "insideReverseFold", "target": "hook.tip", "crease": "hook.headLine", "at": 0.86, "angleDeg": 110, "title": "Raise the barb", "text": "Make a third reverse at 86% of the original tail length. Aim the pointed barb upwards.", "durationMs": 3200},
+    {"id": "wings", "op": "spreadWings", "target": "bird.wings", "angleDeg": 68, "title": "Lift the wings", "text": "Ease both large flaps apart. Stop with the wings 22° above horizontal.", "durationMs": 3200},
+    {"id": "body", "op": "openBody", "target": "bird.body", "gapMm": 25, "title": "Open the chest", "text": "Separate the wing roots by 25 mm. Hold the neck and tail in the same plane.", "durationMs": 3200},
+    {"id": "armfront", "op": "bendWing", "target": "wings.front", "at": 0.3, "angleDeg": 128, "title": "Make the wing elbow · front", "text": "At 30% of the original front wing length, bend the outer section to 38° below horizontal.", "durationMs": 3200},
+    {"id": "armback", "op": "bendWing", "target": "wings.back", "at": 0.3, "angleDeg": 128, "title": "Make the wing elbow · back", "text": "Mirror the previous bend on the far wing. Match both the crease position and the angle.", "durationMs": 3200},
+    {"id": "knucklefront", "op": "bendWing", "target": "wings.front", "at": 0.61, "angleDeg": 43, "title": "Raise the outer panel · front", "text": "At 61% of the original front wing length, bend the outer section to 47° above horizontal.", "durationMs": 3200},
+    {"id": "knuckleback", "op": "bendWing", "target": "wings.back", "at": 0.61, "angleDeg": 43, "title": "Raise the outer panel · back", "text": "Mirror the previous bend on the far wing. Match both the crease position and the angle.", "durationMs": 3200},
+    {"id": "clawfront", "op": "bendWing", "target": "wings.front", "at": 0.82, "angleDeg": 127, "title": "Turn down the claw · front", "text": "At 82% of the original front wing length, bend the outer section to 37° below horizontal.", "durationMs": 3200},
+    {"id": "clawback", "op": "bendWing", "target": "wings.back", "at": 0.82, "angleDeg": 127, "title": "Turn down the claw · back", "text": "Mirror the previous bend on the far wing. Match both the crease position and the angle.", "durationMs": 3200}
+  ]
+}

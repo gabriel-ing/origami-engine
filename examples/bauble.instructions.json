@@ -1,0 +1,16 @@
+{
+  "format": "fold-instructions",
+  "version": "0.1",
+  "title": "Winter bauble",
+  "sheet": {"sizeMm": 180, "outside": "#287681", "inside": "#F9C762", "up": "outside"},
+  "steps": [
+    {"id": "cap", "op": "fold", "from": "north", "to": [0.5, 0.8], "text": "Start teal side up. Fold the top edge down to expose a narrow strip of gold.", "title": "Fold the gold cap"},
+    {"id": "sides", "op": "fold", "from": "west", "to": [0.25, 0.5], "direction": "mountain", "text": "Tuck one eighth of the sheet width behind on the left. Include the end of the gold strip.", "title": "Narrow the left edge"},
+    {"id": "other", "op": "fold", "from": "east", "to": [0.75, 0.5], "direction": "mountain", "text": "Tuck the same width behind on the right. Keep the two sides parallel.", "title": "Narrow the right edge"},
+    {"id": "left", "op": "fold", "from": [0.125, 0.9], "to": [0.425, 0.6], "direction": "mountain", "text": "Fold the top left corner behind on a diagonal. Leave the middle of the gold strip showing.", "title": "Shape the left shoulder"},
+    {"id": "right", "op": "fold", "from": [0.875, 0.9], "to": [0.575, 0.6], "direction": "mountain", "text": "Match the diagonal on the right to centre the gold cap.", "title": "Shape the right shoulder"},
+    {"id": "swTip", "op": "fold", "from": [0.125, 0], "to": [0.355, 0.23], "direction": "mountain", "text": "Tuck the bottom left corner behind. Make this diagonal slightly shorter than the shoulder.", "title": "Round the lower left"},
+    {"id": "seTip", "op": "fold", "from": [0.875, 0], "to": [0.645, 0.23], "direction": "mountain", "text": "Repeat on the right. The two vertical sides should be the same height.", "title": "Round the lower right"},
+    {"id": "bottom", "op": "fold", "from": "south", "to": [0.5, 0.14], "direction": "mountain", "text": "Turn a thin strip of the bottom edge behind to finish the bauble.", "title": "Flatten the base"}
+  ]
+}

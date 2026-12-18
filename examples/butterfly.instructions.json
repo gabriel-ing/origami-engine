@@ -1,0 +1,18 @@
+{
+  "format": "fold-instructions",
+  "version": "0.1",
+  "title": "Butterfly",
+  "sheet": { "sizeMm": 200, "outside": "#E45E26", "inside": "#292346", "up": "outside" },
+  "steps": [
+    { "id": "base", "op": "fold", "from": "south", "to": "north", "title": "Start the body", "text": "Start orange side up. Bring the bottom edge up to the top edge." },
+    { "id": "band", "op": "fold", "from": "north", "to": [0.5, 0.54], "title": "Leave a dark band", "text": "Fold both loose edges down together. Leave 8 mm of dark paper showing along the bottom." },
+    { "id": "clipLeft", "op": "fold", "from": "west", "to": [0.09, 0.59], "title": "Shape the left tip", "text": "Fold the bottom left corner up and in. Make a diagonal crease 18 mm from the corner on both edges." },
+    { "id": "clipRight", "op": "fold", "from": "east", "to": [0.91, 0.59], "title": "Match the right tip", "text": "Fold the bottom right corner in by the same amount." },
+    { "id": "left", "op": "fold", "from": [0.33, 0.54], "to": [0.42, 0.64], "title": "Mark the left wing", "text": "Swing the left end up. Crease from 5 mm left of bottom centre to a point 35 mm from the left end of the top edge." },
+    { "id": "openLeft", "op": "unfold", "of": "left", "text": "Open the left wing back into the band, keeping the tip folded." },
+    { "id": "right", "op": "fold", "from": [0.67, 0.54], "to": [0.58, 0.64], "title": "Mark the right wing", "text": "Mirror the crease on the right. Leave a 10 mm gap between the two creases at the bottom." },
+    { "id": "openRight", "op": "unfold", "of": "right", "text": "Open the right wing and hold the dark body steady." },
+    { "id": "liftLeft", "op": "hinge", "target": "left.flap", "crease": "left.crease", "direction": "valley", "angleDeg": 161, "title": "Pose the left wing", "text": "Swing the left wing up along its crease. Stop 19° short of pressing it flat." },
+    { "id": "liftRight", "op": "hinge", "target": "right.flap", "crease": "right.crease", "direction": "valley", "angleDeg": 153, "title": "Pose the right wing", "text": "Keep the left wing still. Fold the right wing up, leaving it 27° above the body." }
+  ]
+}

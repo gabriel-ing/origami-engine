@@ -1,0 +1,10 @@
+{
+  "format":"fold-instructions","version":"0.1","title":"Dog face",
+  "sheet":{"sizeMm":140,"outside":"#C06A33","inside":"#FFF2CA","up":"inside"},
+  "steps":[
+    {"id":"face","op":"fold","from":"ne","to":"sw","text":"Make a triangle. Keep the folded edge at the top."},
+    {"id":"left","op":"fold","from":"nw","to":[0.03,0.44],"text":"Fold the left ear down."},
+    {"id":"right","op":"fold","from":"se","to":[0.44,0.03],"text":"Repeat for the other ear."},
+    {"id":"nose","op":"fold","from":"face.tip","to":[0.16,0.16],"layers":"exposed","text":"Lift the top layer of the bottom point for the nose."}
+  ]
+}
