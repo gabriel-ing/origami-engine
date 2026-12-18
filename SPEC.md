@@ -3,7 +3,7 @@
 
 **Decision for review** · Authors describe moves on a sheet of paper. A compiler resolves the moves into a timed lesson that the offline viewer can replay from any step. Difficult geometry belongs in versioned, reusable recipes. A model author should be able to write a second crane without specifying a single triangle.
 
-**Status** · This draft describes both implemented behaviour and design targets. The TypeScript compiler supports general flat folds, partial hinges and constrained compound recipes. The offline viewer replays all 23 examples. Rigid and hinge motions can use Fold Studio output. Coupled motions require the native evaluator. Contact checks are sampled. See the [authoring guide](docs/authoring.md) and [compiler reference](docs/engine.md) for current support.
+**Status** · This draft describes both implemented behaviour and design targets. The TypeScript compiler supports general flat folds, partial hinges and constrained compound recipes. The offline viewer replays all 24 examples. Rigid and hinge motions can use Fold Studio output. Coupled motions require the native evaluator. Contact checks are sampled. See the [authoring guide](docs/authoring.md) and [compiler reference](docs/engine.md) for current support.
 
 ### 1. What an author writes
 

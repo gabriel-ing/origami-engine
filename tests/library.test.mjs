@@ -74,3 +74,27 @@ test('Christmas levels retain their silhouettes and export as hinge lessons', ()
       )
   }
 })
+
+test('jumping frog keeps both forelegs spread while pleating the rear packet', () => {
+  const { lesson } = compile(readFileSync('examples/frog.instructions.json', 'utf8'))
+  const {
+    operations,
+    meshes: [mesh],
+  } = lesson.geometry
+  const [spring, down] = operations.slice(-2)
+  assert.equal(operations[6].joint, 'waterbomb')
+  assert.ok(down.movingFaces.every((id) => spring.movingFaces.includes(id)))
+  for (const op of [spring, down])
+    for (const t of [0, 0.5, 1]) {
+      const pose = sample(mesh, op, t)
+      for (const [i, sign] of [
+        [2, 1],
+        [3, -1],
+      ]) {
+        assert.ok(Math.hypot(pose[i][0] - sign * 60, pose[i][1] + 30, pose[i][2]) < 1e-7)
+      }
+    }
+  const [a, b] = sample(mesh, down, 1)
+  assert.ok(Math.abs(a[0] + b[0]) < 1e-7 && Math.abs(a[1] - b[1]) < 1e-7)
+  assert.ok(a[0] < -45 && a[1] < -72 && a[1] > -73)
+})

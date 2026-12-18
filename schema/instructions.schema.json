@@ -57,7 +57,7 @@
             "op": {"const":"fold"},
             "from":{"$ref":"#/$defs/point"}, "to":{"$ref":"#/$defs/point"},
             "direction":{"enum":["valley","mountain"],"default":"valley"},
-            "layers":{"enum":["all","exposed"],"default":"all"}
+            "layers":{"enum":["all","exposed","previous"],"default":"all"}
           },
           "required":["from","to"]
         },

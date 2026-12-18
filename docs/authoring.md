@@ -67,7 +67,7 @@ before each fold. After a left-to-right turnover, `ne` appears on the left.
 
 | Operation | How to use it |
 | --- | --- |
-| `fold` | Set `from` and `to`. The sheet turns 180° around their perpendicular bisector. The default `direction` is `valley`. Use `mountain` to fold behind. The default `layers` is `all`. Use `exposed` to select an accessible connected flap. |
+| `fold` | Set `from` and `to`. The sheet turns 180° around their perpendicular bisector. The default `direction` is `valley`. Use `mountain` to fold behind. The default `layers` is `all`. Use `exposed` to select an accessible connected flap. Use `previous` for the return of a pleat, moving only material from the immediately preceding fold. The new hinge must keep all other seams attached. |
 | `hinge` | Rotate a reopened flap about its own crease by a relative angle. See [Partial hinges](#partial-hinges). |
 | `unfold` | Set `of` to the most recent active fold or hinge ID. The inverse retains the crease. Undo dependent folds first. A turnover clears the undo history. |
 | `turnOver` | Use `axis` of `y` to swap left and right or `x` to swap top and bottom. |
@@ -180,6 +180,7 @@ built-in lessons on reopen by title and step IDs. Rebuild with `npm run viewer`.
 | [Fox cub](../examples/fox.instructions.json) | An angled pair of ears folded behind the face |
 | [Spring tulip](../examples/tulip.instructions.json) | A single exposed petal and matching side folds |
 | [Colour pencil](../examples/pencil.instructions.json) | Two turnovers with repeated narrowing |
+| [Jumping frog](../examples/frog.instructions.json) | Waterbomb base, four exposed legs and a return pleat |
 | [Butterfly](../examples/butterfly.instructions.json) | Two layered wings turning on separate angled creases |
 | [Paper heart](../examples/heart.instructions.json) | Symmetric folds using material coordinates |
 | [Inside reverse](../examples/reverse.instructions.json) | Isolated pocket and root |

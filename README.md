@@ -33,7 +33,7 @@ The [crane](examples/crane.instructions.json) expands to 32 native motions.
 ## Offline viewer
 
 Run `npm run viewer` and open `site/index.html` directly in a browser. The
-file includes the compiler worker, player and 23 lessons. Choose **Library**
+file includes the compiler worker, player and 24 lessons. Choose **Library**
 to browse **Christmas**, **Models**, **Advanced** or **Practice**. Each card opens the
 finished model. Press **Play** to start folding, or use the example dropdown
 to begin on the first instruction. The [Christmas collection](docs/README.md#christmas-collection)

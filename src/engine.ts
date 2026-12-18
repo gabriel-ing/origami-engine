@@ -93,7 +93,7 @@ export class Engine extends Chart {
     from: Vec,
     to: Vec,
     direction: Direction = 'valley',
-    layers: 'all' | 'exposed' = 'all',
+    layers: 'all' | 'exposed' | 'previous' = 'all',
   ) {
     if (this.hasActiveHinge) fail('E_SUBSET', 'Undo partial hinges before folding flat.')
     const p = this.locate(from),
@@ -115,7 +115,16 @@ export class Engine extends Chart {
     const candidates = this.panels.filter((f) => f.ring.some((i) => side(this.now[i]) > this.eps))
     const s = direction === 'valley' ? 1 : -1
     const packet =
-      layers === 'all' ? new Set(candidates) : accessible(this, candidates, from, onAxis, s)
+      layers === 'exposed' ? accessible(this, candidates, from, onAxis, s) : new Set(candidates)
+    if (layers === 'previous') {
+      const previous = this.motions.length - 1
+      const m = this.motions[previous]
+      if (m?.kind !== 'hinge' || this.stack.at(-1) !== previous)
+        fail('E_REF', 'A return pleat needs a preceding fold.', '', '/layers')
+      for (const f of packet) if (!f.moving.has(previous)) packet.delete(f)
+      if (![...packet].some((f) => this.contains(f, from)))
+        fail('E_REF', 'Choose material moved by the preceding fold.', '', '/from')
+    }
     const creases: Segment[] = []
     for (const { a, b, faces } of incidence(this.panels)) {
       if (faces.length !== 2 || packet.has(faces[0]) === packet.has(faces[1])) continue

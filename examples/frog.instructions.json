@@ -1,0 +1,25 @@
+{
+  "format": "fold-instructions",
+  "version": "0.1",
+  "profile": "compound",
+  "title": "Jumping frog",
+  "sheet": {
+    "sizeMm": 150,
+    "inside": "#D9EE83",
+    "outside": "#328345",
+    "up": "inside"
+  },
+  "steps": [
+    {"op": "waterbombBase", "id": "base", "text": "Push the sides in to make a double triangle with the long edge at the bottom.", "title": "Collapse the waterbomb"},
+    {"id": "left", "op": "fold", "from": "nw", "to": "center", "layers": "exposed", "text": "Bring the upper left flap to the top of the triangle. Keep the lower flap flat.", "title": "Lift the left point"},
+    {"id": "right", "op": "fold", "from": "ne", "to": "center", "layers": "exposed", "text": "Match the fold on the right. The tips meet at the top.", "title": "Lift the right point"},
+    {"id": "toeL", "op": "fold", "from": [0.3, 1], "to": [0.34, 0.12], "layers": "exposed", "text": "Swing the left tip out, creasing from bottom centre to one third of the way down the left side from the apex.", "title": "Spread the left foreleg"},
+    {"id": "toeR", "op": "fold", "from": [0.7, 1], "to": [0.66, 0.12], "layers": "exposed", "text": "Swing the right tip out to the same height.", "title": "Spread the right foreleg"},
+    {"id": "legL", "op": "fold", "from": "sw", "to": "south", "direction": "mountain", "layers": "exposed", "text": "Fold the lower left corner behind to the middle of the bottom edge.", "title": "Narrow the left side"},
+    {"id": "legR", "op": "fold", "from": "se", "to": "south", "direction": "mountain", "layers": "exposed", "text": "Repeat with the lower right corner. Keep both forelegs out.", "title": "Narrow the right side"},
+    {"id": "footL", "op": "fold", "from": [0.125, 0.1], "to": [0.275, 0.08], "direction": "mountain", "layers": "exposed", "text": "Fold the back flap out at a slight angle so the foot reaches below the bottom edge.", "title": "Angle the left foot"},
+    {"id": "footR", "op": "fold", "from": [0.875, 0.1], "to": [0.725, 0.08], "direction": "mountain", "layers": "exposed", "text": "Match the angle on the right. Check that the back feet are level.", "title": "Angle the right foot"},
+    {"id": "spring", "op": "fold", "from": "south", "to": [0.5, 0.66], "direction": "mountain", "text": "Fold the bottom third of the body behind, carrying both back feet up together.", "title": "Start the spring"},
+    {"id": "return", "op": "fold", "from": [0.5, 0.1], "to": [0.5, 0.18], "direction": "mountain", "layers": "previous", "text": "Fold just that packet back down, leaving a 6 mm pleat. Keep the front legs in place.", "title": "Fold the spring back"}
+  ]
+}

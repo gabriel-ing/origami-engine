@@ -234,7 +234,7 @@ try {
     [1, 2, 3, 4, 5].map((n) => 'Level ' + n),
   )
   for (const [group, count] of [
-    ['Models', 10],
+    ['Models', 11],
     ['Advanced', 3],
     ['Practice', 5],
     ['Christmas', 5],

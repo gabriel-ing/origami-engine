@@ -1,6 +1,7 @@
 [
   { "file": "crane", "group": "Models" },
   { "file": "butterfly", "group": "Models" },
+  { "file": "frog", "group": "Models" },
   { "file": "heart", "group": "Models" },
   { "file": "tulip", "group": "Models", "diamond": true },
   { "file": "boat", "group": "Models" },

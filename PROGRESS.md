@@ -2,7 +2,7 @@
 
 ## Current status
 
-The offline viewer has 23 lessons across Christmas, Models, Advanced and Practice.
+The offline viewer has 24 lessons across Christmas, Models, Advanced and Practice.
 The [butterfly](examples/butterfly.instructions.json) uses two core
 `hinge` instructions to pose the wings independently. The engine follows
 the original moving faces through later cuts and resolves each crease in

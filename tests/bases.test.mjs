@@ -61,3 +61,12 @@ test('rabbit ears select a free corner and reject repeated material or an invali
     assert.throws(() => openDocument(JSON.stringify(lesson)), { code: 'E_LESSON' })
   }
 })
+
+test('a return pleat needs an active fold and keeps other material still', () => {
+  const step = { op: 'fold', from: 'west', to: 'center', layers: 'previous' }
+  assert.throws(() => run(step), { code: 'E_REF', path: '/steps/0/layers' })
+  assert.throws(() => run({ op: 'fold', from: 'east', to: 'center' }, step), {
+    code: 'E_REF',
+    path: '/steps/1/from',
+  })
+})
