@@ -1,4 +1,5 @@
-import { sample } from '../dist/player.js'
+import { timeline } from './timeline.js'
+import type { Result } from './timeline.js'
 import type { Lesson } from '../dist/index.js'
 import { render } from './render.js'
 
@@ -39,10 +40,8 @@ export function usesDiamond(examples: Example[], lesson: Lesson) {
   })
 }
 
-function cover(canvas: HTMLCanvasElement, example: Example, lesson: Lesson) {
-  const op = lesson.geometry.operations.at(-1)!
-  const mesh = lesson.geometry.meshes[0]
-  render(canvas, lesson, op, 1, sample(mesh, op, 1), {
+function cover(canvas: HTMLCanvasElement, example: Example, lesson: ReturnType<typeof timeline>) {
+  render(canvas, lesson.steps.at(-1)!.frame(1), {
     ...camera(example),
     diamond: example.diamond,
     fit: true,
@@ -55,8 +54,8 @@ function cover(canvas: HTMLCanvasElement, example: Example, lesson: Lesson) {
     creases: true,
     map: false,
     layer: '',
-    inside: lesson.sheets[0].back.color,
-    outside: lesson.sheets[0].front.color,
+    inside: lesson.paper.inside,
+    outside: lesson.paper.outside,
   })
 }
 
@@ -74,7 +73,7 @@ export function library(examples: Example[], url: string, choose: (index: string
     worker?.terminate()
     worker = undefined
   }
-  let current: Lesson | undefined
+  let current: Result | undefined
   let index: string
   function show(group: string) {
     stop()
@@ -89,10 +88,11 @@ export function library(examples: Example[], url: string, choose: (index: string
           Number(['crane', 'dragon'].includes(a.file)) -
           Number(['crane', 'dragon'].includes(b.file)),
       )
-    function paint(item: Example, lesson: Lesson) {
+    function paint(item: Example, result: Result) {
+      const lesson = timeline(result)
       const card = cards.get(item)!
       cover(card.querySelector('canvas')!, item, lesson)
-      const count = lesson.instructions.steps.length
+      const count = lesson.steps.length
       card.querySelector('small')!.textContent = count + (count === 1 ? ' step' : ' steps')
       card.dataset.ready = 'true'
     }
@@ -106,11 +106,11 @@ export function library(examples: Example[], url: string, choose: (index: string
       worker ??= new Worker(url)
       worker.onmessage = ({ data, currentTarget }) => {
         if (currentTarget !== worker || !dialog.open) return
-        if (data.lesson) paint(item, data.lesson)
+        if (data.lesson) paint(item, data)
         else cards.get(item)!.querySelector('small')!.textContent = 'Preview unavailable'
         next()
       }
-      worker.postMessage({ id: examples.indexOf(item), source: item.source })
+      worker.postMessage({ id: examples.indexOf(item), source: item.source, action: 'open' })
     }
     next()
   }
@@ -146,7 +146,7 @@ export function library(examples: Example[], url: string, choose: (index: string
     stop()
     current = undefined
   }
-  return (lesson: Lesson | undefined, selected: string) => {
+  return (lesson: Result | undefined, selected: string) => {
     current = lesson
     index = selected
     dialog.showModal()

@@ -1,14 +1,13 @@
 # Engine handoff — making folds reusable
 
-**Baseline** · `engine/typescript` at `6ef03bd`, with 22 lessons. The roadmap
-below is a proposal. The [authoring guide](authoring.md) documents what works today.
+**Baseline** · `engine/typescript` at `6ef03bd`, with 22 lessons. The four milestones below now have working examples or tests. The [authoring guide](authoring.md) documents what works today.
 
 **Priority** · Give lesson authors more ways to combine folds before expanding
 the library again. The goal is to build a new model by writing instructions
 and registering the lesson, without changing TypeScript for each new silhouette.
 
 **Progress** · The [butterfly](../examples/butterfly.instructions.json) now
-demonstrates the first milestone. The [jumping frog](../examples/frog.instructions.json) now tests the waterbomb base and return pleat.
+demonstrates the first milestone. The [jumping frog](../examples/frog.instructions.json) tests the waterbomb base and return pleat. The [pinwheel](../examples/pinwheel.assembly.json) brings eight folded sheets together.
 
 ## Why the models feel similar
 
@@ -34,10 +33,10 @@ the star as the first stage of a flower and then shape individual petals.
 | Traditional techniques | Squash and petal folds expect particular setups. Sink, rabbit-ear and swivel folds work on specific pockets or free corners. | Form extra points, recesses and branches for insects or antlers. |
 | Bases | The main reusable sequence runs from square base to bird base. | Combine the new waterbomb, frog, fish and kite bases with further shaping. |
 | Further folding in 3D | After wing spreading, the compiler permits only body opening, wing bends and checkpoints. | Shape another part while keeping earlier folds raised. |
-| Coordinated creases | Each supported collapse has its own motion equations. | Describe several creases that must move together without stretching the sheet. |
-| Multiple sheets | A lesson starts with one square. | Assemble interlocking units and kusudama. |
+| Coordinated creases | Authors can constrain four creases meeting at one vertex. | Link multiple interacting vertices. |
+| Multiple sheets | Assemblies align edges and insert tabs between flat layers. | Create curved locks and closed polyhedra. |
 
-## Proposed development order
+## Milestones and remaining limits
 
 ### 1. Give authors control over a single hinge
 
@@ -75,9 +74,13 @@ interacting vertices and continuous collision certification remain open.
 
 ### 4. Assemble multiple sheets
 
-Give each sheet its own material identity, pose and fold history. Define how
-units align, interlock and contact each other. Test two identical units
-first, then a modular ornament. Keep single-sheet lessons working unchanged.
+[Assemblies](assembly.md) keep a separate pose and material identity per
+sheet. Copies share their unit’s saved folding history. The [assembly tests](../tests/assembly.test.mjs)
+slide one folded square between the layers of another, then align the
+eight kites in the pinwheel. The viewer saves and reopens both single-sheet
+and assembly lessons. Contact checks sample the insertion path. Edge joins
+align the paper without fastening it, and tucks model layer order without
+friction or load testing.
 
 ## Implementation notes for the next contributor
 

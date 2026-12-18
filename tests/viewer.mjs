@@ -235,7 +235,7 @@ try {
   )
   for (const [group, count] of [
     ['Models', 11],
-    ['Advanced', 3],
+    ['Advanced', 4],
     ['Practice', 5],
     ['Christmas', 5],
   ]) {
@@ -275,8 +275,32 @@ try {
   await page.click('#top')
   await page.click('#reset')
   assert.ok((await canvas()) === finishedTree)
+  await page.selectOption('#example', { label: 'Pinwheel ornament' })
+  await ready()
+  assert.equal(await page.locator('#step option').count(), 8)
+  assert.ok(await spacing.isHidden())
+  assert.ok(await page.locator('#uv').isHidden())
+  const firstUnit = await canvas()
+  await page.locator('#time').press('End')
+  const ornament = await canvas()
+  assert.ok(ornament !== firstUnit)
+  const assembly = await download('#save')
+  assert.equal(assembly.name, 'lesson.assembly.json')
+  assert.equal(JSON.parse(assembly.buffer).parts.length, 8)
+  await open(assembly)
+  assert.match(await page.textContent('#metrics'), /Rechecked saved assembly/)
+  assert.ok((await canvas()) === firstUnit)
+  await page.locator('#time').press('End')
+  assert.ok((await canvas()) === ornament)
+  assert.deepEqual((await download('#save')).buffer, assembly.buffer)
+  await page.selectOption('#example', { label: 'Half fold' })
+  await ready()
+  assert.ok(await spacing.isEnabled())
+  assert.ok(await page.locator('#uv').isVisible())
   assert.deepEqual(errors, [])
-  console.log('PASS: offline save, reopen, playback and recovery for both lesson formats.')
+  console.log(
+    'PASS: offline save, reopen, playback and recovery for single-sheet and assembly formats.',
+  )
 } finally {
   await browser.close()
 }

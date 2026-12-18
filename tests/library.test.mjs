@@ -6,9 +6,11 @@ import { compile, sample } from '../dist/index.js'
 const entries = JSON.parse(readFileSync('examples/library.json', 'utf8'))
 test('library includes every instruction file exactly once', () => {
   assert.deepEqual(
-    entries.map((item) => item.file + '.instructions.json').sort(),
+    entries
+      .map((item) => item.file + (item.assembly ? '.assembly.json' : '.instructions.json'))
+      .sort(),
     readdirSync('examples')
-      .filter((name) => name.endsWith('.instructions.json'))
+      .filter((name) => name.endsWith('.instructions.json') || name.endsWith('.assembly.json'))
       .sort(),
   )
 })

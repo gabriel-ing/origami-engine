@@ -1,14 +1,12 @@
 import { library, camera, usesDiamond } from './library.js'
 import type { Example } from './library.js'
-import { sample } from '../dist/player.js'
-import type { openDocument } from '../dist/saved.js'
-import type { Lesson } from '../dist/index.js'
+import { timeline, metrics } from './timeline.js'
+import type { Result } from './timeline.js'
 import { render } from './render.js'
 import { styles } from './styles.js'
 import type { Style } from './styles.js'
 
 declare const WORKER: string, EXAMPLES: Example[]
-type Result = ReturnType<typeof openDocument>
 const $ = (id: string) => document.getElementById(id)!
 const select = (id: string) => $(id) as HTMLSelectElement
 const input = (id: string) => $(id) as HTMLInputElement
@@ -31,8 +29,8 @@ let current = '0'
 let diamond = false
 let request = 0
 let worker: Worker,
-  lesson: Lesson,
-  report: Result['report'],
+  lesson: ReturnType<typeof timeline>,
+  result: Result,
   playing = false,
   position = 0,
   last = 0
@@ -48,26 +46,21 @@ function message(text: string, bad = false) {
   $('status').classList.toggle('error', bad)
 }
 function frame() {
-  const steps = lesson.instructions.steps
-  const index = Math.min(Math.floor(position), steps.length - 1)
-  let i = index
-  while (!steps[i].runs.length) i--
-  const op = lesson.geometry.operations.find((o) => o.id === steps[i].runs[0].operation)!
-  const u = i === index ? position - index : 1
-  return { op, index, t: u * u * (3 - 2 * u), step: steps[index] }
+  const index = Math.min(Math.floor(position), lesson.steps.length - 1)
+  return { index, step: lesson.steps[index] }
 }
 function draw() {
   if (!lesson) return
-  const { op, index, t, step } = frame()
-  const count = lesson.instructions.steps.length
+  const { index, step } = frame()
+  const u = position - index
+  const state = step.frame(u * u * (3 - 2 * u))
+  const count = lesson.steps.length
   $('count').textContent = 'Step ' + (index + 1) + ' of ' + count
-  $('text').textContent = step.body.en
+  $('text').textContent = step.text
   select('step').value = String(index)
   input('time').value = String(position)
   $('progress').textContent = Math.round((position / count) * 100) + '%'
-  const ranks = [...new Set((t === 1 ? op.endLayerHint : op.startLayerHint).ranks)].sort(
-    (a, b) => b - a,
-  )
+  const ranks = [...new Set(state.ranks)].sort((a, b) => b - a)
   const layer = select('layer')
   if (layer.dataset.ranks !== ranks.join()) {
     const previous = layer.value
@@ -78,8 +71,9 @@ function draw() {
     )
     if (previous && ranks.includes(Number(previous))) layer.value = previous
   }
-  style.disabled = thickness.disabled = spacing.disabled = map
-  render(canvas, lesson, op, t, sample(lesson.geometry.meshes[0], op, t), {
+  style.disabled = map
+  thickness.disabled = spacing.disabled = map || !!state.byFace
+  render(canvas, state, {
     fit,
     diamond,
     style: style.value as Style,
@@ -105,17 +99,17 @@ function seek(p: number) {
   if (!lesson) return
   pause()
   fit = false
-  position = Math.max(0, Math.min(p, lesson.instructions.steps.length))
+  position = Math.max(0, Math.min(p, lesson.steps.length))
   draw()
 }
 function tick(now: number) {
   if (!playing) return
-  const { op, step } = frame()
+  const { step } = frame()
   const delta = Math.max(0, Math.min(now - last, 100))
   last = now
-  position += (delta * Number(select('speed').value)) / (step.runs.length ? op.durationMs : 2200)
-  if (position >= lesson.instructions.steps.length) {
-    seek(lesson.instructions.steps.length)
+  position += (delta * Number(select('speed').value)) / step.duration
+  if (position >= lesson.steps.length) {
+    seek(lesson.steps.length)
     return
   }
   draw()
@@ -166,30 +160,24 @@ async function load(example: string, file?: File, preview = false) {
     }
     current = example
     chooser.value = current
-    lesson = data.lesson
-    report = data.report
-    const steps = lesson.instructions.steps
-    $('name').textContent = lesson.metadata.title.en
+    result = data
+    lesson = timeline(data)
+    document.body.classList.toggle('assembly', 'placed' in data)
+    const steps = lesson.steps
+    $('name').textContent = lesson.title
     select('step').replaceChildren(
-      ...steps.map((s, i) => new Option(i + 1 + '. ' + s.title.en, String(i))),
+      ...steps.map((s, i) => new Option(i + 1 + '. ' + s.title, String(i))),
     )
     input('time').max = String(steps.length)
-    input('inside').value = lesson.sheets[0].back.color
-    input('outside').value = lesson.sheets[0].front.color
+    input('inside').value = lesson.paper.inside
+    input('outside').value = lesson.paper.outside
     select('layer').value = ''
-    const m = lesson.geometry.meshes[0]
-    $('metrics').textContent = [
-      'kind' in report ? 'Rechecked saved lesson' : 'Compiled instructions',
-      m.vertices.length + ' vertices · ' + m.faces.length + ' triangles',
-      Object.values(report.samples).flat().length + ' sampled poses',
-      'Max strain ' + report.metrics.strain.value.toExponential(2),
-      'Max seam gap ' + report.metrics.seamMm.value.toExponential(2) + ' mm',
-    ].join('\n')
+    $('metrics').textContent = metrics(data)
     message('Drag to orbit · Scroll to zoom')
     map = false
     zoom = 1
     const entry = EXAMPLES[Number(example)]
-    diamond = entry ? !!entry.diamond : usesDiamond(EXAMPLES, lesson)
+    diamond = entry ? !!entry.diamond : !('placed' in data) && usesDiamond(EXAMPLES, data.lesson)
     const angle = camera(entry)
     yaw = preview ? angle.yaw : -0.35
     pitch = preview ? angle.pitch : 0.38
@@ -207,11 +195,18 @@ function save(doc: unknown, name: string) {
   setTimeout(() => URL.revokeObjectURL(a.href), 2000)
 }
 $('save').onclick = () => {
-  if (lesson)
-    save(lesson, lesson.format === 'fold-spec' ? 'lesson.fold.json' : 'lesson.engine.json')
+  if (result)
+    save(
+      result.lesson,
+      'placed' in result
+        ? 'lesson.assembly.json'
+        : result.lesson.format === 'fold-spec'
+          ? 'lesson.fold.json'
+          : 'lesson.engine.json',
+    )
 }
 $('report').onclick = () => {
-  if (report) save(report, 'lesson.report.json')
+  if (result) save(result.report, 'lesson.report.json')
 }
 $('prev').onclick = () => seek(Math.ceil(position) - 1)
 $('next').onclick = () => seek(Math.floor(position) + 1)
@@ -223,7 +218,7 @@ $('play').onclick = () => {
     return
   }
   fit = false
-  if (position >= lesson.instructions.steps.length) {
+  if (position >= lesson.steps.length) {
     position = 0
     pitch = 0.38
     yaw = -0.35
@@ -301,7 +296,7 @@ const browse = library(EXAMPLES, url, (index) => load(index, undefined, true))
 $('browse').onclick = () => {
   pause()
   draw()
-  browse(lesson, current)
+  browse(result, current)
 }
 select('example').replaceChildren(...EXAMPLES.map((s, i) => new Option(s.title, String(i))))
 $('example').onchange = () => load(select('example').value)

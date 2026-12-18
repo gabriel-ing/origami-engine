@@ -23,6 +23,7 @@ code. Shell redirection can truncate an existing report before the CLI runs.
 | `*.instructions.json` | `fold-instructions` version `0.1` | Compiler or viewer |
 | `*.fold.json` | `fold-spec` | Viewer or compatible Fold Studio reader for rigid and hinge moves |
 | `*.engine.json` | `origami-engine` for coupled motions | Native viewer and evaluator |
+| `*.assembly.json` | `assembly-instructions` or `origami-assembly` | [Assembly compiler and native viewer](assembly.md) |
 | `*.report.json` | Compile or replay report | Author or test tooling |
 
 A destination ending in `.fold.json` requests strict Fold Studio output.
@@ -70,7 +71,9 @@ offline use, `npm run viewer` bundles the worker into the HTML file.
 | `{ id, source, options }` | Compile instructions. The numeric request ID is returned unchanged. Omit `options` to use the defaults. |
 | `{ id, action: 'open', source }` | Accept raw JSON text containing instructions or a supported saved lesson. |
 
-Success returns `{ id, lesson, report }`. Failure returns `{ id, error }`.
+Success returns `{ id, lesson, report }`. For an assembly use `action: 'open'`
+with source or saved JSON. The result also includes `placed` for
+`sampleAssembly`. Failure returns `{ id, error }`.
 The saved lesson reader accepts this engine's single-square, single-mesh
 English exports with `specVersion` set to `1.0.0-draft.1`. Each moving
 step runs one complete operation. Calls to `compile` always expect source.
@@ -89,7 +92,7 @@ source paths, recipe revisions and target errors.
 
 ## Limits and diagnostics
 
-Both output formats share a limit of 500 teaching steps, 2,000 vertices,
+Both single-sheet output formats share a limit of 500 teaching steps, 2,000 vertices,
 3,000 faces and 12,000,000 bytes per resolved lesson. The viewer also
 checks local file size before reading. Contact is sampled. A narrow
 intersection between samples can escape detection even with small strain

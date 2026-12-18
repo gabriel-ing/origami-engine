@@ -2,7 +2,7 @@
 
 ## Current status
 
-The offline viewer has 24 lessons across Christmas, Models, Advanced and Practice.
+The offline viewer has 25 lessons across Christmas, Models, Advanced and Practice.
 The [butterfly](examples/butterfly.instructions.json) uses two core
 `hinge` instructions to pose the wings independently. The engine follows
 the original moving faces through later cuts and resolves each crease in
@@ -14,7 +14,7 @@ collapse and a 100-panel Miura grid. The contact checker chooses the
 sweep axis with fewer overlapping intervals to keep dense models within
 the existing work budget.
 
-The viewer supports both saved lesson formats, five render
+The viewer supports all three saved lesson formats, five render
 styles, layer spacing and edge thickness. See the [guides](docs/README.md)
 for current usage. The milestones below describe the state at each stage.
 
@@ -147,6 +147,9 @@ five seasonal outlines and the browser test opens each difficulty level.
 ## Roadmap
 
 - [x] Pose independent flaps with relative partial turns and test them on a butterfly.
-- [ ] Reuse traditional techniques across bases. See the [engine handoff](docs/engine-handoff.md) for the remaining phases and acceptance tests.
+- [x] Add reusable pocket and corner folds, waterbomb, fish, kite and frog bases. Test the waterbomb base and return pleat on the [jumping frog](examples/frog.instructions.json).
+- [x] Solve four coordinated creases at one flat-foldable vertex with an authored fixed panel, directions and angle constraints.
+- [x] Place multiple sheets, check flat tucks and replay the [eight-unit pinwheel](examples/pinwheel.assembly.json).
+- [ ] Extend the [handoff](docs/engine-handoff.md) examples to arbitrary buried pockets and interacting vertices. The elephant, stag, rose and box remain longer-term acceptance models.
 - [ ] Add optional direction arrows to teaching steps so learners can see
   which part of the paper moves and where it lands.

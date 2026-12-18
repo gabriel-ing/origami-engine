@@ -275,18 +275,3 @@ function build(input: unknown, saved: boolean) {
 }
 export const compileAssembly = (input: unknown) => build(input, false)
 export const openAssembly = (input: unknown) => build(input, true)
-export function sampleAssembly(
-  result: ReturnType<typeof compileAssembly>,
-  index: number,
-  t: number,
-) {
-  if (!Number.isInteger(index) || index < 0 || index >= result.placed.length || !(t >= 0 && t <= 1))
-    throw RangeError('Invalid assembly step or progress.')
-  const delta = mul(result.lesson.parts[index].entryMm, 1 - t)
-  return result.placed
-    .slice(0, index + 1)
-    .map((p, i) => ({
-      ...p,
-      positionsMm: p.positionsMm.map((q) => add(q, i === index ? delta : zero)),
-    }))
-}

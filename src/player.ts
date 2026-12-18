@@ -1,3 +1,4 @@
+import type { Assembly, PlacedSheet } from './assembly.js'
 import { fanPose } from './fan.js'
 import { vertexPose } from './radial.js'
 import { identity, inFrame, sinkPose } from './pocket.js'
@@ -6,7 +7,7 @@ import { starPose } from './star.js'
 import { miuraPose } from './miura.js'
 import { deploy } from './wings.js'
 import { square, petal, reverse, pleat, squash } from './kinematics.js'
-import { norm, sub } from './math.js'
+import { norm, sub, add, mul } from './math.js'
 import { fail } from './error.js'
 import type { Engine } from './engine.js'
 import type { Source } from './source.js'
@@ -152,4 +153,19 @@ export function sample(mesh: Mesh, op: Operation, t: number) {
     mesh.faces.filter((f) => op.kind === 'rigid' || ids.has(f.id)).flatMap((f) => f.vertices),
   )
   return op.startPositionsMm.map((p, i) => (moving.has(i) ? turn(p) : ([...p] as Vec)))
+}
+
+/** Sample the placement timeline. Only the incoming sheet translates. */
+export function sampleAssembly(
+  result: { lesson: Assembly; placed: PlacedSheet[] },
+  index: number,
+  t: number,
+) {
+  if (!Number.isInteger(index) || index < 0 || index >= result.placed.length || !(t >= 0 && t <= 1))
+    throw RangeError('Invalid assembly step or progress.')
+  const delta = mul(result.lesson.parts[index].entryMm, 1 - t)
+  return result.placed.slice(0, index + 1).map((p, i) => ({
+    ...p,
+    positionsMm: p.positionsMm.map((q) => (i === index ? add(q, delta) : ([...q] as Vec))),
+  }))
 }

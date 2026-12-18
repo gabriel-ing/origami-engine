@@ -1,6 +1,6 @@
 import { validVertex } from './radial.js'
 import { validFrame } from './pocket.js'
-import { compile } from './index.js'
+import { compile, compileAssembly, openAssembly } from './index.js'
 import { readJSON } from './source.js'
 import { Chart } from './chart.js'
 import { validGrid } from './miura.js'
@@ -297,6 +297,8 @@ export function openDocument(text: string) {
   const doc = readJSON(text)
   if (!doc || typeof doc !== 'object' || Array.isArray(doc))
     fail('E_SCHEMA', 'Expected a JSON object.', 'Open instructions or a saved lesson.')
+  if ('format' in doc && doc.format === 'assembly-instructions') return compileAssembly(doc)
+  if ('format' in doc && doc.format === 'origami-assembly') return openAssembly(doc)
   if ('format' in doc && (doc.format === 'fold-spec' || doc.format === 'origami-engine'))
     return openSaved(doc)
   return compile(doc)

@@ -3,7 +3,7 @@
 - [Write a lesson](authoring.md) covers the JSON format, named points, layers and supported recipes.
 - [Compile and replay](engine.md) covers the CLI, JavaScript, workers, output formats and validation.
 - [Assemble folded sheets](assembly.md) covers material anchors, inserting tabs and replaying multi-sheet ornaments.
-- [Engine handoff](engine-handoff.md) explains the limits on model variety and proposes a first test for reusable 3D folds.
+- [Engine handoff](engine-handoff.md) tracks reusable folds, their tests and remaining limitations.
 - [Implementation history and roadmap](../PROGRESS.md) records milestones and open work.
 - [Draft specification](../SPEC.md) describes the design, including proposals beyond the current release.
 
@@ -17,7 +17,7 @@ npm run viewer
 ```
 
 Open `site/index.html` directly. The file contains the compiler worker, validator,
-player and all 24 lessons. You can copy the file to another machine and
+player and all 25 lessons. You can copy the file to another machine and
 use it offline. Rebuild it after editing the viewer, engine or examples.
 
 The viewer opens on the finished crane. Press **Play** to start at the first
@@ -28,7 +28,7 @@ and changes the layer order for subsequent folds.
 ## Model library
 
 **Library** pauses playback. Browse the five Christmas projects, eleven models,
-three advanced projects or five practice lessons. A card shows the finished fold and the
+four advanced projects or five practice lessons. A card shows the finished fold and the
 number of teaching steps. Select a card to inspect the result and press
 **Play** to fold from the start. The dropdown opens the first instruction
 directly. **Close** or Escape returns to the same pose.
@@ -39,8 +39,8 @@ left wing stays 19° above the body. Choose **Layers** to compare the angles.
 
 ## Advanced collection
 
-After the 32-step crane, choose **Library → Advanced**. Each lesson starts
-with a single square. The suggested difficulty reflects the precision and
+After the 32-step crane, choose **Library → Advanced**. The first three projects
+use a single square. The ornament uses eight. The suggested difficulty reflects the precision and
 coordination involved. Use the timeline to inspect the moves below.
 
 | Model | Square | Steps | What to try |
@@ -48,10 +48,16 @@ coordination involved. Use the timeline to inspect the moves below.
 | [Ember dragon](../examples/dragon.instructions.json) | 250 mm | 41 | From step 28, nest three reverse folds on each end. Shape each wing separately from step 36. |
 | [Solstice star](../examples/star.instructions.json) | 300 mm | 45 | Tuck the rim behind, then bisect the sectors. At step 45, gather 32 alternating creases into 16 points. |
 | [Miura tessellation](../examples/miura.instructions.json) | 300 mm | 37 | Precrease through a pleated stack. At step 37, bring 100 panels together across 81 interior crossings. |
+| [Pinwheel ornament](../examples/pinwheel.assembly.json) | 8 × 100 mm | 8 | Slide each folded kite into place. Watch the last two long edges meet at step 8. |
 
-Use **Save lesson** to keep the coordinated motions in an `.engine.json`
-file. All three require the native player. The engine samples contact during
+Use **Save lesson** to keep the first three lessons in an `.engine.json`
+file or the ornament in an `.assembly.json` file. All four use the native player. The engine samples contact during
 playback checks. These instructions have yet to be tested with physical paper.
+
+The [assembly timeline](assembly.md) starts with folded units. The viewer
+uses each unit’s own colours and shows the exact placement. Single-sheet
+controls for the material map, colour overrides, spacing and rims are
+hidden until you return to a single-sheet lesson.
 
 ## Christmas collection
 
@@ -96,13 +102,13 @@ leaves collision checks, fold positions and saved files unchanged.
 
 ## Open and save
 
-**Open JSON** accepts author instructions and both kinds of lessons produced
+**Open JSON** accepts author instructions, saved lessons and assemblies produced
 by this engine. The viewer rejects files over 12,000,000 bytes. It checks a
 new file in a worker before replacing the active lesson. A failed load pauses
 playback and keeps the last working lesson and timeline position.
 
 **Save lesson** downloads resolved playback data. Keep the original
-`.instructions.json` separately for editing. **Save report** downloads the
+instruction or assembly source separately for editing. **Save report** downloads the
 checks for the current lesson. A report cannot be opened as a lesson.
 Reopening a saved lesson recalculates the checks available without source.
 See [report differences](engine.md#reports).

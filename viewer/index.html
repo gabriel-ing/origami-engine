@@ -58,6 +58,11 @@
         color: inherit;
         cursor: pointer;
       }
+      .assembly #uv,
+      .assembly #spacingRow,
+      .assembly .singleSheet {
+        display: none;
+      }
       button:hover,
       select:hover,
       .file:hover {
@@ -439,12 +444,12 @@
           <input type="range" id="spacing" min="0" max="100" step="1" value="35" />
           <output id="gapWidth" for="spacing">35%</output>
         </div>
-        <div class="row">
+        <div class="row singleSheet">
           <label for="thickness">Edge thickness</label>
           <input type="range" id="thickness" min="0" max="6" step="0.5" value="2" />
           <output id="edgeWidth" for="thickness">2 px</output>
         </div>
-        <div class="row">
+        <div class="row singleSheet">
           <label><input id="outside" type="color" /> Outside</label
           ><label><input id="inside" type="color" /> Inside</label>
         </div>

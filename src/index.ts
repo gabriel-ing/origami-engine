@@ -17,7 +17,7 @@ import { resolve } from './player.js'
 import type { Vec } from './math.js'
 
 export { parse, FoldError, Engine }
-export { sample } from './player.js'
+export { sample, sampleAssembly } from './player.js'
 export type { Operation, Lesson, Mesh } from './player.js'
 export type { Source, Step, Point } from './source.js'
 export type { Vec, UV, Axis } from './math.js'
@@ -329,5 +329,5 @@ export function compile(input: unknown, options: CompileOptions = {}) {
   }
   return { lesson, report }
 }
-export { compileAssembly, openAssembly, sampleAssembly } from './assembly.js'
+export { compileAssembly, openAssembly } from './assembly.js'
 export type { Assembly, AssemblySource, PlacedSheet } from './assembly.js'

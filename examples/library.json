@@ -18,6 +18,7 @@
   { "file": "dragon", "group": "Advanced" },
   { "file": "star", "group": "Advanced" },
   { "file": "miura", "group": "Advanced" },
+  { "file": "pinwheel", "group": "Advanced", "assembly": true },
   { "file": "half", "group": "Practice" },
   { "file": "diagonals", "group": "Practice" },
   { "file": "squash", "group": "Practice" },

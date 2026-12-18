@@ -3,7 +3,8 @@ import { drawEdges } from './edges.js'
 import { grain, lightFace, reflection, shadeLayers } from './styles.js'
 import type { Style } from './styles.js'
 import { cross, sub, unit, orient, dot, norm } from '../dist/math.js'
-import type { Lesson, Operation, Vec, UV } from '../dist/index.js'
+import type { Frame } from './timeline.js'
+import type { Vec, UV } from '../dist/index.js'
 
 export interface View {
   diamond?: boolean
@@ -34,18 +35,8 @@ function onCrease(p: UV, [a, b]: [UV, UV], eps: number) {
 
 /** Orthographic software depth buffer. Signed layer order resolves true
  * depth ties, after applying viewer-only layer offsets. */
-export function render(
-  canvas: HTMLCanvasElement,
-  lesson: Lesson,
-  op: Operation,
-  t: number,
-  pose: Vec[],
-  view: View,
-) {
-  const {
-    meshes: [mesh],
-    operations,
-  } = lesson.geometry
+export function render(canvas: HTMLCanvasElement, frame: Frame, view: View) {
+  const { mesh, op, t, pose, side, paper, byFace, ranks } = frame
   const ctx = canvas.getContext('2d')!
   const style = view.map ? 'original' : view.style
   const shaded = style !== 'original' && style !== 'ink'
@@ -72,8 +63,7 @@ export function render(
     sa = Math.sin(view.yaw),
     cb = Math.cos(view.pitch),
     sb = Math.sin(view.pitch)
-  const side = lesson.sheets[0].widthMm,
-    k = (Math.min(w, h) * (view.diamond && !view.map ? 0.59 : 0.72) * view.zoom) / side
+  const k = (Math.min(w, h) * (view.diamond && !view.map ? 0.59 : 0.72) * view.zoom) / side
   const vertices = mesh.vertices.map(({ uvMm }, i): Vec => {
     const [u, v, z] = pose[i]
     const x = view.diamond ? (u - v) * Math.SQRT1_2 : u
@@ -101,19 +91,17 @@ export function render(
         v[i] = (v[i] - (extents[i][0] + extents[i][1]) / 2) * k + (i ? h : w) / 2
     }
   }
-  const triangles = layerTriangles(
-    mesh,
-    op,
-    t,
-    vertices,
-    view.map ? 0 : (view.spacing / 100) * Math.min(16 * scale, Math.min(w, h) * 0.04),
-    side,
-    [sa, sb * ca, cb * ca],
-  )
-  const marks = operations
-    .slice(0, operations.indexOf(op) + (t === 1 ? 1 : 0))
-    .flatMap((o) => o.creases)
-  const ranks = t === 1 ? op.endLayerHint.ranks : op.startLayerHint.ranks
+  const triangles = op
+    ? layerTriangles(
+        mesh,
+        op,
+        t,
+        vertices,
+        view.map ? 0 : (view.spacing / 100) * Math.min(16 * scale, Math.min(w, h) * 0.04),
+        side,
+        [sa, sb * ca, cb * ca],
+      )
+    : mesh.faces.map((f) => f.vertices.map((v) => vertices[v]))
   const outside = rgb(view.outside),
     inside = rgb(view.inside)
   mesh.faces.forEach(({ vertices: ids }, j) => {
@@ -122,13 +110,16 @@ export function render(
     const det = orient(a, b, c)
     if (Math.abs(det) < 1e-8) return
     const current = unit(cross(sub(b, a), sub(c, a)))
-    const start = ids.map((i) => op.startPositionsMm[i])
+    const start = ids.map((i) => (op?.startPositionsMm ?? pose)[i])
     const sign =
       t === 1
         ? Math.sign(orient(...(ids.map((i) => pose[i]) as [Vec, Vec, Vec])))
         : Math.sign(orient(start[0], start[1], start[2]))
     const layer = ranks[j] * sign * Math.sign(-det)
-    const color = det < 0 === (lesson.metadata.materialOutside === 'A') ? outside : inside
+    const stock = byFace?.[j] ?? paper
+    const { marks, side: sheetSize } = stock
+    const front = det < 0 === stock.outsideUp
+    const color = byFace ? rgb(front ? stock.outside : stock.inside) : front ? outside : inside
     const lightNormal =
       lightingScale === 1 ? current : unit([current[0], current[1], current[2] * lightingScale])
     const channels = view.map ? color : lightFace(style, color, lightNormal)
@@ -145,7 +136,7 @@ export function render(
         q = [a, b, c][next]
       const u = mesh.vertices[ids[i]].uvMm,
         v = mesh.vertices[ids[next]].uvMm
-      const boundary = u.some((x, k) => x === v[k] && Math.abs(x) === side / 2)
+      const boundary = u.some((x, k) => x === v[k] && Math.abs(x) === sheetSize / 2)
       const marked =
         view.creases &&
         marks.some((m) => onCrease(u, m.segmentMm, 1e-7) && onCrease(v, m.segmentMm, 1e-7))
@@ -177,7 +168,7 @@ export function render(
             dy = y / h - 0.5
           factor = 1 - 0.23 * dx - 0.29 * dy - 0.12 * (dx * dx + dy * dy)
           if (style === 'paper') {
-            const frequency = 730 / side
+            const frequency = 730 / sheetSize
             add = grain(
               (ua[0] * r + ub[0] * u + uc[0] * v) * frequency,
               (ua[1] * r + ub[1] * u + uc[1] * v) * frequency,
@@ -218,8 +209,8 @@ export function render(
       style === 'matte' ? 0.36 : 0.62,
       view.fast,
     )
-  if ((view.thickness > 0 || view.spacing > 0) && !view.map) {
-    const outsideUp = lesson.metadata.materialOutside === 'A'
+  if (op && (view.thickness > 0 || view.spacing > 0) && !view.map) {
+    const outsideUp = paper.outsideUp
     drawEdges(
       image,
       depth,

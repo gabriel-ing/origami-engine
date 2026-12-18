@@ -1,7 +1,7 @@
 # Origami Engine
 
-Compile material-point instructions into a single-sheet lesson for the
-offline viewer. Rigid and hinge motions also export to Fold Studio.
+Compile material-point instructions into folding lessons and [multi-sheet assemblies](docs/assembly.md)
+for the offline viewer. Rigid and hinge motions also export to Fold Studio.
 Start with the [viewer guide](docs/README.md), [authoring guide](docs/authoring.md)
 or [compiler reference](docs/engine.md). See the [draft spec](SPEC.md),
 [implementation history and roadmap](PROGRESS.md) and [repository guide](AGENTS.md).
@@ -33,17 +33,18 @@ The [crane](examples/crane.instructions.json) expands to 32 native motions.
 ## Offline viewer
 
 Run `npm run viewer` and open `site/index.html` directly in a browser. The
-file includes the compiler worker, player and 24 lessons. Choose **Library**
+file includes the compiler worker, player and 25 lessons. Choose **Library**
 to browse **Christmas**, **Models**, **Advanced** or **Practice**. Each card opens the
 finished model. Press **Play** to start folding, or use the example dropdown
 to begin on the first instruction. The [Christmas collection](docs/README.md#christmas-collection)
 has five levels from a Santa hat to a three-tier tree. The
 [advanced collection](docs/README.md#advanced-collection) adds the Ember dragon,
-Solstice star and a 100-panel Miura tessellation.
+Solstice star, a 100-panel Miura tessellation and an eight-sheet
+[pinwheel ornament](examples/pinwheel.assembly.json).
 
-**Open JSON** accepts source instructions and this engine's single-sheet exports from
-**Save lesson**. These use `.fold.json` for rigid and hinge motions or
-`.engine.json` for lessons with coupled motions. Files over 12 MB are rejected.
+**Open JSON** accepts source instructions and this engine's exports from
+**Save lesson**. These use `.fold.json` for rigid and hinge motions,
+`.engine.json` for coupled motions and `.assembly.json` for assemblies. Files over 12 MB are rejected.
 
 Under **Inspect paper**, choose a **Render style**. Natural paper (the
 default) adds fine grain and shadows between layers. Soft matte gives a

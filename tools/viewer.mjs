@@ -12,7 +12,10 @@ const bundle = async (file, define = {}) =>
     })
   ).outputFiles[0].text
 const examples = JSON.parse(readFileSync('examples/library.json', 'utf8')).map((entry) => {
-  const source = readFileSync('examples/' + entry.file + '.instructions.json', 'utf8')
+  const source = readFileSync(
+    'examples/' + entry.file + (entry.assembly ? '.assembly.json' : '.instructions.json'),
+    'utf8',
+  )
   return { ...entry, source, title: JSON.parse(source).title }
 })
 const script = await bundle('viewer/main.ts', {
