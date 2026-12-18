@@ -111,7 +111,10 @@ raises the left quarter of a square and then lowers it to 40°.
 - Prepare all guides and flat shaping first. While a partial hinge is active,
   use another `hinge`, a `checkpoint` or `unfold`. Undo hinges in reverse order
   to resume flat folding. A compensating turn still counts as an active hinge.
-- Hinges cannot follow coupled motions or separate overlapping tilted layers.
+- After a coupled move, make fresh guides on the flat packet. Multiple
+  seams may share one straight axis if the moving packet stays in its guide
+  pose until lifted. Use a separate guide for each side of the hammerhead.
+  Overlapping tilted layers cannot be separated.
   They keep existing layer ranks and crease marks. Only `fold` promises a
   point-to-point landing.
 
@@ -124,7 +127,8 @@ the examples. If you rename a producing step, update its references too.
 | --- | --- |
 | `kiteBase` | Start with a fresh square. Bring the left and bottom edges to the southwest–northeast diagonal in two folds. |
 | `waterbombBase` | Start with a fresh square. Precrease the horizontal and both diagonals, then tuck the sides into a double triangle. Its apex lies at the origin. |
-| `rabbitEar` | Set `tip` to `nw`, `ne`, `se` or `sw`. Fold the triangular half at that corner, leaving the other half fixed. Only an open square or the free half opposite an earlier ear is supported. |
+| `rabbitEar` | Set `tip` to `nw`, `ne`, `se` or `sw`. Fold the triangular half at that corner, leaving the other half fixed. After `kiteBase`, choose `nw` or `se` once each in either order. The engine reopens only that kite flap before pinching. Optional `swing` selects the side as for `packetEar`. |
+| `packetEar` | Set `center`, `tip`, `angleDeg`, `swing` and `layers: "all"` to pinch a flat stack. See [Layered packets](#layered-packets). |
 | `fanBase` | Gather a fresh square into eight paired walls. A step named `fan` exposes four edge tips for `petalFold`. |
 | `closeFan` | Flatten the gathered walls together after all four petals have been lifted. |
 | `frogBase` | Expand into `fanBase`, four petal folds and `closeFan`. The [jumping frog](../examples/frog.instructions.json) uses the simpler waterbomb construction. |
@@ -142,6 +146,30 @@ the examples. If you rename a producing step, update its references too.
 | `bendWing` | After `openBody`, target `wings.front` or `wings.back` for a spread named `wings`. Set `0 < at < 1` along the original wing from root to tip. Increase it on each wing separately. Choose a new absolute pitch `angleDeg` from 5 to 175 measured from upright (90 is horizontal). Up to 12 bends total. |
 | `pleatedStar` | Start with a fresh square. Set `points` to 8 or 16 and `angleDeg` to the mean downward spoke angle from flat, from 1 to 65. |
 | `miuraFold` | Start with a fresh square. Set integer `rows` and `columns` from 2 to 12, `0 < skew ≤ 1` and `0 < angleDeg < 90` for the tilt of the horizontal segments. |
+
+### Layered packets
+
+The [hammerhead](../examples/hammerhead.instructions.json) starts with two
+offset ears. Its third pinch uses the current positions of two material points.
+
+```json
+{ "id": "third", "op": "packetEar", "center": [0.26072330470336313, 0.7392766952966369], "tip": "nw", "angleDeg": 156.59816098369242, "swing": "left", "layers": "all", "text": "Pinch the left point and lay it upwards." }
+```
+
+The fixed sector faces away from the tip. Its opening is `angleDeg` (95–165°).
+Look from the tip towards the centre to choose `left` or `right`. All
+four sectors need material. Every layer crossing a ray participates.
+The native player uses the pose at the start of the pinch to replay it.
+
+For a layered reverse, close the stack with a valley fold through the sheet
+centre. On the next step select `close.packet` and `close.root` for a fold
+named `close`. Supply the material `tip` at the outer end of the straight
+spine and `at` as a fraction of the centre-to-tip distance. The [seahorse](../examples/seahorse.instructions.json)
+uses an outside reverse and the shark uses an inside reverse. Both walls
+must reach the crease. To nest another bend, use the previous reverse’s
+`.tip` and `.headLine` references, the same material tip and a larger
+`at`. Up to six bends can share the original spine, with angles from 1°
+up to but excluding 180°. Crossing roots are unsupported.
 
 ### Four creases at one vertex
 

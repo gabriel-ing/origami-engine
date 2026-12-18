@@ -20,6 +20,7 @@ import { fail } from './error.js'
 export interface Vertex {
   kind: 'coupled'
   joint: 'vertex'
+  packet?: boolean
   origin: Vec
   rays: Vec[]
   degrees: number
@@ -78,6 +79,7 @@ export function validVertex(m: Vertex, size: number) {
   const planar = (v: Vec) =>
     Array.isArray(v) && v.length === 3 && v.every(Number.isFinite) && v[2] === 0
   if (
+    (m.packet !== undefined && (m.packet !== true || m.degrees !== 180)) ||
     !planar(m.origin) ||
     Math.max(...m.origin.map(Math.abs)) >= size / 2 ||
     !Array.isArray(m.rays) ||
@@ -105,39 +107,88 @@ export function dihedrals(m: Vertex, t: number) {
 }
 export function vertex(e: Engine, id: string, m: Vertex, ranks: number[]) {
   if (!validVertex(m, e.size)) fail('E_TARGET', 'Invalid four-ray linkage.')
+  const reference = m.packet ? e.now : e.rest
   const assignments = dihedrals(m, 0.5)
-  for (const ray of m.rays) e.split((p) => det(ray, sub(p, m.origin)), e.rest)
+  for (const ray of m.rays) e.split((p) => det(ray, sub(p, m.origin)), reference)
   const marks: Segment[] = []
   const region = (ring: number[]) =>
-    sector(m, mul(ring.map((i) => e.rest[i]).reduce(add), 1 / ring.length))
+    sector(m, mul(ring.map((i) => reference[i]).reduce(add), 1 / ring.length))
   for (const { a, b, faces } of incidence(e.panels)) {
     if (faces.length !== 2 || region(faces[0].ring) === region(faces[1].ring)) continue
-    const mid = sub(mul(add(e.rest[a], e.rest[b]), 0.5), m.origin)
+    const mid = sub(mul(add(reference[a], reference[b]), 0.5), m.origin)
     const i = m.rays.findIndex((r) => Math.abs(det(r, mid)) <= e.eps && dot(r, mid) > 0)
     if (i < 0) fail('E_SEAM', 'Missing ray at a shared edge.')
+    const [x, y, z] = faces[0].ring.map((j) => reference[j])
     marks.push({
       segmentMm: [flat(e.rest[a]), flat(e.rest[b])],
-      assignment: assignments[i] > 0 ? 'valley' : 'mountain',
+      assignment: assignments[i] * orient(x, y, z) > 0 ? 'valley' : 'mountain',
     })
   }
   const top = Math.max(...e.panels.map((f) => f.ranks.at(-1)!))
+  const order = [...new Set(e.panels.map((f) => f.ranks.at(-1)!))].sort((a, b) => a - b)
+  if (m.packet && new Set(e.panels.map((f) => region(f.ring))).size !== 4)
+    fail('E_TARGET', 'The pinch needs material in all four sectors.')
   for (const f of e.panels) {
     const i = region(f.ring)
-    if (i !== 0 && f.ring.some((j) => norm(sub(e.now[j], e.rest[j])) > e.eps))
+    if (!m.packet && i !== 0 && f.ring.some((j) => norm(sub(e.now[j], e.rest[j])) > e.eps))
       fail('E_TRAPPED', 'A moving sector has already been folded.')
-    f.ranks.push(i === 0 ? f.ranks.at(-1)! : top + ranks[i])
+    // Reflection reverses the incoming stack in the two single-turn sectors.
+    const old = f.ranks.at(-1)!
+    const index = order.indexOf(old)
+    const offset = i === 2 ? index : order.length - 1 - index
+    const layer = m.packet ? (ranks[i] - 1) * order.length + 1 + offset : ranks[i]
+    f.ranks.push(i === 0 ? old : top + layer)
   }
   const pose = vertexPose(m, 1)
-  e.poses.push(e.rest.map((p, i) => pose(p, e.now[i])))
+  e.poses.push(reference.map((p, i) => pose(p, e.now[i])))
   e.motions.push({ ...m, id, creases: marks })
 }
 
-export function rabbitEar(e: Engine, id: string, tip: string) {
+// The two bounding rays straddle the fixed sector. The tip bisects
+// its complement. Kawasaki's condition determines the fourth ray.
+export function pinch(
+  e: Engine,
+  id: string,
+  origin: Vec,
+  tip: Vec,
+  angle: number,
+  swing: 'left' | 'right',
+  packet = true,
+) {
+  if (norm(sub(tip, origin)) <= e.eps) fail('E_TARGET', 'Choose a tip away from the pinch centre.')
+  if (e.now.some((p) => Math.abs(p[2]) > e.eps)) fail('E_SUBSET', 'Pinch a flat packet.')
+  const axis = unit(sub(tip, origin))
+  const ray = (degrees: number) => rotation([zero, [0, 0, 1]], degrees)(axis)
+  const right = swing === 'right'
+  const rays = [
+    ray(180 - angle / 2),
+    ray(180 + angle / 2),
+    ...(right ? [axis, ray(180 - angle)] : [ray(angle - 180), axis]),
+  ]
+  const ratios = branches(rays).sort((a, b) => a - b)
+  const ratio = right ? ratios[0] : ratios.at(-1)!
+  vertex(
+    e,
+    id,
+    {
+      kind: 'coupled',
+      joint: 'vertex',
+      origin,
+      rays,
+      degrees: 180,
+      ratio,
+      ...(packet ? { packet: true } : {}),
+    },
+    right ? [0, 1, 2, 3] : [0, 3, 2, 1],
+  )
+}
+export function rabbitEar(e: Engine, id: string, tip: string, swing?: 'left' | 'right') {
   const signs: Record<string, number[]> = { sw: [1, 1], se: [-1, 1], ne: [-1, -1], nw: [1, -1] }
   const [x, y] = signs[tip]
   const p = (u: number, v: number): Vec => [(u - 0.5) * x * e.size, (v - 0.5) * y * e.size, 0]
   const r = 1 - Math.SQRT1_2
   const origin = p(r, r)
+  if (swing) return pinch(e, id, origin, p(0, 0), 135, swing, false)
   const corners = [p(1, 0), p(0, 1), p(0, 0), p(r, 0)]
   if (x * y < 0) corners.splice(0, 4, corners[1], corners[0], corners[3], corners[2])
   const rays = corners.map((q) => unit(sub(q, origin)))

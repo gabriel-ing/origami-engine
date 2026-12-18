@@ -77,6 +77,7 @@ finished model. Press **Play** to start folding, or use the example dropdown und
 to begin on the first instruction. The [Christmas collection](docs/README.md#christmas-collection)
 has five levels from a Santa hat to a three-tier tree. The
 [advanced collection](docs/README.md#advanced-collection) adds the Ember dragon,
+[Hammerhead shark](examples/hammerhead.instructions.json), [Seahorse](examples/seahorse.instructions.json),
 Phoenix in flight, Solstice star, two Miura tessellations and an eight-sheet
 [pinwheel ornament](examples/pinwheel.assembly.json).
 
@@ -109,4 +110,3 @@ compiling instructions. A failed import leaves the previous lesson selected.
 Run the offline browser test with `npm run test:viewer`. Set `CHROMIUM_PATH`
 to a local Chromium executable or install the test browser first with
 `npx playwright-core install chromium --only-shell`.
-

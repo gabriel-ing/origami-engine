@@ -14,6 +14,8 @@ export interface Example {
 
 export function camera(example?: Example) {
   switch (example?.file) {
+    case 'hammerhead':
+      return { yaw: 0.34, pitch: -0.96 }
     case 'crane':
       return { yaw: -0.48, pitch: 0.75 }
     case 'dragon':
@@ -36,8 +38,11 @@ export function usesDiamond(examples: Example[], lesson: Lesson) {
   return examples.some((item) => {
     if (!item.diamond || item.title !== lesson.metadata.title.en) return false
     const src = JSON.parse(item.source)
+    // Compound recipes insert child steps such as kite.first and right.open.
+    const authored = steps.filter((step) => !step.id.includes('.'))
     return (
-      steps.length === src.steps.length && steps.every((step, i) => step.id === src.steps[i].id)
+      authored.length === src.steps.length &&
+      authored.every((step, i) => step.id === src.steps[i].id)
     )
   })
 }

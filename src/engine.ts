@@ -26,6 +26,7 @@ export type Motion = { id: string; creases: Segment[] } & (
   | import('./pocket.js').Sink
   | import('./fan.js').Fan
   | import('./radial.js').Vertex
+  | import('./spine.js').Spine
   | import('./star.js').Star
   | import('./miura.js').Miura
   | import('./wings.js').Wings
@@ -150,8 +151,6 @@ export class Engine extends Chart {
     this.targetErrors.set(id, error)
   }
   hinge(id: string, target: string, crease: string, direction: Direction, angleDeg: number) {
-    if (this.motions.some((m) => m.kind === 'coupled'))
-      fail('E_SUBSET', 'Partial hinges require a sequence of core moves.')
     const guide = this.reopened.get(target)
     if (guide === undefined)
       fail('E_REF', 'Unknown or unopened flap.', 'Fold and unfold the flap first.', '/target')
@@ -163,6 +162,17 @@ export class Engine extends Chart {
     const { axisMm, packet } = resolveHinge(this, guide, delta)
     this.stack.push(this.motions.length)
     this.apply({ id, kind: 'hinge', axisMm, angleDeg: delta, creases: [] }, packet, rank)
+  }
+  // Kite flaps have disjoint interiors. Release just the original
+  // moving material without restoring the other half's pose or ranks.
+  releaseKite(id: string, index: number) {
+    const m = this.motions[index]
+    if (m?.kind !== 'hinge') fail('E_REF', 'Missing kite flap.')
+    this.stack = []
+    const packet = new Set(this.panels.filter((f) => f.moving.has(index)))
+    this.apply({ ...m, id, angleDeg: -m.angleDeg, creases: [] }, packet, (f) =>
+      packet.has(f) ? f.ranks[index] : rank(f),
+    )
   }
   unfold(id: string, of: string) {
     const index = this.stack.at(-1)

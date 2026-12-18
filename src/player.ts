@@ -1,5 +1,6 @@
 import type { Assembly, PlacedSheet } from './assembly.js'
 import { fanPose } from './fan.js'
+import { spinePose } from './spine.js'
 import { vertexPose } from './radial.js'
 import { identity, inFrame, sinkPose } from './pocket.js'
 import { subdivide } from './references.js'
@@ -36,6 +37,7 @@ export function resolve(engine: Engine, source: Source) {
     swivelFold: 'Swivel the flap',
     fanBase: 'Gather the fan',
     closeFan: 'Flatten the fan',
+    packetEar: 'Pinch the folded layers',
     rabbitEar: 'Fold a rabbit ear',
     squareBase: 'Collapse the square base',
     petalFold: 'Lift the petal',
@@ -113,7 +115,9 @@ export function sample(mesh: Mesh, op: Operation, t: number) {
     }
     if (op.joint === 'vertex') {
       const solve = vertexPose(op, t)
-      return mesh.vertices.map((v, i) => solve([...v.uvMm, 0], op.startPositionsMm[i]))
+      return mesh.vertices.map((v, i) =>
+        solve(op.packet ? op.startPositionsMm[i] : [...v.uvMm, 0], op.startPositionsMm[i]),
+      )
     }
     if (op.joint === 'waterbomb') return op.startPositionsMm.map(square(t, true))
     if (op.joint === 'star') return op.startPositionsMm.map(starPose(op, t))
@@ -126,6 +130,7 @@ export function sample(mesh: Mesh, op: Operation, t: number) {
       const solve = pleat(t, op)
       return mesh.vertices.map((v, i) => solve(v.uvMm, op.startPositionsMm[i], i))
     }
+    if (op.joint === 'spine') return op.reference.map(spinePose(op, t))
     if (op.joint === 'reverse') {
       const solve = inFrame(op.frame ?? identity, reverse(t, op.degrees, op.outside))
       return mesh.vertices.map((v) => solve([...v.uvMm, 0]))

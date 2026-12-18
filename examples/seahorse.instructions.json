@@ -1,0 +1,19 @@
+{
+  "format": "fold-instructions",
+  "version": "0.1",
+  "profile": "compound",
+  "title": "Seahorse",
+  "sheet": {"sizeMm": 150, "outside": "#19958E", "inside": "#FFEFCD", "up": "inside"},
+  "steps": [
+    {"id": "kite", "op": "kiteBase", "text": "Bring the other lower edge to the centre to complete the kite."},
+    {"id": "right", "op": "rabbitEar", "tip": "se", "swing": "left", "text": "Pinch the right corner along the two sloping edges and flatten the point downwards."},
+    {"id": "left", "op": "rabbitEar", "tip": "nw", "swing": "right", "text": "Repeat on the left. Stack both points towards the bottom of the kite."},
+    {"id": "close", "op": "fold", "from": [0.4, 0.6], "to": [0.6, 0.4], "direction": "valley", "text": "Fold the left half across the vertical spine."},
+    {"id": "neck", "op": "outsideReverseFold", "target": "close.packet", "crease": "close.root", "at": 0.62, "angleDeg": 101, "tip": "ne", "text": "Open the long upper point and wrap it over the outside so the head faces left."},
+    {"id": "snout", "op": "fold", "from": [0.99697827790631, 0.95663332915437], "to": [0.9937401418773, 0.93997456344207], "direction": "mountain", "layers": "all", "text": "Tuck the sharp end behind to blunt the snout."},
+    {"id": "belly", "op": "fold", "from": [0.61124264068712, 0.33565153077165], "to": [0.60275735931288, 0.35034846922835], "direction": "mountain", "layers": "all", "text": "Fold the projecting edge behind on a slant to taper the body."},
+    {"id": "curl", "op": "fold", "from": [0.22402634740898, 0.27705591468529], "to": [0.24097365259102, 0.27794408531471], "direction": "valley", "layers": "all", "text": "Bend the long lower point to the left, just below the belly."},
+    {"id": "rise", "op": "fold", "from": [0.08643951463983, 0.12692236048251], "to": [0.08466560779495, 0.14379995671259], "direction": "mountain", "layers": "all", "text": "Fold the tail behind so the tip points up."},
+    {"id": "hook", "op": "fold", "from": [0.03814152349735, 0.05533653635502], "to": [0.04521259130922, 0.05533653635502], "direction": "valley", "layers": "exposed", "text": "Turn just the free tip in towards the belly to finish the curl."}
+  ]
+}

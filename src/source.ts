@@ -49,7 +49,15 @@ export type Step = { id: string; text: string; title?: string; durationMs?: numb
       fixed: Point
       creases: { through: Point; direction: Direction; angleDeg?: number }[]
     }
-  | { op: 'rabbitEar'; tip: 'nw' | 'ne' | 'se' | 'sw' }
+  | { op: 'rabbitEar'; tip: 'nw' | 'ne' | 'se' | 'sw'; swing?: 'left' | 'right' }
+  | {
+      op: 'packetEar'
+      center: Point
+      tip: Point
+      angleDeg: number
+      swing: 'left' | 'right'
+      layers: 'all'
+    }
   | { op: 'petalFold' | 'narrowPoints' | 'squashFold'; target: string }
   | {
       op: 'insideReverseFold' | 'outsideReverseFold'

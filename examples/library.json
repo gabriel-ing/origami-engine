@@ -15,6 +15,8 @@
   { "file": "bauble", "group": "Christmas", "level": 3 },
   { "file": "stocking", "group": "Christmas", "level": 4 },
   { "file": "tree", "group": "Christmas", "level": 5, "diamond": true },
+  { "file": "hammerhead", "group": "Advanced", "diamond": true },
+  { "file": "seahorse", "group": "Advanced", "diamond": true },
   { "file": "dragon", "group": "Advanced" },
   { "file": "phoenix", "group": "Advanced" },
   { "file": "dense-miura", "group": "Advanced" },

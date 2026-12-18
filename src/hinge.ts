@@ -16,6 +16,24 @@ export function resolveHinge(e: Engine, guide: number, delta: number) {
   )
   if (!seam.length) fail('E_SEAM', 'The flap has no attached crease.')
 
+  if (e.motions.some((m) => m.kind === 'coupled')) {
+    // Multiple material seams may coincide along a folded edge. Only
+    // reuse such a guide while the whole selected packet is unchanged.
+    const axis = unit(sub(fold.axisMm[1], fold.axisMm[0]))
+    const origin = fold.axisMm[0]
+    if (
+      e.motions.slice(guide).some((m) => m.kind === 'coupled') ||
+      [...packet].some((f) =>
+        f.ring.some((i) => norm(sub(e.now[i], e.poses[guide][i])) > 4 * e.eps),
+      ) ||
+      seam.some(({ a, b }) =>
+        [a, b].some((i) => norm(cross(axis, sub(e.now[i], origin))) > 4 * e.eps),
+      )
+    )
+      fail('E_SEAM', 'The folded packet has moved away from its guide.')
+    checkExposure(e, packet, origin, axis, Math.sign(delta))
+    return { axisMm: fold.axisMm, packet }
+  }
   // Use the pre-fold pose to order the attachments along the original
   // directed axis. A single chain must still run straight in the live pose.
   const original = e.poses[guide]

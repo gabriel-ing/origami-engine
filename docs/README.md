@@ -50,12 +50,14 @@ stay in place. The lesson ends with the folded spring. It does not simulate a ju
 
 ## Advanced collection
 
-After the 32-step crane, choose **Library → Advanced**. Five projects
+After the 32-step crane, choose **Library → Advanced**. Seven projects
 use a single square. The ornament uses eight. The suggested difficulty reflects the precision and
 coordination involved. Use the timeline to inspect the moves below.
 
 | Model | Square | Steps | What to try |
 | --- | --- | --- | --- |
+| [Hammerhead shark](../examples/hammerhead.instructions.json) | 150 mm | 18 | Watch the third pinch at step 4. Orbit above the nose to see the hammer open at steps 17 and 18. |
+| [Seahorse](../examples/seahorse.instructions.json) | 150 mm | 13 | Follow the kite pockets at steps 3–6. Watch the head wrap outside at step 8 and the tail curl at steps 11–13. |
 | [Ember dragon](../examples/dragon.instructions.json) | 250 mm | 41 | From step 28, nest three reverse folds on each end. Shape each wing separately from step 36. |
 | [Phoenix in flight](../examples/phoenix.instructions.json) | 250 mm | 41 | Shape the beak and tail with nested reverse folds, then bend each wing at three stations. |
 | [Dense Miura tessellation](../examples/dense-miura.instructions.json) | 300 mm | 45 | Align 144 panels and 121 interior crossings during the final collapse. |
@@ -63,8 +65,14 @@ coordination involved. Use the timeline to inspect the moves below.
 | [Miura tessellation](../examples/miura.instructions.json) | 300 mm | 37 | Precrease through a pleated stack. At step 37, bring 100 panels together across 81 interior crossings. |
 | [Pinwheel ornament](../examples/pinwheel.assembly.json) | 8 × 100 mm | 8 | Slide each folded kite into place. Watch the last two long edges meet at step 8. |
 
+The shark adapts [Matsuno Yukihiko’s hammerhead](https://origamiok.com/origami-hammerhead-shark/).
+The paired ears and third pinch lead to a simplified tail flap and separate head hinges.
+The [OrigamiOK seahorse](https://origamiok.com/how-to-make-an-origami-seahorse/)
+inspired the paired kite pockets. Each opens fully before pinching, and the head
+and tail use a shorter shaping sequence. Both are adaptations for this player.
+
 Use **Save lesson** to keep the single-sheet lessons in an `.engine.json`
-file or the ornament in an `.assembly.json` file. All six use the native player. The engine samples contact during
+file or the ornament in an `.assembly.json` file. All eight use the native player. The engine samples contact during
 playback checks. These instructions have yet to be tested with physical paper.
 
 The [assembly timeline](assembly.md) starts with folded units. On the
@@ -129,4 +137,3 @@ instruction or assembly source separately for editing. **Save report** downloads
 checks for the current lesson. A report cannot be opened as a lesson.
 Reopening a saved lesson recalculates the checks available without source.
 See [report differences](engine.md#reports).
-

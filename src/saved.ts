@@ -128,6 +128,26 @@ function motion(m: Operation, n: number, faces: Set<string>, path: string, size:
     case 'petal':
       requireField(Number.isFinite(m.scale) && m.scale > 0, path + '/scale')
       break
+    case 'spine':
+      requireField(
+        validFrame(m.frame, size) &&
+          norm(m.frame.origin) === 0 &&
+          pose(m.reference, n) &&
+          Array.isArray(m.bends) &&
+          m.bends.length > 0 &&
+          m.bends.length <= 6 &&
+          m.bends.every(
+            (b, i) =>
+              b &&
+              Number.isFinite(b.root) &&
+              b.root > (m.bends[i - 1]?.root ?? 0) &&
+              b.root < size &&
+              Number.isFinite(b.degrees) &&
+              angle(Math.abs(b.degrees)),
+          ),
+        path + '/spine',
+      )
+      break
     case 'reverse':
       requireField(angle(m.degrees) && typeof m.outside === 'boolean', path + '/degrees')
       break

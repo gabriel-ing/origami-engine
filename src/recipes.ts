@@ -75,7 +75,17 @@ export function lift(e: Engine, id: string) {
   e.motions.push({ id, kind: 'coupled', joint: 'petal', scale: a, creases })
 }
 
-export function expand(s: Step, back: boolean): Step[] {
+export function expand(s: Step, back: boolean, kiteFlap?: string): Step[] {
+  if (s.op === 'rabbitEar' && kiteFlap)
+    return distribute(s, [
+      {
+        op: 'unfold',
+        id: s.id + '.open',
+        of: kiteFlap,
+        text: 'Lift this folded edge back out, holding the opposite flap in place.',
+      },
+      { ...s },
+    ])
   if (s.op === 'pleatedStar') return distribute(s, starSteps(s))
   if (s.op === 'miuraFold') return distribute(s, miuraSteps(s))
   if (s.op === 'narrowPoints') return distribute(s, narrow(s))

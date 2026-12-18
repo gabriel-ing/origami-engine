@@ -1,0 +1,27 @@
+{
+  "format": "fold-instructions",
+  "version": "0.1",
+  "profile": "compound",
+  "title": "Hammerhead shark",
+  "sheet": {"sizeMm": 150, "outside": "#547C99", "inside": "#FFEFCD", "up": "inside"},
+  "steps": [
+    {"id": "lower", "op": "packetEar", "center": [0.23223304703363112, 0.23223304703363112], "tip": "sw", "swing": "right", "angleDeg": 135, "layers": "all", "text": "Pinch the lower point between the two sloping creases and lay the ear to the right."},
+    {"id": "upper", "op": "packetEar", "center": [0.7677669529663689, 0.7677669529663689], "tip": "ne", "swing": "left", "angleDeg": 135, "layers": "all", "text": "Repeat at the top, bringing this ear to the right as well."},
+    {"id": "nose", "op": "fold", "from": [1, 0], "to": [0.7928932188134524, 0.20710678118654757], "direction": "valley", "layers": "all", "text": "Fold in the right tip to give the nose a straight edge."},
+    {"id": "third", "op": "packetEar", "center": [0.26072330470336313, 0.7392766952966369], "tip": "nw", "swing": "left", "angleDeg": 156.59816098369242, "layers": "all", "text": "Keep the nose flat. Pinch the left point through the stack and swing the ear up."},
+    {"id": "extend", "op": "fold", "from": [0.26794458558913, 0.81708568257371], "to": [0.27419135995513, 0.80130665186773], "direction": "valley", "layers": "exposed", "text": "Reach under the new point and swing the exposed flap left to extend the tail."},
+    {"id": "spine", "op": "fold", "from": [0.55, 0.55], "to": [0.45, 0.45], "direction": "valley", "layers": "all", "text": "Close the upper half over the lower half along the horizontal spine."},
+    {"id": "hammer", "op": "insideReverseFold", "target": "spine.packet", "crease": "spine.root", "at": 0.68, "angleDeg": 124, "tip": [0.8964466094067263, 0.10355339059327379], "text": "Open the two walls, push the blunt end inside and close them around the new crease."},
+    {"id": "dorsal", "op": "fold", "from": [0.58260656980669, 0.58427664701821], "to": [0.57239343019331, 0.57072335298179], "direction": "valley", "layers": "exposed", "text": "Lift the near edge on a slope, leaving the narrow end at the tail."},
+    {"id": "under", "op": "fold", "from": [0.41572335298179, 0.41739343019331], "to": [0.42927664701821, 0.42760656980669], "direction": "mountain", "layers": "exposed", "text": "Fold the matching edge away on the far side."},
+    {"id": "bar", "op": "fold", "from": [0.81825169025626, 0.29604872513829], "to": [0.90592188025491, 0.43765647909122], "direction": "valley", "layers": "exposed", "text": "Bring the near nose flap back to mark the first side of the hammer."},
+    {"id": "barOpen", "op": "unfold", "of": "bar", "text": "Open that flap again and keep its crease."},
+    {"id": "far", "op": "fold", "from": [0.70395127486171, 0.18174830974374], "to": [0.56234352090878, 0.09407811974509], "direction": "mountain", "layers": "exposed", "text": "Crease the far nose flap behind the body along the same sloping line."},
+    {"id": "farOpen", "op": "unfold", "of": "far", "text": "Release the far flap."},
+    {"id": "fin", "op": "fold", "from": [0.76590257312481, 0.87267043353313], "to": [0.88943206049314, 0.76697655190294], "direction": "valley", "layers": "exposed", "text": "Fold the near triangular fin down to mark its root."},
+    {"id": "finOpen", "op": "unfold", "of": "fin", "text": "Lift the fin back into line with the dorsal fin."},
+    {"id": "finLift", "op": "hinge", "target": "fin.flap", "crease": "fin.crease", "angleDeg": 114, "direction": "valley", "text": "Swing the near fin out and down, leaving the dorsal fin upright."},
+    {"id": "barLift", "op": "hinge", "target": "bar.flap", "crease": "bar.crease", "angleDeg": 90, "direction": "valley", "text": "Turn the near cheek out at a right angle."},
+    {"id": "farLift", "op": "hinge", "target": "far.flap", "crease": "far.crease", "angleDeg": 90, "direction": "mountain", "text": "Open the opposite cheek to complete the wide hammerhead."}
+  ]
+}

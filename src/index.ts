@@ -1,5 +1,6 @@
+import { reverseSpine } from './spine.js'
 import { fan } from './fan.js'
-import { rabbitEar, swivel, coordinate } from './radial.js'
+import { pinch, rabbitEar, swivel, coordinate } from './radial.js'
 import { star } from './star.js'
 import { collapseGrid } from './miura.js'
 import { boundary, regions } from './references.js'
@@ -97,12 +98,27 @@ export function compile(input: unknown, options: CompileOptions = {}) {
         if (i !== 0) fail('E_SUBSET', 'Start this base on a fresh square.')
         recipes[author.op] = '1'
       }
+      const kite = source.steps[0]
+      const release =
+        author.op === 'rabbitEar' &&
+        kite.op === 'kiteBase' &&
+        (author.tip === 'se' || author.tip === 'nw') &&
+        source.steps
+          .slice(1, i)
+          .every(
+            (a) =>
+              a.op === 'rabbitEar' && a.tip !== author.tip && (a.tip === 'nw' || a.tip === 'se'),
+          )
       if (
         author.op === 'rabbitEar' &&
+        !release &&
         prev &&
         !(prev.kind === 'coupled' && prev.joint === 'vertex')
       )
-        fail('E_SUBSET', 'Use rabbit ears on an open square or its opposite free corner.')
+        fail(
+          'E_SUBSET',
+          'Select a free corner or an unused kite flap. Use packetEar for a flat stack.',
+        )
       if (author.op === 'squareBase') {
         if (i !== 0 || source.sheet.up !== 'inside')
           fail('E_TARGET', 'Start with inside up and an open square.', 'Place squareBase first.')
@@ -136,7 +152,13 @@ export function compile(input: unknown, options: CompileOptions = {}) {
         fail('E_REF', 'Narrowing requires both completed petals with the first side up.')
       if (author.op === 'fold' || author.op === 'unfold' || author.op === 'turnOver')
         packets = undefined
-      for (const s of openFan ? [author] : expand(author, back)) {
+      const kiteFlap = release ? (author.tip === 'se' ? kite.id : kite.id + '.first') : undefined
+      const sequence = openFan ? [author] : expand(author, back, kiteFlap)
+      if (author.op === 'packetEar') {
+        packets = undefined
+        base = ''
+      }
+      for (const s of sequence) {
         if (steps.length >= 500)
           fail('E_OUTPUT', 'Too many teaching steps.', 'Reduce the lesson to 500 expanded steps.')
         steps.push(s)
@@ -197,6 +219,16 @@ export function compile(input: unknown, options: CompileOptions = {}) {
           }
           case 'insideReverseFold':
           case 'outsideReverseFold':
+            if (
+              !packets &&
+              s.tip !== undefined &&
+              s.at !== undefined &&
+              engine.motions.length > 1
+            ) {
+              reverseSpine(engine, s, mm(point(s.tip, '/tip')))
+              recipes[s.op] = '3'
+              break
+            }
             if (packets) {
               if (s.tip !== undefined)
                 fail('E_REF', 'A narrowed packet already specifies its tip.', '', '/tip')
@@ -204,9 +236,20 @@ export function compile(input: unknown, options: CompileOptions = {}) {
             } else invert(engine, s, s.tip === undefined ? undefined : mm(point(s.tip, '/tip')))
             recipes[s.op] = packets ? '2' : '1'
             break
+          case 'packetEar':
+            pinch(
+              engine,
+              s.id,
+              engine.locate(mm(point(s.center, '/center'))),
+              engine.locate(mm(point(s.tip, '/tip'))),
+              s.angleDeg,
+              s.swing,
+            )
+            recipes.packetEar = '1'
+            break
           case 'rabbitEar':
-            rabbitEar(engine, s.id, s.tip)
-            recipes.rabbitEar = '1'
+            rabbitEar(engine, s.id, s.tip, s.swing)
+            recipes.rabbitEar = release || s.swing || recipes.rabbitEar === '2' ? '2' : '1'
             break
           case 'waterbombBase':
             collapse(engine, s.id, true)
@@ -244,7 +287,8 @@ export function compile(input: unknown, options: CompileOptions = {}) {
             engine.hinge(s.id, s.target, s.crease, s.direction, s.angleDeg)
             break
           case 'unfold':
-            engine.unfold(s.id, s.of)
+            if (release) engine.releaseKite(s.id, s.of === kite.id ? 1 : 0)
+            else engine.unfold(s.id, s.of)
             flaps.delete(s.of + '.flap')
             break
           case 'turnOver':

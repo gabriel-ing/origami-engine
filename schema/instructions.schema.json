@@ -88,7 +88,8 @@
           },
           "required":["center","fixed","creases"]
         },
-        {"properties":{"op":{"const":"rabbitEar"},"tip":{"enum":["nw","ne","sw","se"]}},"required":["tip"]},
+        {"properties":{"op":{"const":"rabbitEar"},"tip":{"enum":["nw","ne","sw","se"]},"swing":{"enum":["left","right"]}},"required":["tip"]},
+        {"properties":{"op":{"const":"packetEar"},"center":{"$ref":"#/$defs/point"},"tip":{"$ref":"#/$defs/point"},"angleDeg":{"type":"number","minimum":95,"maximum":165},"swing":{"enum":["left","right"]},"layers":{"const":"all"}},"required":["center","tip","angleDeg","swing","layers"]},
         {
           "properties":{"op":{"const":"pleatedStar"},"points":{"enum":[8,16]},"angleDeg":{"type":"number","minimum":1,"maximum":65}},
           "required":["points","angleDeg"]

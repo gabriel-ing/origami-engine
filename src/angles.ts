@@ -1,4 +1,4 @@
-import { identity, reach } from './pocket.js'
+import { identity, reach, local } from './pocket.js'
 import type { Chart } from './chart.js'
 import type { Operation } from './player.js'
 import { dihedrals } from './radial.js'
@@ -45,6 +45,26 @@ export function angularResidual(e: Chart, m: Operation, pose: Vec[]) {
     const target = dihedrals(m, 1)
     return Math.max(
       ...rays.map((r, i) => Math.abs(signedAngle(r, normals[(i + 3) % 4], normals[i]) - target[i])),
+    )
+  }
+  if (m.joint === 'spine') {
+    // Splitting the two walls creates a material vertex at each root.
+    // Measure the turn against the preceding straight section.
+    const { root, degrees } = m.bends.at(-1)!
+    const spine = m.reference
+      .map((p, i) => ({ i, point: local(m.frame, p) }))
+      .filter(({ point }) => Math.abs(point[1]) < e.eps * 4)
+      .sort((a, b) => a.point[0] - b.point[0])
+    const pivot = spine.find(({ point }) => Math.abs(point[0] - root) < e.eps * 4)
+    const before = spine
+      .slice()
+      .reverse()
+      .find(({ point }) => point[0] < root - e.eps * 4)
+    const tip = spine.at(-1)
+    if (!pivot || !before || !tip || tip.point[0] <= root + e.eps) return Infinity
+    return Math.abs(
+      angle(sub(pose[pivot.i], pose[before.i]), sub(pose[tip.i], pose[pivot.i])) -
+        Math.abs(degrees),
     )
   }
   if (m.joint === 'reverse') {
