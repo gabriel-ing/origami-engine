@@ -110,13 +110,10 @@ export function render(canvas: HTMLCanvasElement, frame: Frame, view: View) {
     const det = orient(a, b, c)
     if (Math.abs(det) < 1e-8) return
     const current = unit(cross(sub(b, a), sub(c, a)))
-    const start = ids.map((i) => (op?.startPositionsMm ?? pose)[i])
-    const sign =
-      t === 1
-        ? Math.sign(orient(...(ids.map((i) => pose[i]) as [Vec, Vec, Vec])))
-        : Math.sign(orient(start[0], start[1], start[2]))
-    const layer = ranks[j] * sign * Math.sign(-det)
     const stock = byFace?.[j] ?? paper
+    const [p, q, r] = ids.map((i) => (op && t !== 1 ? op.startPositionsMm : pose)[i])
+    const sign = Math.sign(dot(cross(sub(q, p), sub(r, p)), stock.layerAxis))
+    const layer = ranks[j] * sign * Math.sign(-det)
     const { marks, side: sheetSize } = stock
     const front = det < 0 === stock.outsideUp
     const color = byFace ? rgb(front ? stock.outside : stock.inside) : front ? outside : inside

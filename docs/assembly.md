@@ -63,7 +63,9 @@ const sheets = sampleAssembly(saved, 1, 0.5)
 
 The index is zero-based and progress runs from 0 to 1. Each returned sheet
 has its own `id`, unit reference, mesh, positions in millimetres and layer
-ranks. Vertex and face IDs are local to the sheet. Replay a unit's individual
+ranks. Ranks increase along the placed sheet’s `layerAxis`. Turning a flat
+pocket upside down reverses the order of its walls in world space.
+Vertex and face IDs are local to the sheet. Replay a unit's individual
 folds with the ordinary `sample` function on its saved document.
 
 The limits are 16 unit definitions, 32 parts, 2,000 placed vertices,

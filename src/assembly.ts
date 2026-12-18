@@ -38,6 +38,7 @@ export interface PlacedSheet {
   sizeMm: number
   mesh: Mesh
   positionsMm: Vec[]
+  layerAxis: Vec
   ranks: number[]
 }
 const zero: Vec = [0, 0, 0]
@@ -70,9 +71,15 @@ function baseSheet(part: Part, doc: Lesson): PlacedSheet {
   const axis = part.axis ?? normal
   if (norm(axis) < 1e-9) fail('E_TARGET', 'The placement axis must be nonzero.', '', '/axis')
   const turn = rotation([zero, axis], part.angleDeg)
+  // Rotate the layer hint with the module. For flat tucks ranks must
+  // still increase towards world +Z, even when the pocket is upside down.
+  const up = turn(normal)
+  const inverted = up[2] < -1e-9
   const ranks = m.endLayerHint.ranks
   const order = [...new Set(ranks)].sort((a, b) => a - b)
+  if (inverted) order.reverse()
   return {
+    layerAxis: inverted ? mul(up, -1) : up,
     id: part.id,
     unit: part.unit,
     mesh,

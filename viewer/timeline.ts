@@ -5,7 +5,7 @@ import { norm, add } from '../dist/math.js'
 
 export type Result = ReturnType<typeof openDocument>
 
-function material(doc: Lesson, marks: Operation['creases']) {
+function material(doc: Lesson, marks: Operation['creases'], layerAxis: Vec = [0, 0, 1]) {
   const sheet = doc.sheets[0]
   return {
     side: sheet.widthMm,
@@ -13,6 +13,7 @@ function material(doc: Lesson, marks: Operation['creases']) {
     outside: sheet.front.color,
     inside: sheet.back.color,
     marks,
+    layerAxis,
   }
 }
 
@@ -36,6 +37,7 @@ function assemblyTimeline(result: Extract<Result, { placed: unknown }>) {
     return material(
       doc,
       doc.geometry.operations.flatMap((o) => o.creases),
+      p.layerAxis,
     )
   })
   const radius = Math.max(

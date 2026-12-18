@@ -85,3 +85,42 @@ test('reject mismatched anchors, collisions, closed entrances and unknown units'
     assert.throws(() => compileAssembly(doc), { code, step: doc.parts[1].id }, String(change))
   }
 })
+
+test('turning over the pocket reverses which wall is underneath', () => {
+  const doc = pair()
+  Object.assign(doc.parts[0], { axis: [1, 0, 0], angleDeg: 180 })
+  assert.throws(() => compileAssembly(doc), { code: 'E_TARGET', step: 'insert' })
+  doc.parts[1].join.between.reverse()
+  const result = compileAssembly(doc)
+  const [pocket, tab] = openAssembly(JSON.stringify(result.lesson)).placed
+  assert.equal(pocket.layerAxis[2], 1)
+  assert.ok(Math.max(...tab.ranks) < Math.max(...pocket.ranks))
+  assert.deepEqual(result.placed, [pocket, tab])
+})
+
+test('two units can meet at a right angle along a complete edge', () => {
+  const doc = pair()
+  Object.assign(doc.parts[1], {
+    axis: [1, 0, 0],
+    angleDeg: 90,
+    entryMm: [0, 0, 75],
+    join: {
+      kind: 'edge',
+      part: 'host',
+      from: [
+        [0, 0],
+        [1, 0],
+      ],
+      to: [
+        [0, 0],
+        [1, 0],
+      ],
+    },
+  })
+  const result = compileAssembly(doc)
+  const [floor, wall] = sampleAssembly(result, 1, 1)
+  assert.ok(Math.abs(wall.layerAxis[1] + 1) < 1e-8)
+  for (const i of [0, 1]) assert.ok(norm(sub(floor.positionsMm[i], wall.positionsMm[i])) < 1e-7)
+  assert.equal(Math.max(...wall.positionsMm.map((p) => p[2])), 75)
+  assert.equal(Math.max(...sampleAssembly(result, 1, 0.5)[1].positionsMm.map((p) => p[2])), 112.5)
+})
