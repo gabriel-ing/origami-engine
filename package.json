@@ -11,9 +11,11 @@
     "build": "tsc && node tools/schema.mjs",
     "test": "npm run build && node --test tests/*.test.mjs",
     "bench": "npm run build && node tools/benchmark.mjs",
-    "viewer": "npm run build && tsc -p viewer && node tools/viewer.mjs",
+    "viewer": "npm run build:viewer",
     "test:limits": "npm run build && node --test tests/limits.mjs",
-    "test:viewer": "npm run viewer && node tests/viewer.mjs"
+    "test:viewer": "npm run viewer && node tests/viewer.mjs",
+    "build:viewer": "npm run build && tsc -p viewer && node tools/viewer.mjs",
+    "preview:viewer": "node tools/serve-viewer.mjs"
   },
   "devDependencies": {
     "ajv": "^8.17.1",

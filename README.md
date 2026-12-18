@@ -41,15 +41,30 @@ The [crane](examples/crane.instructions.json) expands to 32 native motions.
 
 ## Web app and offline viewer
 
-Run `npm run viewer` and open `site/index.html` directly in a browser, or
-serve the generated `site/` directory with any static web host. Origami Atelier
-is the responsive viewer; the compiler, validator and player run in the browser.
+Build the portable static web application:
+
+```sh
+npm ci
+npm run build:viewer
+```
+
+Open `dist/viewer/index.html` directly in a browser, or run
+`npm run preview:viewer` and open http://127.0.0.1:4173. The preview command
+only serves the built files; compilation and rendering still run in the browser.
+It listens on localhost by default. Set `HOST=0.0.0.0` to test from another
+device on your local network, and `PORT` to choose a different port.
+
+Deploy the contents of `dist/viewer/` to any static web host. This folder is
+separate from the compiled engine files in `dist/`. It contains the standalone
+HTML and `models.json`. The HTML embeds all examples for offline use; hosted
+viewers load the generated catalogue from the same directory.
+
 Every `examples/*.instructions.json` and `examples/*.assembly.json` source is
-included automatically. The static host serves `models.json` from the same build;
-the HTML also embeds all examples for offline use. No backend or GitHub credentials
-are needed. Rebuild and redeploy the static directory after changing models. The Viewer CI
-workflow builds a private static-site artifact on each push to main; a static
-host can use the same build command and publish directory (`site/`).
+included automatically. No backend or GitHub credentials are needed. Rebuild
+and redeploy after changing the models. Viewer CI builds a private
+`origami-viewer` artifact from `dist/viewer/` on every push to main.
+The previous `npm run viewer` command remains an alias and
+`site/index.html` is still generated for compatibility.
 
 To add a model, put a source file in `examples/`. Optionally add an entry to
 `examples/library.json` to select a collection, level, orientation or ordering.

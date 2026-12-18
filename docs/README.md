@@ -13,11 +13,12 @@ From the repository root, use Node.js 22 or newer.
 
 ```sh
 npm ci
-npm run viewer
+npm run build:viewer
 ```
 
-Open `site/index.html` directly, or serve the complete `site/` directory on a
-static host. The HTML contains the compiler worker, validator, player and every
+Open `dist/viewer/index.html` directly, run `npm run preview:viewer` to serve
+it locally at http://127.0.0.1:4173, or deploy the complete `dist/viewer/`
+directory to a static host. The legacy `site/` output is also generated. The HTML contains the compiler worker, validator, player and every
 example lesson. The hosted viewer loads the generated `models.json` from the
 same directory, with its embedded copy as an offline fallback. Rebuild and
 redeploy after changing the viewer, engine or examples.

@@ -39,8 +39,8 @@ try {
     metrics: await page.textContent('#metrics'),
     image: await canvas(),
   })
-  const builtModels = JSON.parse(await readFile('site/models.json', 'utf8'))
-  await page.goto(new URL('../site/index.html', import.meta.url).href)
+  const builtModels = JSON.parse(await readFile('dist/viewer/models.json', 'utf8'))
+  await page.goto(new URL('../dist/viewer/index.html', import.meta.url).href)
   await ready()
   await page.locator('#inspector summary').click()
   await page.locator('#files summary').click()

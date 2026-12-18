@@ -11,7 +11,7 @@ permissions:
 
 jobs:
   static-viewer:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -20,11 +20,11 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm test
-      - run: npm run viewer
+      - run: npm run build:viewer
       - uses: actions/upload-artifact@v4
         with:
           name: origami-viewer
-          path: site/
+          path: dist/viewer/
           if-no-files-found: error
       - run: npx playwright-core install --with-deps chromium --only-shell
       - run: node tests/viewer.mjs
