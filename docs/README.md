@@ -2,6 +2,7 @@
 
 - [Write a lesson](authoring.md) covers the JSON format, named points, layers and supported recipes.
 - [Compile and replay](engine.md) covers the CLI, JavaScript, workers, output formats and validation.
+- [Assemble folded sheets](assembly.md) covers material anchors, inserting tabs and replaying multi-sheet ornaments.
 - [Engine handoff](engine-handoff.md) explains the limits on model variety and proposes a first test for reusable 3D folds.
 - [Implementation history and roadmap](../PROGRESS.md) records milestones and open work.
 - [Draft specification](../SPEC.md) describes the design, including proposals beyond the current release.

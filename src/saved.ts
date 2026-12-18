@@ -185,7 +185,7 @@ function motion(m: Operation, n: number, faces: Set<string>, path: string, size:
 
 /** Accept the single-sheet, one-run-per-step subset emitted by resolve().
  * Never use a file's own report as evidence that its geometry is playable. */
-function openSaved(input: unknown) {
+export function openSaved(input: unknown) {
   const lesson = input as Lesson
   requireField(lesson?.format === 'fold-spec' || lesson?.format === 'origami-engine', '/format')
   requireField(

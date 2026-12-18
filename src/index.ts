@@ -329,3 +329,5 @@ export function compile(input: unknown, options: CompileOptions = {}) {
   }
   return { lesson, report }
 }
+export { compileAssembly, openAssembly, sampleAssembly } from './assembly.js'
+export type { Assembly, AssemblySource, PlacedSheet } from './assembly.js'
