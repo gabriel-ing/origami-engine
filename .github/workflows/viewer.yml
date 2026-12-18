@@ -1,0 +1,64 @@
+name: Viewer CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: viewer-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  static-viewer:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run build:viewer
+      - uses: actions/upload-artifact@v4
+        with:
+          name: origami-viewer
+          path: dist/viewer/
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: origami-dist
+          path: dist/
+          if-no-files-found: error
+      - run: npx playwright-core install --with-deps chromium --only-shell
+      - run: node tests/viewer.mjs
+
+  publish-dist:
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: static-viewer
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: origami-dist
+          path: dist/
+      - run: zip -r origami-dist.zip dist/
+      - name: Publish tested distribution
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          tag="build-${GITHUB_SHA}"
+          if gh release view "$tag" >/dev/null 2>&1; then
+            gh release upload "$tag" origami-dist.zip --clobber
+          else
+            gh release create "$tag" origami-dist.zip --target "$GITHUB_SHA" \
+              --title "Build ${GITHUB_SHA:0:7}" --notes "Tested engine and static viewer distribution."
+          fi

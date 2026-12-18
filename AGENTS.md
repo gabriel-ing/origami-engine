@@ -4,6 +4,8 @@ Read [README.md](README.md) and the [guides](docs/README.md) for current
 behaviour. [SPEC.md](SPEC.md) is a draft with proposed features.
 [PROGRESS.md](PROGRESS.md) records milestones and the roadmap.
 
+For model authoring, use the [build-origami-models skill](.agents/skills/build-origami-models/SKILL.md) for a focused quick start and capability guide.
+
 ## Setup and checks
 
 Use Node.js 22+ and npm from the repository root. Install with `npm ci`.
@@ -12,7 +14,8 @@ Use Node.js 22+ and npm from the repository root. Install with `npm ci`.
 | --- | --- |
 | `npm run build` | Compile TypeScript and generate the standalone Ajv validator in `dist/`. |
 | `npm test` | Build and run the regular Node tests in `tests/*.test.mjs`. |
-| `npm run viewer` | Build the engine, type-check viewer code and bundle `site/index.html`. |
+| `npm run build:viewer` | Build the engine, type-check viewer code and bundle the static distribution under `dist/viewer/`. `npm run viewer` is an alias. |
+| `npm run preview:viewer` | Serve the built static distribution locally; no engine backend. |
 | `npm run test:viewer` | Rebuild and exercise the standalone viewer in offline Chromium. Set `CHROMIUM_PATH` or install with `npx playwright-core install chromium --only-shell`. |
 | `npm run bench` | Build and measure median compile times across ten runs per benchmark example. |
 | `node tests/player.mjs /path/to/fold-studio` | Optional importer check with a separate Fold Studio checkout. Uses the diagonal fixture. |
@@ -53,8 +56,12 @@ TypeScript and JavaScript files.
   checks and exports. Check spacing with the rim disabled. Rendering and
   lighting live in `viewer/render.ts`, `viewer/styles.ts` and `viewer/edges.ts`.
 - `tools/viewer.mjs` embeds the worker and examples into a single offline
-  file. Register each instruction file once in `examples/library.json`.
-  Link it from the guides and check its finished shape. `viewer/library.ts`
+  file and writes the same catalogue to `dist/viewer/models.json`. The
+  generated `site/` mirror is retained for compatibility.
+  `tools/catalogue.mjs` discovers all instruction and assembly sources under
+  `examples/`. Use `examples/library.json` for optional ordering, group,
+  level or orientation overrides; do not duplicate source entries.
+  Link finished lessons from the guides and check their finished shape. `viewer/library.ts`
   generates covers on demand and uses a separate worker for previews.
   The catalogue controls difficulty and diamond orientation. Keep both
   out of the instruction schema and saved formats.
@@ -69,3 +76,4 @@ review the diff and check the importer when available. For new motions,
 check intermediate samples, seams, layer order and the final landmarks.
 Update the guides when changing commands, supported operations, file formats,
 viewer controls or known limitations.
+

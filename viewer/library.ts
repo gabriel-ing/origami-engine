@@ -70,7 +70,12 @@ export function library(examples: Example[], url: string, choose: (index: string
   const tabs = new Map<string, HTMLButtonElement>()
   const cards = new Map<Example, HTMLButtonElement>()
   let worker: Worker | undefined
-  let active = 'Christmas'
+  const collections = [...new Set(examples.map((item) => item.group))]
+  const ordered = ['Models', 'Christmas', 'Advanced', 'Practice'].filter((name) =>
+    collections.includes(name),
+  )
+  ordered.push(...collections.filter((name) => !ordered.includes(name)))
+  let active = ordered[0] || 'Models'
   const stop = () => {
     worker?.terminate()
     worker = undefined
@@ -116,7 +121,7 @@ export function library(examples: Example[], url: string, choose: (index: string
     }
     next()
   }
-  for (const group of ['Christmas', 'Advanced', 'Models', 'Practice']) {
+  for (const group of ordered) {
     const tab = document.createElement('button')
     tab.textContent = group
     tab.onclick = () => show(group)

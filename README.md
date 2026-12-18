@@ -39,23 +39,52 @@ The [paper heart](examples/heart.instructions.json) combines a turnover with
 valley and mountain folds in 12 steps.
 The [crane](examples/crane.instructions.json) expands to 32 native motions.
 
-## Offline viewer
+## Web app and offline viewer
 
-Run `npm run viewer` and open `site/index.html` directly in a browser. The
-file includes the compiler worker, player and 27 lessons. Choose **Library**
+Build the portable static web application:
+
+```sh
+npm ci
+npm run build:viewer
+```
+
+Open `dist/viewer/index.html` directly in a browser, or run
+`npm run preview:viewer` and open http://127.0.0.1:4173. The preview command
+only serves the built files; compilation and rendering still run in the browser.
+It listens on localhost by default. Set `HOST=0.0.0.0` to test from another
+device on your local network, and `PORT` to choose a different port.
+
+Deploy the contents of `dist/viewer/` to any static web host. This folder is
+separate from the compiled engine files in `dist/`. It contains the standalone
+HTML and `models.json`. The HTML embeds all examples for offline use; hosted
+viewers load the generated catalogue from the same directory.
+
+Every `examples/*.instructions.json` and `examples/*.assembly.json` source is
+included automatically. No backend or GitHub credentials are needed. Rebuild
+and redeploy after changing the models. Viewer CI uploads the static viewer
+and full engine build as the `origami-viewer` and `origami-dist` artifacts.
+Successful builds of main also publish a persistent
+[origami-dist.zip](https://github.com/gabriel-ing/origami-engine/releases/latest/download/origami-dist.zip)
+release asset. Extract it and open `dist/viewer/index.html` offline.
+The previous `npm run viewer` command remains an alias and
+`site/index.html` is still generated for compatibility.
+
+To add a model, put a source file in `examples/`. Optionally add an entry to
+`examples/library.json` to select a collection, level, orientation or ordering.
+Unlisted instruction files appear under Models; assemblies appear under Advanced. Choose **Library**
 to browse **Christmas**, **Models**, **Advanced** or **Practice**. Each card opens the
-finished model. Press **Play** to start folding, or use the example dropdown
+finished model. Press **Play** to start folding, or use the example dropdown under **Files & validation**
 to begin on the first instruction. The [Christmas collection](docs/README.md#christmas-collection)
 has five levels from a Santa hat to a three-tier tree. The
 [advanced collection](docs/README.md#advanced-collection) adds the Ember dragon,
 Phoenix in flight, Solstice star, two Miura tessellations and an eight-sheet
 [pinwheel ornament](examples/pinwheel.assembly.json).
 
-**Open JSON** accepts source instructions and this engine's exports from
+Under **Files & validation**, **Open JSON** accepts source instructions and this engine's exports from
 **Save lesson**. These use `.fold.json` for rigid and hinge motions,
 `.engine.json` for coupled motions and `.assembly.json` for assemblies. Files over 12 MB are rejected.
 
-Under **Inspect paper**, choose a **Render style**. Natural paper (the
+Under **View & paper settings**, choose a **Render style**. Natural paper (the
 default) adds fine grain and shadows between layers. Soft matte gives a
 smooth finish, Metallic foil adds moving highlights, Ink diagram emphasises
 fold lines, and Original restores the previous look. The style stays selected
@@ -63,7 +92,7 @@ when switching lessons in the same session. It only affects the viewer, so
 saved lessons and reports stay unchanged.
 
 For a single sheet, choose **Layers** for a low viewing angle and adjust **Layer spacing**
-under **Inspect paper** or below playback on narrow screens. The default
+under **View & paper settings**. The default
 is 35%. Increase it to trace a flap through the stack, or use 0% to see the
 exact folded pose. **Edge thickness**
 controls the rim separately (0–6 px, default 2 px). The solver still uses
@@ -80,3 +109,4 @@ compiling instructions. A failed import leaves the previous lesson selected.
 Run the offline browser test with `npm run test:viewer`. Set `CHROMIUM_PATH`
 to a local Chromium executable or install the test browser first with
 `npx playwright-core install chromium --only-shell`.
+

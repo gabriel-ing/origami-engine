@@ -1,9 +1,12 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { readFileSync, readdirSync } from 'node:fs'
+import { readFileSync, readdirSync, mkdtempSync, writeFileSync, rmSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { catalogue } from '../tools/catalogue.mjs'
 import { compile, sample } from '../dist/index.js'
 
-const entries = JSON.parse(readFileSync('examples/library.json', 'utf8'))
+const entries = catalogue()
 test('library includes every instruction file exactly once', () => {
   assert.deepEqual(
     entries
@@ -13,6 +16,42 @@ test('library includes every instruction file exactly once', () => {
       .filter((name) => name.endsWith('.instructions.json') || name.endsWith('.assembly.json'))
       .sort(),
   )
+})
+
+test('unlisted models and assemblies are discovered with optional metadata overrides', () => {
+  const directory = mkdtempSync(join(tmpdir(), 'origami-catalogue-'))
+  try {
+    const source = readFileSync('examples/dog.instructions.json', 'utf8')
+    const assembly = readFileSync('examples/pinwheel.assembly.json', 'utf8')
+    writeFileSync(join(directory, 'new-dog.instructions.json'), source)
+    writeFileSync(join(directory, 'new-ornament.assembly.json'), assembly)
+    writeFileSync(join(directory, 'library.json'), JSON.stringify([]))
+    assert.deepEqual(
+      catalogue(directory).map(({ file, group, assembly }) => [file, group, !!assembly]),
+      [
+        ['new-dog', 'Models', false],
+        ['new-ornament', 'Advanced', true],
+      ],
+    )
+    writeFileSync(
+      join(directory, 'library.json'),
+      JSON.stringify([{ file: 'new-dog', group: 'Practice', diamond: true }]),
+    )
+    const examples = catalogue(directory)
+    assert.equal(examples[0].group, 'Practice')
+    assert.equal(examples[0].source, source)
+    assert.equal(examples[0].diamond, true)
+    assert.equal(examples[1].source, assembly)
+    writeFileSync(
+      join(directory, 'library.json'),
+      JSON.stringify([{ file: 'new-dog' }, { file: 'new-dog' }]),
+    )
+    assert.throws(() => catalogue(directory), /Duplicate catalogue metadata/)
+    writeFileSync(join(directory, 'library.json'), JSON.stringify([{ file: 'missing' }]))
+    assert.throws(() => catalogue(directory), /missing file/)
+  } finally {
+    rmSync(directory, { recursive: true, force: true })
+  }
 })
 
 test('Christmas levels retain their silhouettes and export as hinge lessons', () => {

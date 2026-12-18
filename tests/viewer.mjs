@@ -15,15 +15,35 @@ try {
     await page.waitForSelector('#status[aria-busy]', { state: 'detached' })
     assert.equal(await page.locator('#status.error').count(), 0, await page.textContent('#status'))
   }
+  // Exercise real browser downloads once for each export control. The remaining
+  // round trips capture the exact blob and filename at the download boundary:
+  // rapid consecutive native downloads can be suppressed by Chromium.
+  const nativeDownload = async (button) => {
+    const [file] = await Promise.all([page.waitForEvent('download'), page.click(button)])
+    const buffer = await readFile(await file.path())
+    await file.delete()
+    return { name: file.suggestedFilename(), mimeType: 'application/json', buffer }
+  }
   const download = async (button) => {
-    const pending = page.waitForEvent('download')
-    await page.click(button)
-    const file = await pending
-    return {
-      name: file.suggestedFilename(),
-      mimeType: 'application/json',
-      buffer: await readFile(await file.path()),
-    }
+    const file = await page.evaluate(async (selector) => {
+      const click = HTMLAnchorElement.prototype.click
+      let pending
+      HTMLAnchorElement.prototype.click = function () {
+        if (!this.download || !this.href.startsWith('blob:')) return click.call(this)
+        const name = this.download
+        pending = fetch(this.href)
+          .then((response) => response.arrayBuffer())
+          .then((bytes) => ({ name, bytes: Array.from(new Uint8Array(bytes)) }))
+      }
+      try {
+        document.querySelector(selector).click()
+        if (!pending) throw Error('No export requested by ' + selector)
+        return await pending
+      } finally {
+        HTMLAnchorElement.prototype.click = click
+      }
+    }, button)
+    return { name: file.name, mimeType: 'application/json', buffer: Buffer.from(file.bytes) }
   }
   const open = async (file) => {
     await page.setInputFiles('#load', file)
@@ -39,10 +59,14 @@ try {
     metrics: await page.textContent('#metrics'),
     image: await canvas(),
   })
-  await page.goto(new URL('../site/index.html', import.meta.url).href)
+  const builtModels = JSON.parse(await readFile('dist/viewer/models.json', 'utf8'))
+  await page.goto(new URL('../dist/viewer/index.html', import.meta.url).href)
   await ready()
+  await page.locator('#inspector summary').click()
+  await page.locator('#files summary').click()
   assert.equal(await page.evaluate(() => navigator.onLine), false)
   assert.equal(await page.locator('#step option').count(), 32)
+  assert.equal(await page.locator('#example option').count(), builtModels.length)
   // Changing style redraws the current pose and leaves the camera and timeline alone.
   assert.equal(await page.inputValue('#style'), 'paper')
   const initial = await canvas()
@@ -78,7 +102,11 @@ try {
   assert.ok(await page.isEnabled('#thickness'))
   assert.ok(await spacing.isEnabled())
   assert.ok((await canvas()) === initial)
-  const crane = await download('#save')
+  const crane = await nativeDownload('#save')
+  const nativeReport = await nativeDownload('#report')
+  assert.equal(nativeReport.name, 'lesson.report.json')
+  assert.deepEqual(nativeReport.buffer, (await download('#report')).buffer)
+  assert.deepEqual(crane.buffer, (await download('#save')).buffer)
   assert.equal(crane.name, 'lesson.engine.json')
   await thickness.fill('3.5')
   await spacing.fill('65')
@@ -222,9 +250,26 @@ try {
   assert.ok(Math.abs(await gap()) < 0.1)
   await page.selectOption('#layer', '')
   assert.deepEqual((await download('#save')).buffer, saved.buffer)
+  for (const [label, steps] of [
+    ['Phoenix in flight', 41],
+    ['Dense Miura tessellation', 45],
+  ]) {
+    await page.selectOption('#example', { label })
+    await ready()
+    assert.equal(await page.locator('#step option').count(), steps)
+    const start = await canvas()
+    await page.locator('#time').press('End')
+    assert.notEqual(await canvas(), start)
+    const file = await download('#save')
+    assert.equal(file.name, 'lesson.engine.json')
+    await open(file)
+    await page.locator('#time').press('End')
+    assert.equal(await page.textContent('#progress'), '100%')
+  }
   // Covers are generated offline. Browsing never replaces the lesson.
   const previous = await snapshot()
   await page.click('#browse')
+  await page.locator('#collections button', { hasText: 'Christmas' }).click()
   const cards = page.locator('#cards button')
   const coversReady = () =>
     page.waitForSelector('#cards button:not([data-ready])', { state: 'detached' })
@@ -233,12 +278,10 @@ try {
     await page.locator('#cards span').allTextContents(),
     [1, 2, 3, 4, 5].map((n) => 'Level ' + n),
   )
-  for (const [group, count] of [
-    ['Models', 11],
-    ['Advanced', 6],
-    ['Practice', 5],
-    ['Christmas', 5],
-  ]) {
+  for (const group of [...new Set(builtModels.map((item) => item.group))]
+    .filter((name) => name !== 'Christmas')
+    .concat('Christmas')) {
+    const count = builtModels.filter((item) => item.group === group).length
     await page.locator('#collections button', { hasText: group }).click()
     await coversReady()
     assert.equal(await cards.count(), count)
@@ -255,6 +298,29 @@ try {
   }
   await page.keyboard.press('Escape')
   assert.deepEqual(await snapshot(), previous)
+  // The compact portrait layout is designed for phones down to 320 CSS pixels.
+  await page.locator('#inspector summary').click()
+  await page.locator('#files summary').click()
+  for (const [width, height] of [
+    [320, 568],
+    [360, 640],
+    [390, 844],
+  ]) {
+    await page.setViewportSize({ width, height })
+    await page.evaluate(() => scrollTo(0, 0))
+    const layout = await page.evaluate(() => ({
+      noOverflow: document.documentElement.scrollWidth <= innerWidth,
+      visiblePlayback:
+        document.querySelector('#play').getBoundingClientRect().bottom <= innerHeight,
+      visibleInstruction:
+        document.querySelector('#count').getBoundingClientRect().top < innerHeight,
+      stageHeight: document.querySelector('.stage').getBoundingClientRect().height,
+    }))
+    assert.ok(layout.noOverflow && layout.visiblePlayback && layout.visibleInstruction)
+    assert.ok(layout.stageHeight >= 190)
+  }
+  await page.locator('#inspector summary').click()
+  await page.locator('#files summary').click()
   await page.setViewportSize({ width: 340, height: 760 })
   for (const [i, steps] of [4, 5, 8, 10, 11].entries()) {
     await page.click('#browse')
