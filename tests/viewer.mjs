@@ -97,6 +97,17 @@ try {
   assert.ok((await canvas()) !== finishedHeart)
   await page.locator('#time').press('End')
   assert.ok((await canvas()) === finishedHeart)
+  await page.selectOption('#example', { label: 'Butterfly' })
+  await ready()
+  await page.locator('#time').press('End')
+  const butterfly = await download('#save')
+  assert.equal(butterfly.name, 'lesson.fold.json')
+  assert.deepEqual(
+    JSON.parse(butterfly.buffer)
+      .geometry.operations.slice(-2)
+      .map((op) => op.angleDeg),
+    [161, 153],
+  )
   await open('examples/diagonals.instructions.json')
   const diagonals = await download('#save')
   assert.equal(diagonals.name, 'lesson.fold.json')
@@ -105,7 +116,7 @@ try {
     JSON.parse(await readFile('examples/diagonals.fold.json')),
   )
 
-  for (const file of [crane, diagonals]) {
+  for (const file of [crane, butterfly, diagonals]) {
     await open(file)
     const doc = JSON.parse(file.buffer)
     assert.equal(await page.textContent('#name'), doc.metadata.title.en)
@@ -223,7 +234,7 @@ try {
     [1, 2, 3, 4, 5].map((n) => 'Level ' + n),
   )
   for (const [group, count] of [
-    ['Models', 9],
+    ['Models', 10],
     ['Advanced', 3],
     ['Practice', 5],
     ['Christmas', 5],

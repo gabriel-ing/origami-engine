@@ -27,12 +27,13 @@ Try the [half fold](examples/half.instructions.json), [diagonals](examples/diago
 [dog face](examples/dog.instructions.json) and [envelope](examples/envelope.instructions.json).
 The [paper heart](examples/heart.instructions.json) combines a turnover with
 valley and mountain folds in 12 steps.
+The [butterfly](examples/butterfly.instructions.json) uses partial hinges to pose each wing independently.
 The [crane](examples/crane.instructions.json) expands to 32 native motions.
 
 ## Offline viewer
 
 Run `npm run viewer` and open `site/index.html` directly in a browser. The
-file includes the compiler worker, player and 22 lessons. Choose **Library**
+file includes the compiler worker, player and 23 lessons. Choose **Library**
 to browse **Christmas**, **Models**, **Advanced** or **Practice**. Each card opens the
 finished model. Press **Play** to start folding, or use the example dropdown
 to begin on the first instruction. The [Christmas collection](docs/README.md#christmas-collection)

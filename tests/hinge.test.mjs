@@ -176,3 +176,36 @@ test('source and saved angles keep folds and rigid turns strict', () => {
     path: '/geometry/operations/2/angleDeg',
   })
 })
+
+test('the butterfly poses two layered wings independently around a 10 mm body', () => {
+  const { lesson, report } = compile(readFileSync('examples/butterfly.instructions.json', 'utf8'), {
+    output: 'fold-spec',
+  })
+  assert.deepEqual(report.recipes, {})
+  assert.ok(report.metrics.seamMm.value < 1e-8)
+  assert.ok(report.metrics.angleDeg.value < 1e-8)
+  const {
+    operations,
+    meshes: [mesh],
+  } = openDocument(JSON.stringify(lesson)).lesson.geometry
+  const [leftWing, rightWing] = operations.slice(-2)
+  assert.deepEqual(leftWing.movingFaces, operations[4].movingFaces)
+  assert.deepEqual(rightWing.movingFaces, operations[6].movingFaces)
+  assert.ok(!leftWing.movingFaces.some((id) => rightWing.movingFaces.includes(id)))
+  const first = sample(mesh, leftWing, 1)
+  for (const t of [0, 0.25, 0.5, 0.75, 1, 0.5, 0]) {
+    const pose = sample(mesh, rightWing, t)
+    mesh.vertices.forEach(({ uvMm: [x] }, i) => {
+      if (x < 5) near(pose[i], first[i])
+    })
+    near(pose[0], pose[3])
+    near(pose[1], pose[2])
+    for (const side of [-1, 1]) assert.ok(pose.some((p) => norm(sub(p, [side * 5, 0, 0])) < 1e-7))
+  }
+  const end = sample(mesh, rightWing, 1)
+  // The clipped corner starts 85 mm out and 18 mm above the inner end of its hinge.
+  const radius = (85 * 54 - 18 * 60) / Math.hypot(54, 60)
+  close(end[0][2], radius * Math.sin((19 * Math.PI) / 180))
+  close(end[1][2], radius * Math.sin((27 * Math.PI) / 180))
+  assert.ok(end[0][0] < -33 && end[1][0] > 34 && Math.min(end[0][1], end[1][1]) > 79)
+})

@@ -2,7 +2,11 @@
 
 ## Current status
 
-The offline viewer has 22 lessons across Christmas, Models, Advanced and Practice.
+The offline viewer has 23 lessons across Christmas, Models, Advanced and Practice.
+The [butterfly](examples/butterfly.instructions.json) uses two core
+`hinge` instructions to pose the wings independently. The engine follows
+the original moving faces through later cuts and resolves each crease in
+the current pose. Partial turns save and reopen as `fold-spec`.
 The [Christmas collection](docs/README.md#christmas-collection) has five levels.
 The [advanced collection](docs/README.md#advanced-collection) adds nested
 reverses and independent wing bends on the dragon, a 16-point radial
@@ -142,8 +146,7 @@ five seasonal outlines and the browser test opens each difficulty level.
 
 ## Roadmap
 
-- [ ] Make folds reusable across models, starting with independently raised
-  flaps. See the [engine handoff](docs/engine-handoff.md) for the proposed
-  phases and acceptance tests.
+- [x] Pose independent flaps with relative partial turns and test them on a butterfly.
+- [ ] Reuse traditional techniques across bases. See the [engine handoff](docs/engine-handoff.md) for the remaining phases and acceptance tests.
 - [ ] Add optional direction arrows to teaching steps so learners can see
   which part of the paper moves and where it lands.

@@ -16,7 +16,7 @@ npm run viewer
 ```
 
 Open `site/index.html` directly. The file contains the compiler worker, validator,
-player and all 22 lessons. You can copy the file to another machine and
+player and all 23 lessons. You can copy the file to another machine and
 use it offline. Rebuild it after editing the viewer, engine or examples.
 
 The viewer opens on the finished crane. Press **Play** to start at the first
@@ -26,11 +26,15 @@ and changes the layer order for subsequent folds.
 
 ## Model library
 
-**Library** pauses playback. Browse the five Christmas projects, nine models,
+**Library** pauses playback. Browse the five Christmas projects, ten models,
 three advanced projects or five practice lessons. A card shows the finished fold and the
 number of teaching steps. Select a card to inspect the result and press
 **Play** to fold from the start. The dropdown opens the first instruction
 directly. **Close** or Escape returns to the same pose.
+
+Choose **Models → Butterfly** to see the [partial hinges](authoring.md#partial-hinges).
+Drag the timeline between steps 9 and 10. The right wing moves while the
+left wing stays 19° above the body. Choose **Layers** to compare the angles.
 
 ## Advanced collection
 

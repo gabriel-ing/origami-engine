@@ -169,6 +169,7 @@ built-in lessons on reopen by title and step IDs. Rebuild with `npm run viewer`.
 | [Fox cub](../examples/fox.instructions.json) | An angled pair of ears folded behind the face |
 | [Spring tulip](../examples/tulip.instructions.json) | A single exposed petal and matching side folds |
 | [Colour pencil](../examples/pencil.instructions.json) | Two turnovers with repeated narrowing |
+| [Butterfly](../examples/butterfly.instructions.json) | Two layered wings turning on separate angled creases |
 | [Paper heart](../examples/heart.instructions.json) | Symmetric folds using material coordinates |
 | [Inside reverse](../examples/reverse.instructions.json) | Isolated pocket and root |
 | [Squash fold](../examples/squash.instructions.json) | A quarter-sheet pocket |
