@@ -4,6 +4,8 @@ Read [README.md](README.md) and the [guides](docs/README.md) for current
 behaviour. [SPEC.md](SPEC.md) is a draft with proposed features.
 [PROGRESS.md](PROGRESS.md) records milestones and the roadmap.
 
+For model authoring, use the [build-origami-models skill](.agents/skills/build-origami-models/SKILL.md) for a focused quick start and capability guide.
+
 ## Setup and checks
 
 Use Node.js 22+ and npm from the repository root. Install with `npm ci`.
