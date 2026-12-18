@@ -5,7 +5,8 @@ import { narrow } from './packet.js'
 import { reverse } from './kinematics.js'
 import { incidence } from './chart.js'
 import type { Panel } from './chart.js'
-import { norm, sub, flat } from './math.js'
+import { halfFrame, local, inFrame, reach } from './pocket.js'
+import { dot, mul, norm, sub, flat } from './math.js'
 import { square, petal, ratio } from './kinematics.js'
 import type { Engine, Segment } from './engine.js'
 import { fail } from './error.js'
@@ -132,21 +133,30 @@ function distribute(s: Step, result: Step[]) {
   return result
 }
 
-/** Revision one binds an isolated half-sheet pocket. The root is the pair
- * of angle bisectors at the centre. Decline arbitrary packets explicitly. */
-export function invert(e: Engine, s: Extract<Step, { crease: string }>) {
-  const first = e.motions[0]
+export function invert(
+  e: Engine,
+  s: Extract<Step, { op: 'insideReverseFold' | 'outsideReverseFold' }>,
+  tip?: Vec,
+) {
+  const first = e.motions.at(-1)
+  const frame = halfFrame(first, e.eps)
   if (
-    e.motions.length !== 1 ||
-    first.kind !== 'hinge' ||
-    first.angleDeg !== 180 ||
-    e.rest.some(([x, y], i) => norm(sub(e.now[i], [x, Math.abs(y), 0])) > e.eps)
+    !first ||
+    e.rest.some((p, i) => {
+      const [x, y] = local(frame, p)
+      const [u, v, z] = local(frame, e.now[i])
+      return Math.hypot(x - u, Math.abs(y) - v, z) > e.eps
+    })
   )
-    fail(
-      'E_SUBSET',
-      'Reverse requires a single south-to-north valley half fold.',
-      'Use the isolated pocket construction.',
-    )
+    fail('E_SUBSET', 'The selected fold must form a two-wall pocket on an open sheet.')
+  const length = reach(frame, e.size)
+  if (tip) {
+    const [x, y] = local(frame, tip)
+    if (Math.abs(y) > e.eps || Math.abs(Math.abs(x) - length) > e.eps)
+      fail('E_REF', 'Choose an endpoint of the pocket spine.', '', '/tip')
+    if (x < 0) frame.x = mul(frame.x, -1)
+  }
+  frame.origin = mul(frame.x, length * (s.at ?? 0))
   if (s.target !== first.id + '.packet' || s.crease !== first.id + '.root')
     fail(
       'E_REF',
@@ -163,7 +173,10 @@ export function invert(e: Engine, s: Extract<Step, { crease: string }>) {
     )
   const outside = s.op === 'outsideReverseFold'
   const slope = (outside ? -1 : 1) * Math.tan((s.angleDeg * Math.PI) / 360)
-  const offset = ([x, y]: Vec) => x - y / slope
+  const offset = (p: Vec) => {
+    const [x, y] = local(frame, p)
+    return x - y / slope
+  }
   e.split(offset)
   const creases: Segment[] = []
   for (const { a, b, faces } of incidence(e.panels)) {
@@ -178,16 +191,20 @@ export function invert(e: Engine, s: Extract<Step, { crease: string }>) {
       assignment: outside ? 'mountain' : 'valley',
     })
   }
-  if (creases.length !== 2) fail('E_TARGET', 'Cannot construct both pocket hinges.')
+  if (creases.length < 2) fail('E_TARGET', 'Cannot construct both pocket hinges.')
   for (const f of e.panels) {
     const moving = offset([avg(f, e.now, 0), avg(f, e.now, 1), 0]) > 0
-    f.ranks.push((avg(f, e.rest, 1) < 0 ? 1 : -1) * (moving === outside ? 2 : 1))
+    f.ranks.push(
+      (dot(frame.y, [avg(f, e.rest, 0), avg(f, e.rest, 1), 0]) < 0 ? 1 : -1) *
+        (moving === outside ? 2 : 1),
+    )
   }
-  e.poses.push(e.rest.map(reverse(1, s.angleDeg, outside)))
+  e.poses.push(e.rest.map(inFrame(frame, reverse(1, s.angleDeg, outside))))
   e.motions.push({
     id: s.id,
     kind: 'coupled',
     joint: 'reverse',
+    frame,
     outside,
     degrees: s.angleDeg,
     creases,
@@ -195,40 +212,42 @@ export function invert(e: Engine, s: Extract<Step, { crease: string }>) {
 }
 
 export function squashPocket(e: Engine, id: string, target: string) {
-  const [lower, upper] = e.motions
+  const [lower, upper] = e.motions.slice(-2)
+  const frame = halfFrame(lower, e.eps)
+  const second = halfFrame(upper, e.eps)
+  const sign = dot(frame.x, second.y)
+  if (Math.abs(sign) < 1 - 1e-10) fail('E_SUBSET', 'The two pocket creases must be perpendicular.')
+  if (sign > 0) frame.x = mul(frame.x, -1)
+  const original = e.rest.map((p) => local(frame, p))
+  const before = e.poses.at(-2)!
   if (
-    e.motions.length !== 2 ||
-    lower.kind !== 'hinge' ||
-    upper.kind !== 'hinge' ||
-    lower.angleDeg !== 180 ||
-    upper.angleDeg !== 180 ||
-    e.rest.some(
+    original.some(
       ([x, y], i) =>
-        norm(sub(e.poses[1][i], [x, Math.abs(y), 0])) > e.eps ||
-        norm(sub(e.now[i], [-Math.abs(x), Math.abs(y), 0])) > e.eps,
+        norm(sub(local(frame, before[i]), [x, Math.abs(y), 0])) > e.eps ||
+        norm(sub(local(frame, e.now[i]), [-Math.abs(x), Math.abs(y), 0])) > e.eps,
     )
   )
-    fail(
-      'E_SUBSET',
-      'This squash requires the upper quarter-sheet pocket.',
-      'Fold south to north, then east to west.',
-    )
+    fail('E_SUBSET', 'Squash requires a quarter-sheet pocket.')
   if (target !== upper.id + '.flap')
     fail('E_REF', 'Missing quarter-sheet flap.', 'Use ' + upper.id + '.flap.', '/target')
-  e.split(([x, y]) => x + y)
+  e.split((p) => {
+    const [x, y] = local(frame, p)
+    return x + y
+  })
+  const chart = e.rest.map((p) => local(frame, p))
   const creases: Segment[] = []
   for (const { a, b, faces } of incidence(e.panels)) {
     if (
       faces.length === 2 &&
-      [a, b].every((i) => Math.abs(e.rest[i][0] - Math.abs(e.rest[i][1])) < e.eps)
+      [a, b].every((i) => Math.abs(chart[i][0] - Math.abs(chart[i][1])) < e.eps)
     )
       creases.push({ segmentMm: [flat(e.rest[a]), flat(e.rest[b])], assignment: 'valley' })
   }
   for (const f of e.panels) {
-    const x = avg(f, e.rest, 0),
-      y = avg(f, e.rest, 1)
+    const x = avg(f, chart, 0),
+      y = avg(f, chart, 1)
     f.ranks.push(x < 0 ? rank(f) : (y < 0 ? 2 : 3) + (x > Math.abs(y) ? 1 : 0))
   }
-  e.poses.push(e.rest.map(squash(1)))
-  e.motions.push({ id, kind: 'coupled', joint: 'squash', scale: e.size, creases })
+  e.poses.push(e.rest.map(inFrame(frame, squash(1))))
+  e.motions.push({ id, kind: 'coupled', joint: 'squash', frame, scale: e.size, creases })
 }

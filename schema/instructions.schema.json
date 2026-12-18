@@ -84,7 +84,7 @@
         },
         {"properties":{"op":{"enum":["petalFold","narrowPoints","squashFold"]},"target":{"$ref":"#/$defs/ref"}},"required":["target"]},
         {
-          "properties":{"op":{"enum":["insideReverseFold","outsideReverseFold"]},"target":{"$ref":"#/$defs/ref"},"crease":{"$ref":"#/$defs/ref"},"at":{"$ref":"#/$defs/station"},"angleDeg":{"$ref":"#/$defs/angle"}},
+          "properties":{"op":{"enum":["insideReverseFold","outsideReverseFold"]},"target":{"$ref":"#/$defs/ref"},"crease":{"$ref":"#/$defs/ref"},"tip":{"$ref":"#/$defs/point"},"at":{"$ref":"#/$defs/station"},"angleDeg":{"$ref":"#/$defs/angle"}},
           "required":["target","crease","angleDeg"]
         },
         {

@@ -1,3 +1,4 @@
+import { halfFrame, local } from './pocket.js'
 import { dot, flat, norm, orient, sub } from './math.js'
 import type { Engine, Segment } from './engine.js'
 import type { Lesson } from './player.js'
@@ -59,16 +60,21 @@ export function regions(lesson: Lesson, e: Engine, narrowings: Map<number, strin
       .map((f) => f.id)
   for (const [k, m] of operations.entries()) {
     if (
-      k === 0 &&
       m.kind === 'hinge' &&
       m.angleDeg === 180 &&
-      mesh.vertices.every((v, i) => {
-        const [x, y] = v.uvMm
-        const p = e.poses[k + 1][i]
-        return p && Math.hypot(x - p[0], Math.abs(y) - p[1]) < size * 1e-9
-      })
-    )
-      packets[m.id + '.packet'] = mesh.faces.map((f) => f.id)
+      m.creases.length &&
+      Math.abs(m.axisMm[0][0] * m.axisMm[1][1] - m.axisMm[1][0] * m.axisMm[0][1]) <= size * e.eps
+    ) {
+      const frame = halfFrame(m, 2 * e.eps)
+      if (
+        mesh.vertices.every((v, i) => {
+          const [x, y] = local(frame, [...v.uvMm, 0])
+          const [u, w, z] = local(frame, e.poses[k + 1][i])
+          return Math.hypot(x - u, Math.abs(y) - w, z) < size * 1e-9
+        })
+      )
+        packets[m.id + '.packet'] = mesh.faces.map((f) => f.id)
+    }
     const parent = narrowings.get(k + 1)
     if (parent) {
       for (const [name, sign] of [

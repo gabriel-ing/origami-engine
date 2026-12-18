@@ -1,3 +1,4 @@
+import { identity, inFrame } from './pocket.js'
 import { subdivide } from './references.js'
 import { starPose } from './star.js'
 import { miuraPose } from './miura.js'
@@ -103,11 +104,11 @@ export function sample(mesh: Mesh, op: Operation, t: number) {
       return mesh.vertices.map((v, i) => solve(v.uvMm, op.startPositionsMm[i], i))
     }
     if (op.joint === 'reverse') {
-      const solve = reverse(t, op.degrees, op.outside)
+      const solve = inFrame(op.frame ?? identity, reverse(t, op.degrees, op.outside))
       return mesh.vertices.map((v) => solve([...v.uvMm, 0]))
     }
     if (op.joint === 'squash') {
-      const solve = squash(t)
+      const solve = inFrame(op.frame ?? identity, squash(t))
       return mesh.vertices.map((v) => solve([...v.uvMm, 0]))
     }
     if (op.joint === 'square') return op.startPositionsMm.map(square(t))

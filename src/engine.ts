@@ -17,12 +17,23 @@ export type Motion = { id: string; creases: Segment[] } & (
       axisMm: Axis
       angleDeg: number
     }
-  | { kind: 'coupled'; joint: import('./kinematics.js').Joint; scale: number }
+  | {
+      kind: 'coupled'
+      joint: import('./kinematics.js').Joint
+      scale: number
+      frame?: import('./pocket.js').Frame
+    }
   | import('./star.js').Star
   | import('./miura.js').Miura
   | import('./wings.js').Wings
   | import('./kinematics.js').Pleat
-  | { kind: 'coupled'; joint: 'reverse'; outside: boolean; degrees: number }
+  | {
+      kind: 'coupled'
+      joint: 'reverse'
+      frame?: import('./pocket.js').Frame
+      outside: boolean
+      degrees: number
+    }
 )
 const rank = (p: Panel) => p.ranks.at(-1)!
 

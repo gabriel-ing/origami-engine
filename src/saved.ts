@@ -1,3 +1,4 @@
+import { validFrame } from './pocket.js'
 import { compile } from './index.js'
 import { readJSON } from './source.js'
 import { Chart } from './chart.js'
@@ -89,6 +90,11 @@ function motion(m: Operation, n: number, faces: Set<string>, path: string, size:
     return
   }
   requireField(m.kind === 'coupled', path + '/kind')
+  if ((m.joint === 'reverse' || m.joint === 'squash') && m.frame !== undefined)
+    requireField(
+      validFrame(m.frame, size) && (m.joint !== 'squash' || norm(m.frame.origin) === 0),
+      path + '/frame',
+    )
   switch (m.joint) {
     case 'square':
     case 'squash':

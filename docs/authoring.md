@@ -117,13 +117,20 @@ the examples. If you rename a producing step, update its references too.
 | `petalFold` | Target `base.front`, turn over on `y`, then target `base.back`. Each call includes guide folds and releases. |
 | `narrowPoints` | Turn the completed bird base back to the first side and target `base`. The crane names this step `bird`. |
 | `insideReverseFold` | On the narrowed base, pair `bird.left` with `bird.leftRoot` or `bird.right` with `bird.rightRoot` as `target` and `crease`. For each further bend, pair the previous step’s `.tip` and `.headLine` (up to four reverses per side). Use `angleDeg` from 1 up to but excluding 180. |
-| `outsideReverseFold` | The isolated pocket supports both outside and inside reverses. First valley fold `south` to `north`, then use `pocket.packet` and `pocket.root` for a fold named `pocket`. Use `0.0001 ≤ angleDeg < 180`. |
-| `squashFold` | Valley fold `south` to `north`, then `east` to `west`. Target the second fold's `.flap`. |
+| `outsideReverseFold` | The isolated pocket supports both outside and inside reverses. Valley fold across the centre of an open square, then use `pocket.packet` and `pocket.root` for a fold named `pocket`. Use `0.0001 ≤ angleDeg < 180`. |
+| `squashFold` | Use two perpendicular valley half folds through the centre. Target the second fold’s `.flap`. |
 | `spreadWings` | Target `bird.wings` with `0 < angleDeg ≤ 90`. Open the body before bending individual wings. |
 | `openBody` | After spreading the wings, target `bird.body`. Give a positive `gapMm` within the available travel. The crane uses 6 mm. |
 | `bendWing` | After `openBody`, target `wings.front` or `wings.back` for a spread named `wings`. Set `0 < at < 1` along the original wing from root to tip. Increase it on each wing separately. Choose a new absolute pitch `angleDeg` from 5 to 175 measured from upright (90 is horizontal). Up to 12 bends total. |
 | `pleatedStar` | Start with a fresh square. Set `points` to 8 or 16 and `angleDeg` to the mean downward spoke angle from flat, from 1 to 65. |
 | `miuraFold` | Start with a fresh square. Set integer `rows` and `columns` from 2 to 12, `0 < skew ≤ 1` and `0 < angleDeg < 90` for the tilt of the horizontal segments. |
+
+On a two-wall pocket, either reverse accepts a material `tip` at one end
+of the folded spine. For example, fold `south` to `north` and choose `east`,
+or fold `sw` to `ne` and choose `se`. Both use the same `.packet` and `.root`
+suffixes. Facing the fixed wall with the spine at the bottom, the right
+end is the default. The root starts at the centre. Optional `at` moves it
+a fraction of the way towards that tip, with `0 < at < 1`.
 
 On a narrowed point, `insideReverseFold` accepts an optional `at` measured
 along the original half-diagonal from the centre. Use `0.35 ≤ at < 1` and

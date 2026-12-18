@@ -30,6 +30,7 @@ export type Step = { id: string; text: string; title?: string; durationMs?: numb
       op: 'insideReverseFold' | 'outsideReverseFold'
       target: string
       crease: string
+      tip?: Point
       at?: number
       angleDeg: number
     }

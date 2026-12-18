@@ -153,17 +153,11 @@ export function compile(input: unknown, options: CompileOptions = {}) {
           }
           case 'insideReverseFold':
           case 'outsideReverseFold':
-            if (packets) packets.invert(engine, s)
-            else {
-              if (s.at !== undefined)
-                fail(
-                  'E_SUBSET',
-                  'Only a narrowed point supports a custom reverse position.',
-                  '',
-                  '/at',
-                )
-              invert(engine, s)
-            }
+            if (packets) {
+              if (s.tip !== undefined)
+                fail('E_REF', 'A narrowed packet already specifies its tip.', '', '/tip')
+              packets.invert(engine, s)
+            } else invert(engine, s, s.tip === undefined ? undefined : mm(point(s.tip, '/tip')))
             recipes[s.op] = packets ? '2' : '1'
             break
           case 'squareBase':

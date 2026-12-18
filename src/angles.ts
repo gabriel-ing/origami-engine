@@ -1,6 +1,7 @@
+import { identity, reach } from './pocket.js'
 import type { Chart } from './chart.js'
 import type { Operation } from './player.js'
-import { unit, dot, sub, cross, norm, signedAngle } from './math.js'
+import { mul, unit, dot, sub, cross, norm, signedAngle } from './math.js'
 import type { Vec } from './math.js'
 import { ratio } from './kinematics.js'
 
@@ -31,7 +32,11 @@ export function angularResidual(e: Chart, m: Operation, pose: Vec[]) {
   if (m.kind !== 'coupled') return
   const h = e.size / 2
   const at = (x: number, y: number) => e.locate([x * h, y * h, 0], pose)
-  if (m.joint === 'reverse') return Math.abs(angle([1, 0, 0], sub(at(1, 0), at(0, 0))) - m.degrees)
+  if (m.joint === 'reverse') {
+    const f = m.frame ?? identity
+    const tip = e.locate(mul(f.x, reach(f, e.size)), pose)
+    return Math.abs(angle(f.x, sub(tip, e.locate(f.origin, pose))) - m.degrees)
+  }
   if (m.joint === 'pleat') {
     const spine = (d: number) =>
       at((m.side * d * Math.SQRT2) / e.size, (-m.side * d * Math.SQRT2) / e.size)
