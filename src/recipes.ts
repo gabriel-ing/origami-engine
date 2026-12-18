@@ -18,17 +18,28 @@ const avg = (p: Panel, pose: Vec[], axis: number) =>
   p.ring.reduce((sum, i) => sum + pose[i][axis], 0) / p.ring.length
 
 /** Bind by material sector. Every later subdivision inherits the sector rank. */
-export function collapse(e: Engine, id: string) {
+export function collapse(e: Engine, id: string, waterbomb = false) {
   if (e.now.some((p, i) => norm(sub(p, e.rest[i])) > e.eps))
     fail('E_TARGET', 'Square base requires an open sheet.')
-  const pose = e.now.map(square(1))
+  if (waterbomb) e.split((p) => p[0])
+  const pose = e.now.map(square(1, waterbomb))
   for (const f of e.panels) {
     const x = avg(f, e.rest, 0),
       y = avg(f, e.rest, 1)
-    f.ranks.push(Math.sign(x + y) * (x * y > 0 ? 3 : 1))
+    f.ranks.push(
+      waterbomb
+        ? Math.sign(y) * (Math.abs(y) > Math.abs(x) ? 3 : 1)
+        : Math.sign(x + y) * (x * y > 0 ? 3 : 1),
+    )
   }
   e.poses.push(pose)
-  e.motions.push({ id, kind: 'coupled', joint: 'square', scale: e.size, creases: [] })
+  e.motions.push({
+    id,
+    kind: 'coupled',
+    joint: waterbomb ? 'waterbomb' : 'square',
+    scale: e.size,
+    creases: [],
+  })
 }
 
 export function lift(e: Engine, id: string) {
@@ -67,7 +78,30 @@ export function expand(s: Step, back: boolean): Step[] {
   if (s.op === 'pleatedStar') return distribute(s, starSteps(s))
   if (s.op === 'miuraFold') return distribute(s, miuraSteps(s))
   if (s.op === 'narrowPoints') return distribute(s, narrow(s))
-  if (s.op !== 'squareBase' && s.op !== 'petalFold') return [s]
+  if (s.op === 'fishBase')
+    return distribute(s, [
+      {
+        id: s.id + '.first',
+        op: 'rabbitEar',
+        tip: 'sw',
+        text: 'Pinch the southwest corner along the three angle bisectors and flatten the ear.',
+      },
+      { id: s.id, op: 'rabbitEar', tip: 'ne', text: s.text, title: s.title },
+    ])
+  if (s.op === 'kiteBase') {
+    const r = Math.SQRT1_2
+    return distribute(s, [
+      {
+        id: s.id + '.first',
+        op: 'fold',
+        from: 'nw',
+        to: [r, r],
+        text: 'Bring the left edge to the rising diagonal.',
+      },
+      { id: s.id, op: 'fold', from: 'se', to: [r, r], text: s.text, title: s.title },
+    ])
+  }
+  if (s.op !== 'squareBase' && s.op !== 'waterbombBase' && s.op !== 'petalFold') return [s]
   const result: Step[] = []
   function guide(
     label: string,
@@ -83,8 +117,8 @@ export function expand(s: Step, back: boolean): Step[] {
       from,
       to,
       text,
-      direction: diagonal ? 'mountain' : 'valley',
-      layers: s.op === 'squareBase' ? 'all' : 'exposed',
+      direction: diagonal !== (s.op === 'waterbombBase') ? 'mountain' : 'valley',
+      layers: s.op === 'petalFold' ? 'exposed' : 'all',
     })
     result.push({
       id: id + 'Open',
@@ -93,7 +127,11 @@ export function expand(s: Step, back: boolean): Step[] {
       text: 'Open the fold and keep the crease.',
     })
   }
-  if (s.op === 'squareBase') {
+  if (s.op === 'waterbombBase') {
+    guide('horizontal', 'south', 'north', 'Mountain fold the bottom edge behind the top.')
+    guide('firstDiagonal', 'nw', 'se', 'Bring opposite corners together.', true)
+    guide('secondDiagonal', 'ne', 'sw', 'Fold the other diagonal.', true)
+  } else if (s.op === 'squareBase') {
     guide('vertical', 'east', 'west', 'Fold the right edge to the left edge.')
     guide('horizontal', 'north', 'south', 'Fold the top edge to the bottom edge.')
     guide('firstDiagonal', 'nw', 'se', 'Mountain fold along the first diagonal.', true)

@@ -1,3 +1,4 @@
+import { rabbitEar } from './radial.js'
 import { star } from './star.js'
 import { collapseGrid } from './miura.js'
 import { boundary, regions } from './references.js'
@@ -84,6 +85,16 @@ export function compile(input: unknown, options: CompileOptions = {}) {
         author.op !== 'checkpoint'
       )
         fail('E_SUBSET', 'Only body opening, wing bends or a checkpoint may follow spread wings.')
+      if (['kiteBase', 'waterbombBase', 'fishBase'].includes(author.op)) {
+        if (i !== 0) fail('E_SUBSET', 'Start this base on a fresh square.')
+        recipes[author.op] = '1'
+      }
+      if (
+        author.op === 'rabbitEar' &&
+        prev &&
+        !(prev.kind === 'coupled' && prev.joint === 'vertex')
+      )
+        fail('E_SUBSET', 'Use rabbit ears on an open square or its opposite free corner.')
       if (author.op === 'squareBase') {
         if (i !== 0 || source.sheet.up !== 'inside')
           fail('E_TARGET', 'Start with inside up and an open square.', 'Place squareBase first.')
@@ -159,6 +170,13 @@ export function compile(input: unknown, options: CompileOptions = {}) {
               packets.invert(engine, s)
             } else invert(engine, s, s.tip === undefined ? undefined : mm(point(s.tip, '/tip')))
             recipes[s.op] = packets ? '2' : '1'
+            break
+          case 'rabbitEar':
+            rabbitEar(engine, s.id, s.tip)
+            recipes.rabbitEar = '1'
+            break
+          case 'waterbombBase':
+            collapse(engine, s.id, true)
             break
           case 'squareBase':
             baseIndex = engine.motions.length

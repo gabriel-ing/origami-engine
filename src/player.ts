@@ -1,3 +1,4 @@
+import { vertexPose } from './radial.js'
 import { identity, inFrame } from './pocket.js'
 import { subdivide } from './references.js'
 import { starPose } from './star.js'
@@ -27,6 +28,8 @@ export function resolve(engine: Engine, source: Source) {
   const hint = (i: number) => ({ axis: [0, 0, 1] as Vec, ranks: cells.map(({ f }) => f.ranks[i]) })
   const headings: Record<string, string> = {
     squashFold: 'Squash the pocket',
+    waterbombBase: 'Collapse the waterbomb base',
+    rabbitEar: 'Fold a rabbit ear',
     squareBase: 'Collapse the square base',
     petalFold: 'Lift the petal',
     insideReverseFold: 'Inside reverse fold',
@@ -93,6 +96,11 @@ export type Mesh = Lesson['geometry']['meshes'][number]
 export function sample(mesh: Mesh, op: Operation, t: number) {
   if (!(t >= 0 && t <= 1)) throw RangeError('Progress outside [0,1]')
   if (op.kind === 'coupled') {
+    if (op.joint === 'vertex') {
+      const solve = vertexPose(op, t)
+      return mesh.vertices.map((v, i) => solve([...v.uvMm, 0], op.startPositionsMm[i]))
+    }
+    if (op.joint === 'waterbomb') return op.startPositionsMm.map(square(t, true))
     if (op.joint === 'star') return op.startPositionsMm.map(starPose(op, t))
     if (op.joint === 'miura') {
       const evaluate = miuraPose(op, t)

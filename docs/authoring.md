@@ -113,6 +113,10 @@ the examples. If you rename a producing step, update its references too.
 
 | Operation | Supported construction |
 | --- | --- |
+| `kiteBase` | Start with a fresh square. Bring the left and bottom edges to the southwest–northeast diagonal in two folds. |
+| `waterbombBase` | Start with a fresh square. Precrease the horizontal and both diagonals, then tuck the sides into a double triangle. Its apex lies at the origin. |
+| `rabbitEar` | Set `tip` to `nw`, `ne`, `se` or `sw`. Fold the triangular half at that corner, leaving the other half fixed. Only an open square or the free half opposite an earlier ear is supported. |
+| `fishBase` | Start with a fresh square. Pinch two opposite rabbit ears at `sw` and `ne`. |
 | `squareBase` | Start the lesson with the inside facing up. A step named `base` establishes `base.front` and `base.back`. |
 | `petalFold` | Target `base.front`, turn over on `y`, then target `base.back`. Each call includes guide folds and releases. |
 | `narrowPoints` | Turn the completed bird base back to the first side and target `base`. The crane names this step `bird`. |

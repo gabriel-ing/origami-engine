@@ -1,12 +1,12 @@
 import { add, mul, sub, orient, unit, rotation } from './math.js'
 import type { Vec } from './math.js'
 
-export type Joint = 'square' | 'petal' | 'squash'
+export type Joint = 'waterbomb' | 'square' | 'petal' | 'squash'
 const O: Vec = [0, 0, 0]
 
 /** Solve the two fixed 45 degree sector constraints for each intermediate
  * radial ray. The symmetric branch keeps both inside pleats between covers. */
-export function square(t: number) {
+export function square(t: number, waterbomb = false) {
   const theta = (t * Math.PI) / 2,
     k = t === 1 ? 0 : Math.cos(theta),
     u = Math.sin(theta)
@@ -21,10 +21,10 @@ export function square(t: number) {
     mul(normal, Math.sqrt(c / (1 + c))),
   )
   const tilt = rotation([O, [1, 0, 0]], -90 * (1 - t)),
-    spin = rotation([O, [0, 0, 1]], -45 * (1 - t))
+    spin = rotation([O, [0, 0, 1]], (waterbomb ? 0 : -45) * (1 - t))
   return ([x, y]: Vec) => {
-    const a = (x - y) * Math.SQRT1_2,
-      b = (x + y) * Math.SQRT1_2
+    const a = waterbomb ? x : (x - y) * Math.SQRT1_2,
+      b = waterbomb ? y : (x + y) * Math.SQRT1_2
     const m = Math.min(Math.abs(a), Math.abs(b))
     const r = add(
       mul(mid, m * Math.SQRT2),

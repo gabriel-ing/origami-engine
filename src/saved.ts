@@ -1,3 +1,4 @@
+import { validVertex } from './radial.js'
 import { validFrame } from './pocket.js'
 import { compile } from './index.js'
 import { readJSON } from './source.js'
@@ -96,6 +97,10 @@ function motion(m: Operation, n: number, faces: Set<string>, path: string, size:
       path + '/frame',
     )
   switch (m.joint) {
+    case 'vertex':
+      requireField(validVertex(m, size), path + '/vertex')
+      break
+    case 'waterbomb':
     case 'square':
     case 'squash':
     case 'petal':

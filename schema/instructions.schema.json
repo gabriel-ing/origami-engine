@@ -73,7 +73,8 @@
         {"properties":{"op":{"const":"unfold"},"of":{"$ref":"#/$defs/id"}},"required":["of"]},
         {"properties":{"op":{"const":"turnOver"},"axis":{"enum":["x","y"]}},"required":["axis"]},
         {"properties":{"op":{"const":"checkpoint"}},"not":{"required":["durationMs"]}},
-        {"properties":{"op":{"const":"squareBase"}}},
+        {"properties":{"op":{"enum":["squareBase","waterbombBase","kiteBase","fishBase"]}}},
+        {"properties":{"op":{"const":"rabbitEar"},"tip":{"enum":["nw","ne","sw","se"]}},"required":["tip"]},
         {
           "properties":{"op":{"const":"pleatedStar"},"points":{"enum":[8,16]},"angleDeg":{"type":"number","minimum":1,"maximum":65}},
           "required":["points","angleDeg"]
