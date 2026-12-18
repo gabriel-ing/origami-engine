@@ -32,8 +32,13 @@ The [crane](examples/crane.instructions.json) expands to 32 native motions.
 ## Offline viewer
 
 Run `npm run viewer` and open `site/index.html` directly in a browser. The
-file includes the compiler worker, player and nine examples. **Open JSON**
-accepts source instructions and this engine's single-sheet exports from
+file includes the compiler worker, player and 19 lessons. Choose **Library**
+to browse **Christmas**, **Models** or **Practice**. Each card opens the
+finished model. Press **Play** to start folding, or use the example dropdown
+to begin on the first instruction. The [Christmas collection](docs/README.md#christmas-collection)
+has five levels from a Santa hat to a three-tier tree.
+
+**Open JSON** accepts source instructions and this engine's single-sheet exports from
 **Save lesson**. These use `.fold.json` for rigid and hinge motions or
 `.engine.json` for lessons with coupled motions. Files over 12 MB are rejected.
 
@@ -46,8 +51,8 @@ saved lessons and reports stay unchanged.
 
 Choose **Layers** for a low viewing angle and adjust **Layer spacing**
 under **Inspect paper** or below playback on narrow screens. The default
-is 35%. Increase it to trace a flap
-through the stack, or use 0% to see the exact folded pose. **Edge thickness**
+is 35%. Increase it to trace a flap through the stack, or use 0% to see the
+exact folded pose. **Edge thickness**
 controls the rim separately (0–6 px, default 2 px). The solver still uses
 zero-thickness paper. **Material map** disables all three appearance controls.
 

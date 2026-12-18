@@ -1,0 +1,12 @@
+{
+  "format": "fold-instructions",
+  "version": "0.1",
+  "title": "Santa hat",
+  "sheet": {"sizeMm": 180, "outside": "#C32238", "inside": "#FFF6DF", "up": "outside"},
+  "steps": [
+    {"id": "left", "op": "fold", "from": "nw", "to": "center", "direction": "mountain", "text": "Start red side up. Fold the top left corner behind the sheet to the centre.", "title": "Start the crown"},
+    {"id": "right", "op": "fold", "from": "ne", "to": "center", "direction": "mountain", "text": "Fold the top right corner behind to meet the first corner. The top edges should form a triangle.", "title": "Finish the point"},
+    {"id": "cuff", "op": "fold", "from": "south", "to": [0.5, 0.38], "text": "Fold the bottom edge up to show a white band. Stop just below the sloping sides.", "title": "Turn up the brim"},
+    {"id": "tip", "op": "fold", "from": "north", "to": [0.63, 0.75], "text": "Bring the peak down and a little to the right. Leave a gap above the white brim.", "title": "Bend the tip"}
+  ]
+}

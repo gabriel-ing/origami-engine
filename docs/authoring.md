@@ -100,12 +100,29 @@ The crane expands 11 authored steps into 32 motions.
 
 ## Example files
 
+The [Christmas collection](README.md#christmas-collection) links five
+more sources by difficulty. Look at the stocking for an unfolded guide
+crease and the tree for exposed pleats on both sides.
+
+To add a lesson, save its source in `examples/<file>.instructions.json`
+and add a row in [library.json](../examples/library.json). Choose a group
+of `Models`, `Practice` or `Christmas`. The Christmas collection uses
+`level` from 1 to 5. Set `diamond` to `true` to display the sheet with
+the original northeast corner at the top. This rotates the camera by 45°
+and leaves UVs and saved geometry unchanged. The viewer recognises these
+built-in lessons on reopen by title and step IDs. Rebuild with `npm run viewer`.
+
 | Lesson | What to inspect |
 | --- | --- |
 | [Half fold](../examples/half.instructions.json) | A single point-to-point fold |
 | [Two diagonals](../examples/diagonals.instructions.json) | Checkpoint, inverse, turnover and a retained crease |
 | [Envelope](../examples/envelope.instructions.json) | Four corner folds and reopening the final flap |
 | [Dog face](../examples/dog.instructions.json) | A named tip and an exposed layer |
+| [Sailboat](../examples/boat.instructions.json) | Two sails and a tucked hull |
+| [Strawberry cone](../examples/cone.instructions.json) | A kite fold with a contrasting scoop |
+| [Fox cub](../examples/fox.instructions.json) | An angled pair of ears folded behind the face |
+| [Spring tulip](../examples/tulip.instructions.json) | A single exposed petal and matching side folds |
+| [Colour pencil](../examples/pencil.instructions.json) | Two turnovers with repeated narrowing |
 | [Paper heart](../examples/heart.instructions.json) | Symmetric folds using material coordinates |
 | [Inside reverse](../examples/reverse.instructions.json) | Isolated pocket and root |
 | [Squash fold](../examples/squash.instructions.json) | A quarter-sheet pocket |

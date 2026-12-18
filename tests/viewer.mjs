@@ -29,7 +29,7 @@ try {
     await page.setInputFiles('#load', file)
     await ready()
   }
-  const canvas = () => page.locator('canvas').evaluate((c) => c.toDataURL())
+  const canvas = () => page.locator('.stage canvas').evaluate((c) => c.toDataURL())
   const snapshot = async () => ({
     title: await page.textContent('#name'),
     selection: await page.textContent('#example option:checked'),
@@ -188,7 +188,7 @@ try {
   const saved = await download('#save')
   const centreY = async (rank) => {
     await page.selectOption('#layer', rank)
-    return page.locator('canvas').evaluate((c) => {
+    return page.locator('.stage canvas').evaluate((c) => {
       const { width, height } = c
       const { data } = c.getContext('2d').getImageData(0, 0, width, height)
       let sum = 0,
@@ -211,6 +211,58 @@ try {
   assert.ok(Math.abs(await gap()) < 0.1)
   await page.selectOption('#layer', '')
   assert.deepEqual((await download('#save')).buffer, saved.buffer)
+  // Covers are generated offline. Browsing never replaces the lesson.
+  const previous = await snapshot()
+  await page.click('#browse')
+  const cards = page.locator('#cards button')
+  const coversReady = () =>
+    page.waitForSelector('#cards button:not([data-ready])', { state: 'detached' })
+  await coversReady()
+  assert.deepEqual(
+    await page.locator('#cards span').allTextContents(),
+    [1, 2, 3, 4, 5].map((n) => 'Level ' + n),
+  )
+  for (const [group, count] of [
+    ['Models', 9],
+    ['Practice', 5],
+    ['Christmas', 5],
+  ]) {
+    await page.locator('#collections button', { hasText: group }).click()
+    await coversReady()
+    assert.equal(await cards.count(), count)
+    assert.ok(
+      await page.locator('#cards canvas').evaluateAll((nodes) =>
+        nodes.every((c) =>
+          c
+            .getContext('2d')
+            .getImageData(0, 0, c.width, c.height)
+            .data.some((v) => v > 0),
+        ),
+      ),
+    )
+  }
+  await page.keyboard.press('Escape')
+  assert.deepEqual(await snapshot(), previous)
+  await page.setViewportSize({ width: 340, height: 760 })
+  for (const [i, steps] of [4, 5, 8, 10, 11].entries()) {
+    await page.click('#browse')
+    assert.ok(await page.locator('#library').evaluate((el) => el.scrollWidth <= el.clientWidth))
+    const title = await cards.nth(i).locator('strong').textContent()
+    await cards.nth(i).click()
+    await ready()
+    assert.equal(await page.textContent('#name'), title)
+    assert.equal(await page.inputValue('#time'), String(steps))
+    assert.equal(await spacing.inputValue(), '100')
+  }
+  const tree = await download('#save')
+  await page.click('#top')
+  await page.click('#reset')
+  const finishedTree = await canvas()
+  await open(tree)
+  await page.locator('#time').press('End')
+  await page.click('#top')
+  await page.click('#reset')
+  assert.ok((await canvas()) === finishedTree)
   assert.deepEqual(errors, [])
   console.log('PASS: offline save, reopen, playback and recovery for both lesson formats.')
 } finally {

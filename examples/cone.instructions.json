@@ -1,0 +1,13 @@
+{
+  "format": "fold-instructions",
+  "version": "0.1",
+  "title": "Strawberry cone",
+  "sheet": {"sizeMm": 180, "outside": "#CB782C", "inside": "#FF98B3", "up": "inside"},
+  "steps": [
+    {"id": "left", "op": "fold", "from": [0, 0.6], "to": [0.4242640687, 0.4242640687], "text": "Start with a pink diamond. Fold the lower left edge onto the vertical centre line.", "title": "Wrap the left side"},
+    {"id": "right", "op": "fold", "from": [0.6, 0], "to": [0.4242640687, 0.4242640687], "text": "Match the lower right edge to the same line. Leave the scoop showing at the top.", "title": "Close the cone"},
+    {"id": "scoop", "op": "fold", "from": "ne", "to": [0.83, 0.83], "direction": "mountain", "text": "Tuck the top point behind to make a short horizontal edge.", "title": "Flatten the scoop"},
+    {"id": "roundLeft", "op": "fold", "from": [0.82, 1], "to": [0.75, 0.84], "direction": "mountain", "text": "Tuck the upper left corner behind at a shallow angle.", "title": "Round the left side"},
+    {"id": "roundRight", "op": "fold", "from": [1, 0.82], "to": [0.84, 0.75], "direction": "mountain", "text": "Repeat on the right to complete the scoop.", "title": "Round the right side"}
+  ]
+}

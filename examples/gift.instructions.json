@@ -1,0 +1,13 @@
+{
+  "format": "fold-instructions",
+  "version": "0.1",
+  "title": "Wrapped gift",
+  "sheet": {"sizeMm": 180, "outside": "#8A2054", "inside": "#F9C762", "up": "inside"},
+  "steps": [
+    {"id": "left", "op": "fold", "from": "west", "to": [0.44, 0.5], "text": "Start gold side up. Bring the left edge just short of the centre line.", "title": "Wrap the left side"},
+    {"id": "right", "op": "fold", "from": "east", "to": [0.56, 0.5], "text": "Fold the right edge in by the same amount. Leave a narrow stripe of gold between the flaps.", "title": "Leave a ribbon"},
+    {"id": "bottom", "op": "fold", "from": "south", "to": [0.5, 0.44], "direction": "mountain", "text": "Fold the bottom edge behind, stopping just short of the middle.", "title": "Make the base"},
+    {"id": "top", "op": "fold", "from": "north", "to": [0.5, 0.56], "direction": "mountain", "text": "Fold the top edge behind by the same amount. Check that the front is square.", "title": "Square the parcel"},
+    {"id": "lid", "op": "fold", "from": [0.5, 0.78], "to": [0.5, 0.63], "text": "Turn a narrow strip of the top edge down over the front. Keep the gold ribbon aligned.", "title": "Fold the lid"}
+  ]
+}

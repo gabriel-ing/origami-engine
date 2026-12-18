@@ -1,0 +1,15 @@
+{
+  "format": "fold-instructions",
+  "version": "0.1",
+  "title": "Spring tulip",
+  "sheet": {"sizeMm": 180, "outside": "#D5285F", "inside": "#FF9E89", "up": "inside"},
+  "steps": [
+    {"id": "triangle", "op": "fold", "from": "sw", "to": "ne", "text": "Start with a peach diamond. Bring the bottom corner up to the top.", "title": "Make a triangle"},
+    {"id": "centre", "op": "fold", "from": "triangle.tip", "to": [0.78, 0.78], "layers": "exposed", "text": "Bring only the front tip down, just under halfway to the base. Leave the back tip upright.", "title": "Open the flower"},
+    {"id": "leftPetal", "op": "fold", "from": [0.27, 0.77], "to": [0.693, 0.819], "text": "Swing the left end of the long edge upwards. Keep its tip just to the left of the centre petal.", "title": "Lift the left petal"},
+    {"id": "rightPetal", "op": "fold", "from": [0.77, 0.27], "to": [0.819, 0.693], "text": "Repeat on the right. Match the height of the left petal.", "title": "Lift the right petal"},
+    {"id": "leftSide", "op": "fold", "from": [0.47, 0.98], "to": [0.56, 0.89], "direction": "mountain", "text": "Turn the widest left corner behind on a vertical crease.", "title": "Tuck the left side"},
+    {"id": "rightSide", "op": "fold", "from": [0.98, 0.47], "to": [0.89, 0.56], "direction": "mountain", "text": "Turn the right corner behind by the same amount.", "title": "Tuck the right side"},
+    {"id": "stem", "op": "fold", "from": "center", "to": [0.645, 0.645], "direction": "mountain", "text": "Fold the bottom point behind to finish the cup of the flower.", "title": "Flatten the base"}
+  ]
+}

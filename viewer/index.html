@@ -86,7 +86,7 @@
           radial-gradient(#bfcac477 0.9px, transparent 1px) 0 0/22px 22px,
           #eef1ed;
       }
-      canvas {
+      .stage canvas {
         display: block;
         width: 100%;
         height: 100%;
@@ -94,7 +94,7 @@
         cursor: grab;
         touch-action: none;
       }
-      canvas:active {
+      .stage canvas:active {
         cursor: grabbing;
       }
       .toolbar {
@@ -230,6 +230,84 @@
       .file:focus-within {
         outline: 2px solid var(--green);
       }
+      #library {
+        width: min(960px, 95vw);
+        max-height: 90dvh;
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        padding: 0;
+        color: inherit;
+        background: #fafbf7;
+      }
+      #library::backdrop {
+        background: #142d29a6;
+      }
+      #library > div:first-child {
+        position: sticky;
+        top: 0;
+        z-index: 1;
+        padding: 20px;
+        background: inherit;
+        border-bottom: 1px solid var(--line);
+      }
+      #libraryTitle {
+        margin: 0 auto 0 0;
+        font: normal 30px Georgia, serif;
+        letter-spacing: -1px;
+        text-transform: none;
+        color: inherit;
+      }
+      #collections {
+        margin-top: 14px;
+        gap: 4px;
+      }
+      #collections [aria-pressed='true'] {
+        background: var(--green);
+        color: white;
+      }
+      #cards {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(158px, 1fr));
+        gap: 12px;
+        padding: 20px;
+      }
+      #cards button {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+        text-align: left;
+        padding: 10px;
+        gap: 4px;
+        border-radius: 12px;
+      }
+      #cards canvas {
+        width: 100%;
+        height: auto;
+        aspect-ratio: 1;
+        margin-bottom: 6px;
+      }
+      #cards strong {
+        font-size: 16px;
+        line-height: 1.2;
+        letter-spacing: -0.4px;
+      }
+      #cards span {
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--green);
+      }
+      #cards small {
+        margin-top: auto;
+      }
+      @media (max-width: 540px) {
+        #library > div:first-child, #cards { padding: 12px; }
+        #cards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+        #collections button { flex: 1; padding: 7px 3px; }
+        #libraryTitle { font-size: 24px; }
+        header { gap: 5px; }
+        header svg { display: none; }
+        header #browse { min-width: 0; }
+      }
       @media (max-width: 780px) {
         main {
           display: block;
@@ -242,7 +320,7 @@
           flex-wrap: wrap;
         }
         header strong {
-          font-size: 16px;
+          font-size: clamp(13px, 4vw, 16px);
         }
         header select {
           max-width: 45vw;
@@ -309,6 +387,7 @@
         <path fill="#ed9450" d="M23 19L34 12 32 30z" />
       </svg>
       <strong>Origami Engine</strong>
+      <button id="browse" aria-haspopup="dialog" class="primary">Library</button>
       <select id="example" aria-label="Example lesson"></select>
       <label class="file">Open JSON<input type="file" id="load" accept=".json" /></label>
     </header>
@@ -386,6 +465,16 @@
         </div>
       </aside>
     </main>
+    <dialog id="library" aria-labelledby="libraryTitle">
+      <div>
+        <div class="row">
+          <h2 id="libraryTitle">Model library</h2>
+          <button id="closeLibrary">Close</button>
+        </div>
+        <div id="collections" class="row" role="group" aria-label="Collection"></div>
+      </div>
+      <div id="cards"></div>
+    </dialog>
     <script>
       /*BUNDLE*/
     </script>

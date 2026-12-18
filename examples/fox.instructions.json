@@ -1,0 +1,14 @@
+{
+  "format": "fold-instructions",
+  "version": "0.1",
+  "title": "Fox cub",
+  "sheet": {"sizeMm": 180, "outside": "#E75F19", "inside": "#FFF2CA", "up": "inside"},
+  "steps": [
+    {"id": "fur", "op": "fold", "from": "sw", "to": [0.44, 0.44], "direction": "mountain", "text": "Start with a cream diamond. Bring the bottom tip behind the paper to just below the centre.", "title": "Mark the fur"},
+    {"id": "triangle", "op": "fold", "from": [0.25, 0.25], "to": [0.75, 0.75], "text": "Lift the bottom section over the centre line, bringing the lower edge towards the top point.", "title": "Fold the face"},
+    {"id": "brow", "op": "fold", "from": "ne", "to": "center", "direction": "mountain", "text": "Fold the top point behind to the midpoint of the long bottom edge.", "title": "Shape the brow"},
+    {"id": "leftEar", "op": "fold", "from": [0.265, 0.755], "to": [0.493, 0.831], "direction": "mountain", "text": "Swing the left end behind and upwards. Let its tip rise above the brow.", "title": "Raise the left ear"},
+    {"id": "rightEar", "op": "fold", "from": [0.755, 0.265], "to": [0.831, 0.493], "direction": "mountain", "text": "Repeat on the right. Check the ears have the same height.", "title": "Raise the right ear"},
+    {"id": "muzzle", "op": "fold", "from": "center", "to": [0.565, 0.565], "text": "Fold a narrow strip of the bottom edge up over the front of the face.", "title": "Shape the muzzle"}
+  ]
+}

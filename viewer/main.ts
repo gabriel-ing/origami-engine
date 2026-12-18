@@ -1,3 +1,5 @@
+import { library, camera, usesDiamond } from './library.js'
+import type { Example } from './library.js'
 import { sample } from '../dist/player.js'
 import type { openDocument } from '../dist/saved.js'
 import type { Lesson } from '../dist/index.js'
@@ -5,12 +7,12 @@ import { render } from './render.js'
 import { styles } from './styles.js'
 import type { Style } from './styles.js'
 
-declare const WORKER: string, EXAMPLES: string[]
+declare const WORKER: string, EXAMPLES: Example[]
 type Result = ReturnType<typeof openDocument>
 const $ = (id: string) => document.getElementById(id)!
 const select = (id: string) => $(id) as HTMLSelectElement
 const input = (id: string) => $(id) as HTMLInputElement
-const canvas = document.querySelector('canvas')!
+const canvas = document.querySelector<HTMLCanvasElement>('.stage canvas')!
 const url = URL.createObjectURL(new Blob([WORKER], { type: 'text/javascript' }))
 const style = select('style')
 const spacing = input('spacing')
@@ -26,6 +28,7 @@ narrow.onchange = placeSpacing
 placeSpacing()
 let local = ''
 let current = '0'
+let diamond = false
 let request = 0
 let worker: Worker,
   lesson: Lesson,
@@ -78,6 +81,7 @@ function draw() {
   style.disabled = thickness.disabled = spacing.disabled = map
   render(canvas, lesson, op, t, sample(lesson.geometry.meshes[0], op, t), {
     fit,
+    diamond,
     style: style.value as Style,
     spacing: spacing.valueAsNumber,
     thickness: thickness.valueAsNumber,
@@ -128,7 +132,11 @@ async function load(example: string, file?: File, preview = false) {
   let source: string
   try {
     if (file && file.size > 12000000) throw Error('File exceeds 12 MB.')
-    source = file ? await file.text() : example === 'local' ? local : EXAMPLES[Number(example)]
+    source = file
+      ? await file.text()
+      : example === 'local'
+        ? local
+        : EXAMPLES[Number(example)].source
   } catch (error) {
     if (id === request) message(String(error), true)
     return
@@ -180,8 +188,11 @@ async function load(example: string, file?: File, preview = false) {
     message('Drag to orbit · Scroll to zoom')
     map = false
     zoom = 1
-    yaw = preview ? -0.48 : -0.35
-    pitch = preview ? 0.75 : 0.38
+    const entry = EXAMPLES[Number(example)]
+    diamond = entry ? !!entry.diamond : usesDiamond(EXAMPLES, lesson)
+    const angle = camera(entry)
+    yaw = preview ? angle.yaw : -0.35
+    pitch = preview ? angle.pitch : 0.38
     position = preview ? steps.length : 0
     fit = preview
     draw()
@@ -286,9 +297,13 @@ canvas.onwheel = (e) => {
   draw()
 }
 new ResizeObserver(draw).observe(canvas)
-select('example').replaceChildren(
-  ...EXAMPLES.map((s, i) => new Option(JSON.parse(s).title, String(i))),
-)
+const browse = library(EXAMPLES, url, (index) => load(index, undefined, true))
+$('browse').onclick = () => {
+  pause()
+  draw()
+  browse(lesson, current)
+}
+select('example').replaceChildren(...EXAMPLES.map((s, i) => new Option(s.title, String(i))))
 $('example').onchange = () => load(select('example').value)
 $('load').onchange = () => {
   const file = input('load').files?.[0]

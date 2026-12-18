@@ -6,6 +6,7 @@ import { cross, sub, unit, orient, dot, norm } from '../dist/math.js'
 import type { Lesson, Operation, Vec, UV } from '../dist/index.js'
 
 export interface View {
+  diamond?: boolean
   style: Style
   spacing: number
   thickness: number
@@ -72,9 +73,11 @@ export function render(
     cb = Math.cos(view.pitch),
     sb = Math.sin(view.pitch)
   const side = lesson.sheets[0].widthMm,
-    k = (Math.min(w, h) * 0.72 * view.zoom) / side
+    k = (Math.min(w, h) * (view.diamond && !view.map ? 0.59 : 0.72) * view.zoom) / side
   const vertices = mesh.vertices.map(({ uvMm }, i): Vec => {
-    const [x, y, z] = pose[i]
+    const [u, v, z] = pose[i]
+    const x = view.diamond ? (u - v) * Math.SQRT1_2 : u
+    const y = view.diamond ? (u + v) * Math.SQRT1_2 : v
     const xx = ca * x + sa * z,
       zz = ca * z - sa * x
     return view.map

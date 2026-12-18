@@ -15,13 +15,37 @@ npm run viewer
 ```
 
 Open `site/index.html` directly. The file contains the compiler worker, validator,
-player and all nine examples. You can copy the file to another machine and
+player and all 19 lessons. You can copy the file to another machine and
 use it offline. Rebuild it after editing the viewer, engine or examples.
 
 The viewer opens on the finished crane. Press **Play** to start at the first
 fold. Drag to orbit, scroll to zoom, or use the timeline to inspect a motion.
 **Other side** changes the camera. A `turnOver` instruction moves the sheet
 and changes the layer order for subsequent folds.
+
+## Model library
+
+**Library** pauses playback. Browse the five Christmas projects, nine other
+models or five practice lessons. A card shows the finished fold and the
+number of teaching steps. Select a card to inspect the result and press
+**Play** to fold from the start. The dropdown opens the first instruction
+directly. **Close** or Escape returns to the same pose.
+
+## Christmas collection
+
+Use a two-colour square. The examples use 180 mm paper. The levels are a
+suggested learning order based on the folds and layer choices involved.
+
+| Level | Model | Steps | Main skill |
+| --- | --- | ---: | --- |
+| 1 | [Santa hat](../examples/hat.instructions.json) | 4 | Turn up a contrasting brim and bend the tip |
+| 2 | [Wrapped gift](../examples/gift.instructions.json) | 5 | Match opposite flaps to leave an even ribbon |
+| 3 | [Winter bauble](../examples/bauble.instructions.json) | 8 | Shape four corners while keeping the gold cap centred |
+| 4 | [Christmas stocking](../examples/stocking.instructions.json) | 10 | Narrow a layered strip and turn a diagonal heel |
+| 5 | [Christmas tree](../examples/tree.instructions.json) | 11 | Lift individual flaps for the trunk and two branch pleats |
+
+For the tree, choose **Other side** at the trunk fold to see the back flap.
+Switch back for the branches. **Layers** shows the pleats from a low angle.
 
 ## Inspect paper
 

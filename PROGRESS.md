@@ -2,8 +2,9 @@
 
 ## Current status
 
-The offline viewer includes nine lessons, including the 12-step paper heart
-and 32-motion crane. It supports both saved lesson formats, five render
+The offline viewer has 19 lessons across Christmas, Models and Practice.
+The [Christmas collection](docs/README.md#christmas-collection) has five levels.
+It supports both saved lesson formats, five render
 styles, layer spacing and edge thickness. See the [guides](docs/README.md)
 for current usage. The milestones below describe the state at each stage.
 
@@ -125,6 +126,13 @@ rim in screen pixels. The Layers camera and spacing slider let users inspect
 overlapping panels separately. The viewer derives offsets from overlap and
 rank at each endpoint, then interpolates them during playback. Poses,
 contacts and exports stay unchanged.
+
+## Model library
+
+Ten new core lessons include the five Christmas projects, a tulip, a fox,
+a sailboat, a strawberry cone and a pencil. The library builds previews
+from lesson geometry in the offline viewer. The regular tests check all
+five seasonal outlines and the browser test opens each difficulty level.
 
 ## Roadmap
 

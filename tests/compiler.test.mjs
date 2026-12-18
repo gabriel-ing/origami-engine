@@ -79,7 +79,23 @@ test('strict schema, duplicate decoded keys, invalid operations and names', () =
   delete crane.profile
   assert.throws(() => compile(crane), { code: 'E_SCHEMA' })
 })
-for (const name of ['diagonals', 'half', 'dog', 'envelope', 'heart'])
+for (const name of [
+  'diagonals',
+  'half',
+  'dog',
+  'envelope',
+  'heart',
+  'boat',
+  'cone',
+  'pencil',
+  'fox',
+  'tulip',
+  'tree',
+  'hat',
+  'bauble',
+  'gift',
+  'stocking',
+])
   test(name + ' scrubs both ways with shared seams', () => {
     const {
       lesson: {

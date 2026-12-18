@@ -1,0 +1,21 @@
+[
+  { "file": "crane", "group": "Models" },
+  { "file": "heart", "group": "Models" },
+  { "file": "tulip", "group": "Models", "diamond": true },
+  { "file": "boat", "group": "Models" },
+  { "file": "fox", "group": "Models", "diamond": true },
+  { "file": "cone", "group": "Models", "diamond": true },
+  { "file": "pencil", "group": "Models" },
+  { "file": "dog", "group": "Models", "diamond": true },
+  { "file": "envelope", "group": "Models", "diamond": true },
+  { "file": "hat", "group": "Christmas", "level": 1 },
+  { "file": "gift", "group": "Christmas", "level": 2 },
+  { "file": "bauble", "group": "Christmas", "level": 3 },
+  { "file": "stocking", "group": "Christmas", "level": 4 },
+  { "file": "tree", "group": "Christmas", "level": 5, "diamond": true },
+  { "file": "half", "group": "Practice" },
+  { "file": "diagonals", "group": "Practice" },
+  { "file": "squash", "group": "Practice" },
+  { "file": "reverse", "group": "Practice" },
+  { "file": "bird", "group": "Practice" }
+]

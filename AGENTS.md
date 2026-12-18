@@ -49,7 +49,11 @@ TypeScript and JavaScript files.
   checks and exports. Check spacing with the rim disabled. Rendering and
   lighting live in `viewer/render.ts`, `viewer/styles.ts` and `viewer/edges.ts`.
 - `tools/viewer.mjs` embeds the worker and examples into a single offline
-  file. Register new examples there and link them in the authoring guide.
+  file. Register each instruction file once in `examples/library.json`.
+  Link it from the guides and check its finished shape. `viewer/library.ts`
+  generates covers on demand and uses a separate worker for previews.
+  The catalogue controls difficulty and diamond orientation. Keep both
+  out of the instruction schema and saved formats.
   Keep generated `dist/` and `site/` files out of commits.
 
 ## Regression checks

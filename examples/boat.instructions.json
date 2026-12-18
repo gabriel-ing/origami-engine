@@ -1,0 +1,13 @@
+{
+  "format": "fold-instructions",
+  "version": "0.1",
+  "title": "Sailboat",
+  "sheet": {"sizeMm": 180, "outside": "#215A9F", "inside": "#FFF6DD", "up": "outside"},
+  "steps": [
+    {"id": "sailLeft", "op": "fold", "from": "nw", "to": "center", "text": "Start blue side up. Fold the top left corner to the centre.", "title": "Raise the first sail"},
+    {"id": "sailRight", "op": "fold", "from": "ne", "to": "center", "text": "Bring the top right corner to meet the first. The two pale sails meet at the mast.", "title": "Raise the second sail"},
+    {"id": "keel", "op": "fold", "from": "south", "to": "center", "direction": "mountain", "text": "Bring the bottom edge behind the sheet to the base of the sails.", "title": "Fold the hull"},
+    {"id": "bow", "op": "fold", "from": [0, 0.25], "to": [0.21, 0.46], "direction": "mountain", "text": "Tuck the lower left corner behind along a diagonal.", "title": "Shape the bow"},
+    {"id": "stern", "op": "fold", "from": [1, 0.25], "to": [0.79, 0.46], "direction": "mountain", "text": "Match the diagonal on the right. Keep a flat edge along the bottom of the hull.", "title": "Shape the stern"}
+  ]
+}

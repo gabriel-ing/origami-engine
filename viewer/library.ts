@@ -1,0 +1,140 @@
+import { sample } from '../dist/player.js'
+import type { Lesson } from '../dist/index.js'
+import { render } from './render.js'
+
+export interface Example {
+  file: string
+  group: string
+  title: string
+  level?: number
+  diamond?: boolean
+  source: string
+}
+
+export function camera(example?: Example) {
+  return example?.file === 'crane' ? { yaw: -0.48, pitch: 0.75 } : { yaw: -0.14, pitch: 0.24 }
+}
+
+// Saved lessons omit viewer settings. Recognise the built-in diamond
+// sequences by title and step IDs without changing the export format.
+export function usesDiamond(examples: Example[], lesson: Lesson) {
+  const steps = lesson.instructions.steps
+  return examples.some((item) => {
+    if (!item.diamond || item.title !== lesson.metadata.title.en) return false
+    const src = JSON.parse(item.source)
+    return (
+      steps.length === src.steps.length && steps.every((step, i) => step.id === src.steps[i].id)
+    )
+  })
+}
+
+function cover(canvas: HTMLCanvasElement, example: Example, lesson: Lesson) {
+  const op = lesson.geometry.operations.at(-1)!
+  const mesh = lesson.geometry.meshes[0]
+  render(canvas, lesson, op, 1, sample(mesh, op, 1), {
+    ...camera(example),
+    diamond: example.diamond,
+    fit: true,
+    zoom: 1,
+    fast: false,
+    style: 'paper',
+    spacing: 16,
+    thickness: 1,
+    wire: false,
+    creases: true,
+    map: false,
+    layer: '',
+    inside: lesson.sheets[0].back.color,
+    outside: lesson.sheets[0].front.color,
+  })
+}
+
+// Compile covers on demand in a separate worker. Changing tabs or closing
+// the library cancels pending work without disturbing the active lesson.
+export function library(examples: Example[], url: string, choose: (index: string) => void) {
+  const dialog = document.querySelector<HTMLDialogElement>('#library')!
+  const grid = document.getElementById('cards')!
+  const groups = document.getElementById('collections')!
+  const tabs = new Map<string, HTMLButtonElement>()
+  const cards = new Map<Example, HTMLButtonElement>()
+  let worker: Worker | undefined
+  let active = 'Christmas'
+  const stop = () => {
+    worker?.terminate()
+    worker = undefined
+  }
+  let current: Lesson | undefined
+  let index: string
+  function show(group: string) {
+    stop()
+    active = group
+    for (const [name, button] of tabs) button.setAttribute('aria-pressed', String(name === group))
+    const items = examples.filter((example) => example.group === group)
+    grid.replaceChildren(...items.map((item) => cards.get(item)!))
+    const queue = items
+      .filter((item) => !cards.get(item)!.dataset.ready)
+      .sort((a, b) => Number(a.file === 'crane') - Number(b.file === 'crane'))
+    function paint(item: Example, lesson: Lesson) {
+      const card = cards.get(item)!
+      cover(card.querySelector('canvas')!, item, lesson)
+      const count = lesson.instructions.steps.length
+      card.querySelector('small')!.textContent = count + (count === 1 ? ' step' : ' steps')
+      card.dataset.ready = 'true'
+    }
+    function next() {
+      const item = queue.shift()
+      if (!item || !dialog.open) return stop()
+      if (current && item === examples[Number(index)]) {
+        paint(item, current)
+        return next()
+      }
+      worker ??= new Worker(url)
+      worker.onmessage = ({ data, currentTarget }) => {
+        if (currentTarget !== worker || !dialog.open) return
+        if (data.lesson) paint(item, data.lesson)
+        else cards.get(item)!.querySelector('small')!.textContent = 'Preview unavailable'
+        next()
+      }
+      worker.postMessage({ id: examples.indexOf(item), source: item.source })
+    }
+    next()
+  }
+  for (const group of ['Christmas', 'Models', 'Practice']) {
+    const tab = document.createElement('button')
+    tab.textContent = group
+    tab.onclick = () => show(group)
+    tabs.set(group, tab)
+    groups.append(tab)
+  }
+  examples.forEach((item, i) => {
+    const card = document.createElement('button')
+    const canvas = document.createElement('canvas')
+    canvas.setAttribute('aria-hidden', 'true')
+    const title = document.createElement('strong')
+    title.textContent = item.title
+    const count = document.createElement('small')
+    count.textContent = 'Loading…'
+    if (item.level) {
+      const level = document.createElement('span')
+      level.textContent = 'Level ' + item.level
+      card.append(level)
+    }
+    card.append(canvas, title, count)
+    card.onclick = () => {
+      dialog.close()
+      choose(String(i))
+    }
+    cards.set(item, card)
+  })
+  document.getElementById('closeLibrary')!.onclick = () => dialog.close()
+  dialog.onclose = () => {
+    stop()
+    current = undefined
+  }
+  return (lesson: Lesson | undefined, selected: string) => {
+    current = lesson
+    index = selected
+    dialog.showModal()
+    show(active)
+  }
+}
