@@ -1,0 +1,24 @@
+{
+  "format": "fold-instructions",
+  "version": "0.1",
+  "profile": "compound",
+  "title": "Dense Miura tessellation",
+  "sheet": {
+    "sizeMm": 300,
+    "outside": "#57358A",
+    "inside": "#DBCBF5",
+    "up": "outside"
+  },
+  "steps": [
+    {
+      "id": "map",
+      "op": "miuraFold",
+      "rows": 12,
+      "columns": 12,
+      "skew": 0.5,
+      "angleDeg": 55,
+      "title": "Collapse the 144 panels",
+      "text": "Pinch alternating ridges and valleys across the sheet. Ease the edges together while keeping all 121 interior crossings aligned."
+    }
+  ]
+}

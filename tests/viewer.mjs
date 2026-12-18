@@ -235,7 +235,7 @@ try {
   )
   for (const [group, count] of [
     ['Models', 11],
-    ['Advanced', 4],
+    ['Advanced', 6],
     ['Practice', 5],
     ['Christmas', 5],
   ]) {
