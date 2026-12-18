@@ -1,3 +1,4 @@
+import { reverse } from './kinematics.js'
 import { add, cross, dot, mul, norm, sub, unit } from './math.js'
 import type { Vec } from './math.js'
 import type { Motion } from './engine.js'
@@ -49,4 +50,23 @@ export function validFrame(f: Frame, size: number) {
     dot(f.origin, f.x) >= 0 &&
     norm(f.origin) < reach(f, size)
   )
+}
+
+export interface Sink {
+  kind: 'coupled'
+  joint: 'sink'
+  frame: Frame
+  depth: number
+}
+
+/** A closed quarter-sheet point has two double walls. Open the outer
+ * spine, turn the enclosed corner between the walls and close them.
+ * The shared corner of all four quadrants remains a single vertex. */
+export function sinkPose(m: Sink, t: number) {
+  const solve = reverse(t, 90, false)
+  return (p: Vec): Vec => {
+    const [x, y] = local(m.frame, p)
+    const [u, v, z] = solve([m.depth - Math.abs(x), y, 0])
+    return world(m.frame, [m.depth - u, v, z])
+  }
 }

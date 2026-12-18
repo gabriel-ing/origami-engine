@@ -8,8 +8,7 @@ the library again. The goal is to build a new model by writing instructions
 and registering the lesson, without changing TypeScript for each new silhouette.
 
 **Progress** · The [butterfly](../examples/butterfly.instructions.json) now
-demonstrates the first milestone. The next proposed step is to reuse
-traditional techniques across bases.
+demonstrates the first milestone. The [jumping frog](../examples/frog.instructions.json) now tests the waterbomb base and return pleat.
 
 ## Why the models feel similar
 
@@ -32,8 +31,8 @@ the star as the first stage of a flower and then shape individual petals.
 | Fold angle | Core `fold` turns 180°. A relative `hinge` reuses a reopened fold. | Create a new crease directly in a raised panel. |
 | Flap selection | A hinge reuses the whole moving region from a named fold. Recipes still require specific targets. | Return to a particular leg, feather or claw after other folds. |
 | Reverse folds | Supported on an isolated pocket or, for inside reverses, the narrowed bird points. | Shape a trunk, head or tail on other bases. |
-| Traditional techniques | Squash and petal folds expect particular setups. Sink, rabbit-ear and swivel folds have no reusable operations. | Form extra points, recesses and branches for insects or antlers. |
-| Bases | The main reusable sequence runs from square base to bird base. | Start from waterbomb, frog, fish and kite bases. |
+| Traditional techniques | Squash and petal folds expect particular setups. Sink, rabbit-ear and swivel folds work on specific pockets or free corners. | Form extra points, recesses and branches for insects or antlers. |
+| Bases | The main reusable sequence runs from square base to bird base. | Combine the new waterbomb, frog, fish and kite bases with further shaping. |
 | Further folding in 3D | After wing spreading, the compiler permits only body opening, wing bends and checkpoints. | Shape another part while keeping earlier folds raised. |
 | Coordinated creases | Each supported collapse has its own motion equations. | Describe several creases that must move together without stretching the sheet. |
 | Multiple sheets | A lesson starts with one square. | Assemble interlocking units and kusudama. |
@@ -58,12 +57,13 @@ adding hinges after a coupled motion remain unsupported.
 
 ### 2. Reuse traditional techniques across bases
 
-Bind reverse, squash and petal folds to the selected tip, pocket walls and
-hinges. Add rabbit-ear, sink and swivel folds as their prerequisites become
-available. Build the four additional bases above from shared operations.
-Demonstrate the same reverse fold on two different bases. Use a jumping
-frog to test the fold sequence and leg placement. Simulating a jump is
-outside this milestone.
+The [authoring guide](authoring.md#compound-moves) covers the four additional
+bases and the supported pocket, sink, swivel, rabbit-ear and petal setups.
+The [pocket tests](../tests/pocket.test.mjs) use the same reverse on rectangular
+and triangular pockets. The [base tests](../tests/bases.test.mjs) check the
+two rabbit ears of a fish base and all four petals of a frog base.
+The jumping frog starts from the waterbomb and tests foot placement without
+simulating a jump. Arbitrary buried pockets remain outside this subset.
 
 ### 3. Support coordinated 3D collapse
 

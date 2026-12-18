@@ -125,6 +125,8 @@ the examples. If you rename a producing step, update its references too.
 | `narrowPoints` | Turn the completed bird base back to the first side and target `base`. The crane names this step `bird`. |
 | `insideReverseFold` | On the narrowed base, pair `bird.left` with `bird.leftRoot` or `bird.right` with `bird.rightRoot` as `target` and `crease`. For each further bend, pair the previous step’s `.tip` and `.headLine` (up to four reverses per side). Use `angleDeg` from 1 up to but excluding 180. |
 | `outsideReverseFold` | The isolated pocket supports both outside and inside reverses. Valley fold across the centre of an open square, then use `pocket.packet` and `pocket.root` for a fold named `pocket`. Use `0.0001 ≤ angleDeg < 180`. |
+| `sinkFold` | Use the same two perpendicular valley half folds as for a squash. Target the second fold’s `.flap`. Set `0 < at < 1` for the depth as a fraction of half the side length. The centre of the sheet tucks between the four covers. |
+| `swivelFold` | Target an isolated valley half fold’s `.flap`. The swivel reopens that fold and pivots around its midpoint. Set `angleDeg` from 5 to 85 for the angle between the original spine and each new arm. |
 | `squashFold` | Use two perpendicular valley half folds through the centre. Target the second fold’s `.flap`. |
 | `spreadWings` | Target `bird.wings` with `0 < angleDeg ≤ 90`. Open the body before bending individual wings. |
 | `openBody` | After spreading the wings, target `bird.body`. Give a positive `gapMm` within the available travel. The crane uses 6 mm. |

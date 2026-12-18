@@ -97,6 +97,16 @@ function motion(m: Operation, n: number, faces: Set<string>, path: string, size:
       path + '/frame',
     )
   switch (m.joint) {
+    case 'sink':
+      requireField(
+        validFrame(m.frame, size) &&
+          norm(m.frame.origin) === 0 &&
+          Number.isFinite(m.depth) &&
+          m.depth > 0 &&
+          m.depth < size / 2,
+        path + '/sink',
+      )
+      break
     case 'fan':
       requireField(
         m.size === size &&

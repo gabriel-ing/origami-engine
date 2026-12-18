@@ -6,7 +6,7 @@ import { narrow } from './packet.js'
 import { reverse } from './kinematics.js'
 import { incidence } from './chart.js'
 import type { Panel } from './chart.js'
-import { halfFrame, local, inFrame, reach } from './pocket.js'
+import { halfFrame, local, inFrame, reach, sinkPose } from './pocket.js'
 import { dot, mul, norm, sub, flat } from './math.js'
 import { square, petal, ratio } from './kinematics.js'
 import type { Engine, Segment } from './engine.js'
@@ -79,6 +79,16 @@ export function expand(s: Step, back: boolean): Step[] {
   if (s.op === 'pleatedStar') return distribute(s, starSteps(s))
   if (s.op === 'miuraFold') return distribute(s, miuraSteps(s))
   if (s.op === 'narrowPoints') return distribute(s, narrow(s))
+  if (s.op === 'swivelFold')
+    return distribute(s, [
+      {
+        id: s.id + '.open',
+        op: 'unfold',
+        of: s.target.split('.')[0],
+        text: 'Release the half fold and keep its spine as the pivot.',
+      },
+      { ...s },
+    ])
   if (s.op === 'frogBase') return distribute(s, frogSteps(s))
   if (s.op === 'fishBase')
     return distribute(s, [
@@ -251,7 +261,7 @@ export function invert(
   })
 }
 
-export function squashPocket(e: Engine, id: string, target: string) {
+function quarter(e: Engine, target: string) {
   const [lower, upper] = e.motions.slice(-2)
   const frame = halfFrame(lower, e.eps)
   const second = halfFrame(upper, e.eps)
@@ -267,9 +277,13 @@ export function squashPocket(e: Engine, id: string, target: string) {
         norm(sub(local(frame, e.now[i]), [-Math.abs(x), Math.abs(y), 0])) > e.eps,
     )
   )
-    fail('E_SUBSET', 'Squash requires a quarter-sheet pocket.')
+    fail('E_SUBSET', 'This move requires a quarter-sheet pocket.')
   if (target !== upper.id + '.flap')
     fail('E_REF', 'Missing quarter-sheet flap.', 'Use ' + upper.id + '.flap.', '/target')
+  return frame
+}
+export function squashPocket(e: Engine, id: string, target: string) {
+  const frame = quarter(e, target)
   e.split((p) => {
     const [x, y] = local(frame, p)
     return x + y
@@ -290,4 +304,49 @@ export function squashPocket(e: Engine, id: string, target: string) {
   }
   e.poses.push(e.rest.map(inFrame(frame, squash(1))))
   e.motions.push({ id, kind: 'coupled', joint: 'squash', frame, scale: e.size, creases })
+}
+
+export function sink(e: Engine, id: string, target: string, at: number) {
+  const frame = quarter(e, target)
+  // The last valley split places the second pair above the first. Use
+  // its normal as the signed local wall coordinate.
+  const depth = (at * e.size) / 2
+  const joint = {
+    kind: 'coupled' as const,
+    joint: 'sink' as const,
+    frame: { x: frame.y, y: mul(frame.x, -1), origin: frame.origin },
+    depth,
+  }
+  const cut = (p: Vec) => {
+    const [x, y] = local(joint.frame, p)
+    return x + y - depth
+  }
+  e.split(cut)
+  const creases: Segment[] = []
+  for (const { a, b, faces } of incidence(e.panels)) {
+    if (
+      faces.length === 2 &&
+      Math.abs(cut(e.now[a])) <= e.eps &&
+      Math.abs(cut(e.now[b])) <= e.eps
+    ) {
+      const f = faces[0]
+      creases.push({
+        segmentMm: [flat(e.rest[a]), flat(e.rest[b])],
+        assignment:
+          dot(frame.x, [avg(f, e.rest, 0), avg(f, e.rest, 1), 0]) *
+            dot(frame.y, [avg(f, e.rest, 0), avg(f, e.rest, 1), 0]) >
+          0
+            ? 'valley'
+            : 'mountain',
+      })
+    }
+  }
+  if (creases.length < 4) fail('E_SEAM', 'The sink needs a closed ring around the point.')
+  for (const f of e.panels) {
+    const old = rank(f)
+    const moving = f.ring.some((i) => cut(e.now[i]) < -e.eps)
+    f.ranks.push(moving ? (old < 2 ? 1 - old : 5 - old) : old < 2 ? old - 4 : old + 4)
+  }
+  e.poses.push(e.rest.map(sinkPose(joint, 1)))
+  e.motions.push({ ...joint, id, creases })
 }

@@ -1,3 +1,4 @@
+import { halfFrame } from './pocket.js'
 import type { Engine, Segment } from './engine.js'
 import { incidence } from './chart.js'
 import {
@@ -146,5 +147,24 @@ export function rabbitEar(e: Engine, id: string, tip: string) {
     id,
     { kind: 'coupled', joint: 'vertex', origin, rays, degrees: 180, ratio },
     x * y < 0 ? [0, 3, 2, 1] : [0, 1, 2, 3],
+  )
+}
+
+export function swivel(e: Engine, id: string, target: string, angle: number) {
+  const fold = e.motions.at(-2)
+  const { x, y } = halfFrame(fold, e.eps)
+  if (!fold || target !== fold.id + '.flap')
+    fail('E_REF', 'Select the preceding half fold.', '', '/target')
+  if (e.rest.some((p, i) => norm(sub(e.now[i], p)) > e.eps))
+    fail('E_SUBSET', 'Start with an isolated half fold.')
+  const a = (angle * Math.PI) / 180
+  const arm = (sign: number) => add(mul(x, Math.cos(a)), mul(y, sign * Math.sin(a)))
+  const rays = [arm(1), mul(x, -1), arm(-1), x]
+  const ratio = branches(rays)[0]
+  vertex(
+    e,
+    id,
+    { kind: 'coupled', joint: 'vertex', origin: zero, rays, ratio, degrees: 180 },
+    [0, 3, 2, 1],
   )
 }

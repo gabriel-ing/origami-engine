@@ -41,6 +41,8 @@ export type Step = { id: string; text: string; title?: string; durationMs?: numb
         | 'frogBase'
         | 'closeFan'
     }
+  | { op: 'sinkFold'; target: string; at: number }
+  | { op: 'swivelFold'; target: string; angleDeg: number }
   | { op: 'rabbitEar'; tip: 'nw' | 'ne' | 'se' | 'sw' }
   | { op: 'petalFold' | 'narrowPoints' | 'squashFold'; target: string }
   | {

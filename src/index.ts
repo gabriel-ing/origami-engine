@@ -1,9 +1,9 @@
 import { fan } from './fan.js'
-import { rabbitEar } from './radial.js'
+import { rabbitEar, swivel } from './radial.js'
 import { star } from './star.js'
 import { collapseGrid } from './miura.js'
 import { boundary, regions } from './references.js'
-import { squashPocket } from './recipes.js'
+import { squashPocket, sink } from './recipes.js'
 import { wings, bendWing } from './wings.js'
 import { Packets } from './packet.js'
 import { check } from './check.js'
@@ -136,6 +136,14 @@ export function compile(input: unknown, options: CompileOptions = {}) {
         sourceMap.push({ id: s.id, parent: author.id, path: '/steps/' + i })
 
         switch (s.op) {
+          case 'sinkFold':
+            sink(engine, s.id, s.target, s.at)
+            recipes.sinkFold = '1'
+            break
+          case 'swivelFold':
+            swivel(engine, s.id, s.target, s.angleDeg)
+            recipes.swivelFold = '1'
+            break
           case 'squashFold':
             squashPocket(engine, s.id, s.target)
             recipes.squashFold = '1'
