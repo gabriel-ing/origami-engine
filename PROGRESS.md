@@ -2,25 +2,42 @@
 
 ## Current status
 
-The offline viewer has 25 lessons across Christmas, Models, Advanced and Practice.
-The [butterfly](examples/butterfly.instructions.json) uses two core
-`hinge` instructions to pose the wings independently. The engine follows
-the original moving faces through later cuts and resolves each crease in
-the current pose. Partial turns save and reopen as `fold-spec`.
-The [Christmas collection](docs/README.md#christmas-collection) has five levels.
-The [advanced collection](docs/README.md#advanced-collection) adds nested
-reverses and independent wing bends on the dragon, a 16-point radial
-collapse and a 100-panel Miura grid. The contact checker chooses the
-sweep axis with fewer overlapping intervals to keep dense models within
-the existing work budget.
+The [offline viewer](docs/README.md) includes 25 lessons, up from 22 at the
+start of the [reusable folds handoff](docs/engine-handoff.md). The library
+contains 24 single-sheet lessons and one multi-sheet assembly. All four
+handoff milestones have tested implementations within the limits below.
 
-The viewer supports all three saved lesson formats, five render
-styles, layer spacing and edge thickness. See the [guides](docs/README.md)
-for current usage. The milestones below describe the state at each stage.
+## Reusable folds and assemblies
 
-Contact checks are sampled. Continuous certification and export of coupled
-motions to an unmodified Fold Studio reader remain open. The opt-in
-[limits tests](tests/limits.mjs) track both gaps.
+| Milestone | What shipped | Example and verification |
+| --- | --- | --- |
+| 1. Independent hinges | A reopened fold retains its moving material through later cuts. A relative `hinge` turns that material about the current crease. Prepare the crease before lifting the flap. | [Butterfly](examples/butterfly.instructions.json) ends with its wings 19° and 27° above the body. [Hinge tests](tests/hinge.test.mjs) cover fixed regions, undo and replay. |
+| 2. Traditional folds | Added kite, fish, waterbomb and frog bases, a four-petal fan, rabbit ears, sinks and swivels. Reverse and squash folds work in several orientations. Each recipe still requires a [specific starting shape](docs/authoring.md#compound-moves). | [Jumping frog](examples/frog.instructions.json) uses a waterbomb base and a return pleat. [Base tests](tests/bases.test.mjs) also check the separate frog base. [Pocket tests](tests/pocket.test.mjs) cover supported wall and tip positions. |
+| 3. Coordinated collapse | `vertexFold` solves four creases at one flat-foldable vertex. The author chooses a fixed panel, fold directions and at least one angle. Star and Miura retain dedicated mechanisms. | The [four-crease example](docs/authoring.md#four-creases-at-one-vertex) and [tests](tests/advanced.test.mjs) cover intermediate poses, edge lengths and conflicting constraints. |
+| 4. Multi-sheet assembly | Place folded units by material anchors, align straight edges or slide a tab between flat layers. The viewer plays placements and saves the unit histories with the assembly. | [Pinwheel ornament](examples/pinwheel.assembly.json) aligns eight kites. Separate [assembly tests](tests/assembly.test.mjs) cover tucks, closed entrances, right-angle joins and overturned pockets. |
+
+The latest fix carries each unit’s layer axis through rotation. Turning a
+flat pocket upside down reverses the expected order of its walls. A vertical
+unit keeps its own layer direction when the viewer resolves overlapping faces.
+See [placing a unit](docs/assembly.md#place-a-unit) for the coordinate rules.
+
+## Verification
+
+Results for [`5765a4b`](https://github.com/gabriel-ing/origami-engine/commit/5765a4bcf95ca1e045dd99c694efdc8c265181c5) on `engine/typescript` are recorded separately from the historical counts below.
+
+| Check | Result |
+| --- | --- |
+| `npm test` | 73 passed, including geometry, validation, saved replay and catalogue coverage. |
+| `npm run test:viewer` | Passed in offline Chromium. The [browser suite](tests/viewer.mjs) covers desktop and narrow layouts, recovery after failed loads and save/reopen checks for all three formats. |
+| [Opt-in limits tests](tests/limits.mjs) | Two known failures. Continuous contact certification returns `E_INDETERMINATE`. Coupled Fold Studio export returns `E_LAYER_ENCODING`. |
+| Fold Studio importer | Unverified. The optional integration check needs a separate Fold Studio checkout. |
+
+Contact checks sample poses. A passing result can still miss a crossing
+between samples. The [assembly model](docs/assembly.md) uses zero-thickness
+sheets and does not predict friction or joint strength.
+
+See the [roadmap](#roadmap) for open work. The following audit and numbered
+sections describe earlier development stages.
 
 ## Original technical audit
 
@@ -144,12 +161,16 @@ a sailboat, a strawberry cone and a pencil. The library builds previews
 from lesson geometry in the offline viewer. The regular tests check all
 five seasonal outlines and the browser test opens each difficulty level.
 
+The [advanced collection](docs/README.md#advanced-collection) also includes
+the Ember dragon with nested reverses and independent wing bends, the
+16-point Solstice star and a 100-panel Miura grid. For dense models the
+contact checker chooses a sweep axis that reduces overlapping intervals.
+
 ## Roadmap
 
-- [x] Pose independent flaps with relative partial turns and test them on a butterfly.
-- [x] Add reusable pocket and corner folds, waterbomb, fish, kite and frog bases. Test the waterbomb base and return pleat on the [jumping frog](examples/frog.instructions.json).
-- [x] Solve four coordinated creases at one flat-foldable vertex with an authored fixed panel, directions and angle constraints.
-- [x] Place multiple sheets, check flat tucks and replay the [eight-unit pinwheel](examples/pinwheel.assembly.json).
-- [ ] Extend the [handoff](docs/engine-handoff.md) examples to arbitrary buried pockets and interacting vertices. The elephant, stag, rose and box remain longer-term acceptance models.
+- [ ] Support new creases on raised panels and selection of buried pockets beyond the current recipe setups.
+- [ ] Coordinate multiple interacting vertices in a single authored collapse.
+- [ ] Test the remaining [acceptance models](docs/engine-handoff.md#longer-term-acceptance-test) and record the first unsupported step for each.
+- [ ] Certify contact between sampled poses and support coupled export to the unmodified Fold Studio player. Track each guarantee in the [limits suite](tests/limits.mjs).
 - [ ] Add optional direction arrows to teaching steps so learners can see
   which part of the paper moves and where it lands.

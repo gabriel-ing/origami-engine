@@ -11,6 +11,7 @@ npm ci
 npm run build
 node tools/compile.mjs examples/heart.instructions.json heart.fold.json > heart.report.json
 node tools/compile.mjs examples/crane.instructions.json crane.engine.json > crane.report.json
+node tools/compile.mjs examples/pinwheel.assembly.json ornament.assembly.json > ornament.report.json
 ```
 
 Use different paths for source, lesson and report. The CLI writes the
@@ -53,13 +54,18 @@ EOF_JS
 
 - `parse(input)` validates instructions and names. A parsed object or text
   works. Pass raw JSON text to catch duplicate keys.
-- `compile(input, options?)` resolves instructions and returns
+- `compile(input, options?)` resolves single-sheet instructions and returns
   `{ lesson, report }`. Compilation errors are `FoldError` instances.
   Use `error.toJSON()` to retain the message with the diagnostic fields.
 - `sample(mesh, operation, t)` returns vertex positions in millimetres for
   geometric progress from 0 to 1. For the viewer's timing, convert elapsed
   fraction `u` to `u * u * (3 - 2 * u)` before sampling. A checkpoint has
   no operation. Show the preceding endpoint.
+
+For multiple sheets, use [`compileAssembly`, `openAssembly` and
+`sampleAssembly`](assembly.md#javascript). The CLI compiles assembly
+source. The viewer uses `format` to distinguish source from saved data. Keep the files
+separate even though both use the same extension.
 
 ## Worker
 
@@ -68,27 +74,35 @@ offline use, `npm run viewer` bundles the worker into the HTML file.
 
 | Request | Behaviour |
 | --- | --- |
-| `{ id, source, options }` | Compile instructions. The numeric request ID is returned unchanged. Omit `options` to use the defaults. |
-| `{ id, action: 'open', source }` | Accept raw JSON text containing instructions or a supported saved lesson. |
+| `{ id, source, options }` | Compile single-sheet instructions. The numeric request ID is returned unchanged. Omit `options` to use the defaults. |
+| `{ id, action: 'open', source }` | Open raw JSON text for a single sheet or an assembly, either source or saved. |
 
 Success returns `{ id, lesson, report }`. For an assembly use `action: 'open'`
 with source or saved JSON. The result also includes `placed` for
 `sampleAssembly`. Failure returns `{ id, error }`.
-The saved lesson reader accepts this engine's single-square, single-mesh
+
+The single-sheet reader accepts this engine's single-square, single-mesh
 English exports with `specVersion` set to `1.0.0-draft.1`. Each moving
 step runs one complete operation. Calls to `compile` always expect source.
 
 ## Reports
 
-The compiler records expanded step IDs, their authored parents and JSON
+The single-sheet compiler records expanded step IDs, their authored parents and JSON
 paths in `sourceMap`. It includes recipe revisions, material references,
 target errors, metrics, area error and sample times per operation.
 
-A saved lesson has no original instruction source. On reopen, the worker
+A saved single-sheet lesson has no original instruction source. On reopen, the worker
 checks the structure and replays the exported triangles through the sampled
 validator. The resulting report has `kind: "replay"`. It includes strain,
 seam, angle, area and sample data. Compile the original instructions for
 source paths, recipe revisions and target errors.
+
+An assembly report contains `contact: "sampled"`, a `units` array of reports
+in unit definition order and a `samples` map keyed by part ID. Reopening
+sets `kind: "replay"` on each unit report. The pinwheel has two unit
+reports and eight placements. Its stationary first part contributes one
+sample and each of seven slides contributes 33, for 232 placement samples.
+Unit folding samples are counted separately.
 
 ## Limits and diagnostics
 
@@ -105,7 +119,7 @@ and seam errors.
 | `E_SEAM` | Check that the named crease is straight in the current pose and every shared vertex stays attached. |
 | `E_UNDO` | Unfold the latest active fold first. A turnover clears history and a coupled move blocks undo across it. |
 | `E_TARGET`, `E_SUBSET` | Check the recipe's starting shape, angle and gap against a working example. |
-| `E_LAYER_ENCODING` | For a coupled move requested as `fold-spec`, select automatic output and the native viewer. |
+| `E_LAYER_ENCODING` | Use `.engine.json` for coupled moves and `.assembly.json` for multiple sheets. Both need the native viewer. |
 | `E_CONTACT`, `E_INDETERMINATE` | Inspect the reported motion or reduce complexity. Requesting `contact: 'continuous'` always fails with `E_INDETERMINATE`. |
 | `E_LESSON` | Check the saved file's version, mesh, operations and timeline. Regenerate it from source if available. |
 

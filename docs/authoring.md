@@ -30,6 +30,9 @@ Try changing `to` to `center`. The crease moves halfway between the
 right edge and the centre. Update `text` to match the new move. The engine
 uses the structured fields for geometry and displays the text to the learner.
 
+These instructions describe one square. For several sheets, use an
+[assembly](assembly.md) and embed one instruction document per unit type.
+
 ## File rules
 
 - Use one square sheet, 1 to 10,000 mm per side. Use six-digit hex colours
@@ -77,6 +80,12 @@ The [dog face](../examples/dog.instructions.json) uses `face.tip` to lift
 the original moving point of the earlier `face` fold. The `exposed` option
 lets the nose lift separately. The [heart](../examples/heart.instructions.json)
 uses a turnover, then three mountain folds to shape the top and sides.
+
+In the [jumping frog](../examples/frog.instructions.json), the `spring` fold
+moves the rear packet. The next fold, `return`, uses `"layers": "previous"`
+to move only the part of that packet on the moving side of the new crease.
+Choose a `from` point on that material. A missing active fold or a point
+outside its moving region produces `E_REF`.
 
 ### Partial hinges
 
@@ -136,8 +145,9 @@ the examples. If you rename a producing step, update its references too.
 
 ### Four creases at one vertex
 
-On a fresh square, `vertexFold` coordinates four rays meeting at an interior
-`center`. List them counterclockwise. Each ray extends through its point to
+To try this example, add `"profile": "compound"` to the half-fold file
+above and replace its only step with the object below. On a fresh square,
+`vertexFold` coordinates four rays meeting at an interior `center`. List them counterclockwise. Each ray extends through its point to
 the sheet edge. Pick a `fixed` point strictly inside the panel that should
 stay still. Opposite sector angles must sum to 180°.
 
@@ -194,8 +204,16 @@ The [Christmas collection](README.md#christmas-collection) links five
 more sources by difficulty. Look at the stocking for an unfolded guide
 crease and the tree for exposed pleats on both sides.
 
-To add a lesson, save its source in `examples/<file>.instructions.json`
-and add a row in [library.json](../examples/library.json). Choose a group
+Save a single-sheet source as `examples/<file>.instructions.json`. For an
+assembly, use `examples/<file>.assembly.json` and set `"assembly": true`
+in its catalogue row. For example, the pinwheel entry in
+[library.json](../examples/library.json) is
+
+```json
+{ "file": "pinwheel", "group": "Advanced", "assembly": true }
+```
+
+Register each source exactly once. Choose a group
 of `Models`, `Advanced`, `Practice` or `Christmas`. The Christmas collection uses
 `level` from 1 to 5. Set `diamond` to `true` to display the sheet with
 the original northeast corner at the top. This rotates the camera by 45°

@@ -16,18 +16,27 @@ npm run viewer
 ```
 
 The optional `node tests/player.mjs /path/to/fold-studio` importer test
-requires a separate Fold Studio checkout. The compiler and
-player data have no server dependency. Import compile from dist/index.js in
-a browser or post {id, source} to dist/worker.js as a module worker. Source
-can be a parsed object or JSON text. Pass text to detect duplicate keys.
-The result contains lesson and report. Worker failures carry a structured
-error and the original request ID.
+requires a separate Fold Studio checkout. The compiler and player run offline.
+Use `compile` for single-sheet instructions and `compileAssembly` for
+multi-sheet instructions. Both accept parsed objects or JSON text. Pass
+text to detect duplicate keys. The [worker](docs/engine.md#worker) opens
+either source or saved JSON with `{ id, action: 'open', source }`.
+
+## Reusable folds
+
+| Try | What to inspect |
+| --- | --- |
+| [Butterfly](examples/butterfly.instructions.json) | Two reopened creases let the wings turn independently. |
+| [Jumping frog](examples/frog.instructions.json) | A waterbomb base opens into four legs. The final return pleat leaves the forelegs fixed. |
+| [Four creases at one vertex](docs/authoring.md#four-creases-at-one-vertex) | Hold one panel fixed and specify angles for a coordinated collapse. |
+| [Pinwheel ornament](examples/pinwheel.assembly.json) | Eight folded kites meet along straight edges. Each sheet keeps its own pose. |
+
+See [milestone results and limits](PROGRESS.md#reusable-folds-and-assemblies) for test coverage and open work.
 
 Try the [half fold](examples/half.instructions.json), [diagonals](examples/diagonals.instructions.json),
 [dog face](examples/dog.instructions.json) and [envelope](examples/envelope.instructions.json).
 The [paper heart](examples/heart.instructions.json) combines a turnover with
 valley and mountain folds in 12 steps.
-The [butterfly](examples/butterfly.instructions.json) uses partial hinges to pose each wing independently.
 The [crane](examples/crane.instructions.json) expands to 32 native motions.
 
 ## Offline viewer
@@ -53,12 +62,15 @@ fold lines, and Original restores the previous look. The style stays selected
 when switching lessons in the same session. It only affects the viewer, so
 saved lessons and reports stay unchanged.
 
-Choose **Layers** for a low viewing angle and adjust **Layer spacing**
+For a single sheet, choose **Layers** for a low viewing angle and adjust **Layer spacing**
 under **Inspect paper** or below playback on narrow screens. The default
 is 35%. Increase it to trace a flap through the stack, or use 0% to see the
 exact folded pose. **Edge thickness**
 controls the rim separately (0–6 px, default 2 px). The solver still uses
 zero-thickness paper. **Material map** disables all three appearance controls.
+
+Assembly playback begins with folded units. It uses their original colours
+and hides the material map, colour overrides, spacing and rim controls.
 
 Opening a saved lesson rechecks the mesh, timeline and sampled motions
 without requiring the source. **Save report** then exports a replay report.

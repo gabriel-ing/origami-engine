@@ -3,7 +3,7 @@
 
 **Decision for review** · Authors describe moves on a sheet of paper. A compiler resolves the moves into a timed lesson that the offline viewer can replay from any step. Difficult geometry belongs in versioned, reusable recipes. A model author should be able to write a second crane without specifying a single triangle.
 
-**Status** · This draft describes both implemented behaviour and design targets. The TypeScript compiler supports general flat folds, partial hinges and constrained compound recipes. The offline viewer replays all 25 examples. Rigid and hinge motions can use Fold Studio output. Coupled motions require the native evaluator. Contact checks are sampled. See the [authoring guide](docs/authoring.md) and [compiler reference](docs/engine.md) for current support.
+**Status** · This draft describes both implemented behaviour and design targets. The TypeScript compiler supports general flat folds, partial hinges and constrained compound recipes. The offline viewer replays 24 single-sheet examples and one [multi-sheet assembly](docs/assembly.md). Rigid and hinge motions can use Fold Studio output. Coupled motions require the native evaluator. Contact checks are sampled. See the [authoring guide](docs/authoring.md) and [compiler reference](docs/engine.md) for current support.
 
 ### 1. What an author writes
 
@@ -32,13 +32,14 @@ After the turnover, the original **ne** corner appears at the upper left. Its na
 | `*.instructions.json` | Author | Named moves, sheet, colours, teaching text |
 | `*.fold.json` | Fold Studio | Resolved meshes, operations, layer hints and timed instruction ranges |
 | `*.engine.json` | Native viewer | Resolved lesson with coupled mechanisms |
+| `*.assembly.json` | Author and native viewer | Unit sources or resolved unit lessons plus ordered placements. Check `format` to distinguish them |
 | `*.report.json` | Author and test suite | Compile or replay checks and sampled coverage |
 
 The source is authoritative. A player must be able to use the resolved lesson without the source, a network connection or access to the recipe library. A bare crease pattern does not determine a lesson timeline.
 
 ### 2. Source contract
 
-The companion [JSON Schema](schema/instructions.schema.json) defines syntax. The semantic rules below also apply. Reject duplicate keys, non-finite values, unknown operations, unknown fields and unsupported versions. The source contains no executable expressions or external references. Use one square sheet, one language and 1–500 authored steps in this draft.
+The companion [JSON Schema](schema/instructions.schema.json) defines syntax. The semantic rules below also apply. Reject duplicate keys, non-finite values, unknown operations, unknown fields and unsupported versions. The source contains no executable expressions or external references. Each `fold-instructions` document describes one square sheet in one language with 1–500 authored steps. A separate [assembly schema](schema/assembly.schema.json) combines these documents into units and placements.
 
 | Field | Meaning |
 |---|---|
@@ -75,20 +76,20 @@ Use strict version matching for 0.x. A compiler must reject an unsupported profi
 | Packet | Ordered collection of flaps | Re-evaluate accessible surfaces in each overlap region |
 | Pair | Two named members with a declared order | Resolve both independently and reject missing members |
 
-A vertex shared across faces must have one physical position. Two material points that meet after folding retain distinct identities. If a location belongs to multiple plausible flaps, fail with the candidates and the name of a resolving point or region. A turnover changes visibility, never the meaning of `base.front`. An unfolded flap becomes inactive. Its crease remains addressable.
+A vertex shared across faces must have one physical position. Two material points that meet after folding retain distinct identities. If a location belongs to multiple plausible flaps, fail with the candidates and the name of a resolving point or region. A turnover changes visibility, never the meaning of `base.front`. Unfolding removes the fold from the active stack. A later `hinge` can still reference its original moving material and retained crease.
 
 ### 4. Core operations
 
-The core is a flat-to-flat language. In-flight poses can be three-dimensional. Every step begins from the previous endpoint. No hidden cuts, welds between unrelated points or synthetic thickness are permitted.
+A `fold` starts and ends flat. A `hinge` can leave a flap raised. While a partial hinge is active, only `hinge`, `unfold` and `checkpoint` may follow. Every step begins from the previous endpoint. No hidden cuts, welds between unrelated points or synthetic thickness are permitted.
 
 #### fold
 
-Required fields are `from` and `to` points. Optional `direction` defaults to `valley`, with `mountain` as the alternative. Optional `layers` defaults to `all`, with `exposed` as the alternative. A fold turns through 180°. Partial progress is a playback control.
+Required fields are `from` and `to` points. Optional `direction` defaults to `valley`, with `mountain` as the alternative. Optional `layers` defaults to `all` and also accepts `exposed` or `previous`. A fold turns through 180°. Partial progress is a playback control.
 
 1. Resolve current positions P and Q in the working plane. Reject coincident points. Q is a target location captured before movement.
 2. Construct the perpendicular bisector through (P + Q)/2. The moving side contains P. For example, moving `east` to `west` folds the right half onto the left along the vertical centre line.
 3. Split intersected polygons in world space and interpolate UV using the same edge parameter. Reuse intersections on shared material edges. Retain distinct indices on coincident sheets of the stack. An existing compatible seam can be reused.
-4. For `all`, select every panel on the moving side. For `exposed`, use the panel incident to the source material point on the accessible side. Traverse connected faces across off-axis attachments. Fail if this would tear the sheet, select a trapped layer, or produce multiple eligible components.
+4. For `all`, select every panel on the moving side. For `exposed`, use the panel incident to the source material point on the accessible side. Traverse connected faces across off-axis attachments. For `previous`, intersect the moving side with the material moved by the preceding active fold. The result must contain the `from` point. See the [return pleat](examples/frog.instructions.json). Fail if this would tear the sheet, select a trapped layer, or produce multiple eligible components.
 5. Keep the other panels fixed. Rotate the selected packet about the line, choosing the sign so a valley rises toward +Z and a mountain moves away. The point P must arrive at Q within tolerance. Any shared point between moving and fixed regions must lie on the hinge.
 6. Reverse the moving order on landing. Insert the packet above the stationary stack for a valley and below for a mountain. Record the crease assignment relative to the original A side of each affected sheet region. A valley viewed from B is a mountain viewed from A.
 
@@ -122,19 +123,29 @@ The [crane example](examples/crane.instructions.json) compiles 11 authored calls
 
 | Operation | Inputs and preconditions | Required outputs and behaviour |
 |---|---|---|
+| `kiteBase` | Fresh square | Bring the left and bottom edges to the southwest–northeast diagonal |
+| `waterbombBase` | Fresh square | Fold and reopen three guides, then collapse to a double triangle |
+| `rabbitEar` | Free corner named by `tip` on an open square or opposite a previous ear | Pinch one triangular half while holding the other half fixed |
+| `fishBase` | Fresh square | Combine southwest and northeast rabbit ears |
+| `fanBase` | Fresh square | Gather eight paired walls and expose four cardinal tips |
+| `closeFan` | Gathered fan with all four tips lifted | Flatten the walls together |
+| `frogBase` | Fresh square | Gather the fan, lift four petals and close the fan |
+| `vertexFold` | Fresh square, interior `center`, `fixed` panel point and four counterclockwise rays | Solve the [flat-foldable vertex](docs/authoring.md#four-creases-at-one-vertex) with all four directions and at least one angle specified. Only checkpoints may follow |
 | `squareBase` | Open square, inside up | Establish the diagonal and straight precreases. Collapse both pockets together. Return a base with `front` and `back` flaps and a closed far point |
-| `petalFold` | Accessible base flap as `target` | Establish and release both guide folds, then lift the tip and invert the side hinges together. Return `tip` and the two guide creases. Mark that base face complete |
+| `petalFold` | Square-base flap or unused fan tip as `target` | On the square base, establish and release the guides before lifting the petal. On a fan, lift one of the four edge tips. Each target can be used once |
 | `narrowPoints` | A base with both petals completed, first side uppermost | Narrow both sides and restore the starting orientation. Return `left`, `right`, `leftRoot`, `rightRoot`, `wings` and `body` |
-| `insideReverseFold` | A packet, a compatible root crease, `angleDeg` and optional `at` on a narrowed point | Open a pocket, invert the point and close it inside. Return the resulting `tip` packet and, where defined by the recipe, `headLine` |
-| `outsideReverseFold` | Isolated half-sheet pocket, matching root and `angleDeg` | Invert the point on the outside of the pocket |
-| `squashFold` | Upper flap after south-to-north and east-to-west half folds | Open the pocket and flatten the rim along its guide |
+| `insideReverseFold` | Isolated pocket or narrowed bird point, matching root, `angleDeg` and optional `at`. A pocket also accepts `tip` | Open a pocket, invert the point and close it inside. Return the resulting `tip` packet and, where defined by the recipe, `headLine` |
+| `outsideReverseFold` | Isolated pocket, matching root, `angleDeg` and optional `tip` and `at` | Invert the point on the outside of the pocket |
+| `sinkFold` | Second flap after perpendicular valley half folds, depth fraction `at` | Invert the closed point between four covers |
+| `swivelFold` | Isolated valley half fold’s flap, `angleDeg` from 5° to 85° | Reopen the flap and pivot about the spine midpoint |
+| `squashFold` | Second flap after perpendicular valley half folds | Open the pocket and flatten the rim along its guide |
 | `spreadWings` | Ordered wing pair and `angleDeg` | Rotate each wing outwards by the specified angle from its closed pose. Preserve its internal packet order and the body attachment. Return `front` and `back` wing targets |
 | `openBody` | Body region and positive `gapMm` | Increase the distance between the recipe's two wing-root landmarks to the requested final separation. Keep neck and tail supported |
 | `bendWing` | One spread wing after opening the body, span fraction `at` and absolute pitch `angleDeg` | Hinge the outer section while keeping the opposite wing fixed. Work outwards on each side |
 | `pleatedStar` | Fresh square, `points` and `angleDeg` | Fold the rim behind, precrease the diameters and collapse alternating radial pleats together |
 | `miuraFold` | Fresh square, `rows`, `columns`, `skew` and `angleDeg` | Precrease the zigzags through the pleated strip, reopen it and collapse the grid with rigid panels |
 
-The schema accepts angles in (0,180]. Individual mechanisms enforce tighter bounds. The recipe fixes the sign and the moving side. For a reverse fold the angle measures change in the root-to-tip direction in the packet's local profile plane. Constrain the direction, the root crease and the landing region together. Some angle and crease combinations have no solution. Reject them and identify the conflicting constraints. Do not silently move the crease.
+Angle bounds depend on the operation. The recipe determines the moving side. For `vertexFold`, the author specifies a direction for each ray. For a reverse fold the angle measures change in the root-to-tip direction in the packet's local profile plane. Constrain the direction, the root crease and the landing region together. Some angle and crease combinations have no solution. Reject them and identify the conflicting constraints. Do not silently move the crease.
 
 **Recipe contract** · A versioned recipe declares typed inputs, required state, material landmarks, ordered substeps, moving and fixed regions, permitted contacts, solver constraints, outputs and measurable postconditions. The author selects a recipe. The recipe writer supplies the geometry. For example, the location of `neck.headLine` must come from a documented neck construction with a tested proportion. The word “neck” alone cannot determine it.
 
@@ -187,7 +198,9 @@ Initial targets below are proposed compiler acceptance thresholds. S is the shee
 
 **Validation levels** · Report `unchecked`, `sampled` or `continuous` for contact independently of metric checks. A sampled pass must list the tested times and cannot claim continuous coverage. For continuous validation, bound swept triangle pairs, conservatively test vertex–face and edge–edge events along the actual trajectories and resolve coplanar intervals using the layer relations. A conservative bound that cannot be resolved within the budget yields `indeterminate`, never a pass. Strict builds fail on an indeterminate interval. Collision resolution and paper elasticity are outside 0.1.
 
-### 9. Fold Studio output
+### 9. Playback formats
+
+#### Fold Studio output
 
 The compatibility target is the single-sheet reader in Fold Studio at revision `c884783`. The [working example](examples/diagonals.fold.json) is a complete output fixture. This draft targets the subset consumed by that reader. It makes no claim of full conformance to another specification.
 
@@ -201,6 +214,16 @@ The compatibility target is the single-sheet reader in Fold Studio at revision `
 | Instruction | Stable ID, localised title and body, ordered runs referencing an operation and a range 0 ≤ from ≤ to ≤ 1. Empty runs hold the previous pose |
 
 Remeshing is permitted only at an operation boundary. Compare both charts at the union of their material vertices and intersections of material edges. For a multi-run instruction, crease visibility must follow the instant each fold is established. Until the target player handles intermediate marks, split such runs into separate teaching steps. Respect the current importer limits of 12,000,000 bytes, 500 steps, 2,000 vertices and 3,000 faces per mesh. Non-rigid sampled solves have a tighter limit of 500 vertices.
+
+#### Native assemblies
+
+An `assembly-instructions` source defines reusable units and an ordered list
+of parts. Compile each unit once, rotate each copy and align material
+anchors using `origin`, `edge` or `tuck`. A resolved `origami-assembly` stores
+the unit lessons and part instructions. Reopening rechecks the units and
+recomputes the placements. The native player samples the incoming sheet’s
+translation while earlier parts stay fixed. See [assembly constraints and
+examples](docs/assembly.md). A strict `.fold.json` destination rejects assemblies.
 
 ### 10. Errors and verification
 

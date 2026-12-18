@@ -36,15 +36,68 @@ own `id`, and supplies learner-facing `text`. Place the parts in array order.
 | `edge` | Give an earlier `part`, two `from` points on the new unit and two `to` points on the earlier one. The complete segments must be straight, equal in length and parallel in the same direction after rotation. |
 | `tuck` | Give an earlier `part`, a `tab` point on the new unit and two points `between` on distinct layers of the earlier one, ordered bottom to top. All three anchors must meet. The incoming sheet slides between the two ranks from an open edge. |
 
-For example, fold two identical squares from north to south, naming that
-unit `folded`. This pair of placements inserts the second unit from the right.
+### Try a two-sheet tuck
+
+Save the following as `tuck.assembly.json` and choose **Open JSON** in the
+[viewer](README.md). Each 150 mm sheet folds north to south. At step 2 the
+second sheet slides in from the right. The two `between` points differ in
+material coordinates but coincide after folding.
 
 ```json
-[
-  {"id":"host","unit":"folded","angleDeg":0,"entryMm":[0,0,0],"join":{"kind":"origin","anchor":[0.5,0.25]},"text":"Place the first unit."},
-  {"id":"insert","unit":"folded","angleDeg":0,"entryMm":[150,0,0],"join":{"kind":"tuck","part":"host","tab":[0.1,0.2],"between":[[0.8,0.2],[0.8,0.8]]},"text":"Slide the second unit between the two layers."}
-]
+{
+  "format": "assembly-instructions",
+  "version": "0.1",
+  "title": "Two-sheet tuck",
+  "units": [{
+    "id": "folded",
+    "document": {
+      "format": "fold-instructions",
+      "version": "0.1",
+      "title": "Pocket",
+      "sheet": { "sizeMm": 150, "outside": "#285BA4", "inside": "#FFF4D8", "up": "inside" },
+      "steps": [
+        { "id": "half", "op": "fold", "from": "north", "to": "south", "text": "Fold the top edge down to the bottom edge." }
+      ]
+    }
+  }],
+  "parts": [
+    {
+      "id": "host", "unit": "folded", "angleDeg": 0, "entryMm": [0, 0, 0],
+      "join": { "kind": "origin", "anchor": [0.5, 0.25] },
+      "text": "Place the first unit."
+    },
+    {
+      "id": "insert", "unit": "folded", "angleDeg": 0, "entryMm": [150, 0, 0],
+      "join": { "kind": "tuck", "part": "host", "tab": [0.1, 0.2], "between": [[0.8, 0.2], [0.8, 0.8]] },
+      "text": "Slide the second unit between the two layers."
+    }
+  ]
+}
 ```
+
+To turn the host over, set its `axis` to `[1, 0, 0]` and its `angleDeg` to
+180. Reverse the two entries in `between` because the upper wall is now
+underneath. Keeping the old order produces `E_TARGET`. A slide from
+`[0, 150, 0]` on the original host crosses the closed spine and produces
+`E_CONTACT`.
+
+For a right-angle **edge** join, keep the original host and replace the
+second part with the following object. The two bottom edges meet, with the
+new unit standing 75 mm above the first.
+
+```json
+{
+  "id": "wall", "unit": "folded", "axis": [1, 0, 0], "angleDeg": 90,
+  "entryMm": [0, 0, 75],
+  "join": {
+    "kind": "edge", "part": "host",
+    "from": [[0, 0], [1, 0]], "to": [[0, 0], [1, 0]]
+  },
+  "text": "Lower the upright unit until the two bottom edges meet."
+}
+```
+
+### Contact checks
 
 Tucks support flat XY packets. The tab path is checked against closed pocket
 hinges and the final overlap must reach both walls. The model has zero
@@ -54,12 +107,24 @@ per slide. Crossings between samples may escape detection.
 
 ## JavaScript
 
-```js
+After `npm run build`, run this from the repository root to sample the
+second kite halfway through its slide.
+
+```sh
+node --input-type=module <<'EOF_JS'
+import { readFileSync } from 'node:fs'
 import { compileAssembly, openAssembly, sampleAssembly } from './dist/index.js'
+
+const source = readFileSync('examples/pinwheel.assembly.json', 'utf8')
 const result = compileAssembly(source)
 const saved = openAssembly(JSON.stringify(result.lesson))
 const sheets = sampleAssembly(saved, 1, 0.5)
+console.log(sheets.map(sheet => sheet.id)) // [ 'ray1', 'ray2' ]
+EOF_JS
 ```
+
+Save `result.lesson` for replay. The engine recomputes `placed` and the
+[validation report](engine.md#reports) each time it opens the file.
 
 The index is zero-based and progress runs from 0 to 1. Each returned sheet
 has its own `id`, unit reference, mesh, positions in millimetres and layer

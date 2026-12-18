@@ -37,6 +37,10 @@ Choose **Models → Butterfly** to see the [partial hinges](authoring.md#partial
 Drag the timeline between steps 9 and 10. The right wing moves while the
 left wing stays 19° above the body. Choose **Layers** to compare the angles.
 
+Choose **Models → Jumping frog** to see the waterbomb collapse at step 7.
+In steps 16 and 17, watch the back feet fold up and down while the forelegs
+stay in place. The lesson ends with the folded spring. It does not simulate a jump.
+
 ## Advanced collection
 
 After the 32-step crane, choose **Library → Advanced**. The first three projects
@@ -54,7 +58,10 @@ Use **Save lesson** to keep the first three lessons in an `.engine.json`
 file or the ornament in an `.assembly.json` file. All four use the native player. The engine samples contact during
 playback checks. These instructions have yet to be tested with physical paper.
 
-The [assembly timeline](assembly.md) starts with folded units. The viewer
+The [assembly timeline](assembly.md) starts with folded units. On the
+pinwheel, steps 2–8 slide one kite at a time against the previous kite.
+The edges line up without a fastener. The [two-sheet tuck](assembly.md#try-a-two-sheet-tuck)
+shows how to insert a tab between layers. The viewer
 uses each unit’s own colours and shows the exact placement. Single-sheet
 controls for the material map, colour overrides, spacing and rims are
 hidden until you return to a single-sheet lesson.

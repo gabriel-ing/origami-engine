@@ -1,13 +1,13 @@
 # Engine handoff — making folds reusable
 
-**Baseline** · `engine/typescript` at `6ef03bd`, with 22 lessons. The four milestones below now have working examples or tests. The [authoring guide](authoring.md) documents what works today.
+The library grew from 22 lessons at `6ef03bd` to 25 with the butterfly,
+jumping frog and pinwheel. See [milestone results](../PROGRESS.md#reusable-folds-and-assemblies)
+for the supported scope and [verification](../PROGRESS.md#verification)
+for the test results.
 
 **Priority** · Give lesson authors more ways to combine folds before expanding
 the library again. The goal is to build a new model by writing instructions
 and registering the lesson, without changing TypeScript for each new silhouette.
-
-**Progress** · The [butterfly](../examples/butterfly.instructions.json) now
-demonstrates the first milestone. The [jumping frog](../examples/frog.instructions.json) tests the waterbomb base and return pleat. The [pinwheel](../examples/pinwheel.assembly.json) brings eight folded sheets together.
 
 ## Why the models feel similar
 
@@ -31,7 +31,7 @@ the star as the first stage of a flower and then shape individual petals.
 | Flap selection | A hinge reuses the whole moving region from a named fold. Recipes still require specific targets. | Return to a particular leg, feather or claw after other folds. |
 | Reverse folds | Supported on an isolated pocket or, for inside reverses, the narrowed bird points. | Shape a trunk, head or tail on other bases. |
 | Traditional techniques | Squash and petal folds expect particular setups. Sink, rabbit-ear and swivel folds work on specific pockets or free corners. | Form extra points, recesses and branches for insects or antlers. |
-| Bases | The main reusable sequence runs from square base to bird base. | Combine the new waterbomb, frog, fish and kite bases with further shaping. |
+| Bases | The frog lesson shapes a waterbomb base. The ornament repeats a kite base. Fish and frog bases have geometry tests. | Develop full lessons that continue shaping the fish and frog bases. |
 | Further folding in 3D | After wing spreading, the compiler permits only body opening, wing bends and checkpoints. | Shape another part while keeping earlier folds raised. |
 | Coordinated creases | Authors can constrain four creases meeting at one vertex. | Link multiple interacting vertices. |
 | Multiple sheets | Assemblies align edges and insert tabs between flat layers. | Create curved locks and closed polyhedra. |
@@ -76,8 +76,10 @@ interacting vertices and continuous collision certification remain open.
 
 [Assemblies](assembly.md) keep a separate pose and material identity per
 sheet. Copies share their unit’s saved folding history. The [assembly tests](../tests/assembly.test.mjs)
-slide one folded square between the layers of another, then align the
-eight kites in the pinwheel. The viewer saves and reopens both single-sheet
+cover a [two-sheet tuck](assembly.md#try-a-two-sheet-tuck), a right-angle
+edge join and the [eight-kite pinwheel](../examples/pinwheel.assembly.json).
+An overturned pocket requires the opposite order of `between` anchors.
+Check the rotated `layerAxis` when debugging coincident faces. The viewer saves and reopens both single-sheet
 and assembly lessons. Contact checks sample the insertion path. Edge joins
 align the paper without fastening it, and tucks model layer order without
 friction or load testing.
@@ -89,6 +91,8 @@ friction or load testing.
 | [Schema](../schema/instructions.schema.json), [source types](../src/source.ts), [compiler](../src/index.ts) | Keep syntax, validation and sequencing rules aligned. Reject unsupported combinations explicitly. |
 | [Engine](../src/engine.ts), [material chart](../src/chart.ts), [references](../src/references.ts) | Core folds currently construct an axis in the sheet plane. Keep material identities separate even when two points coincide in space. |
 | [Player](../src/player.ts), [saved lesson reader](../src/saved.ts) | Hinges accept signed partial turns. Rigid turns still require ±180°. Keep the diagonal fixture stable and check export compatibility. |
+| [Pockets](../src/pocket.ts), [fan](../src/fan.ts), [four-crease solver](../src/radial.ts) | Check the starting layers, fixed material and angle constraints before extending a recipe. |
+| [Assembly schema](../schema/assembly.schema.json), [placement](../src/assembly.ts), [viewer timeline](../viewer/timeline.ts) | Keep indices local to each sheet. Rotate layer order with the unit and recheck joins when opening saved files. |
 | [Checks](../src/check.ts), [contacts](../src/contact.ts), [advanced tests](../tests/advanced.test.mjs) | Test intermediate poses, stationary regions, layer order and replay. Keep viewer spacing and thickness out of physical geometry. |
 
 Run `npm test` and `npm run test:viewer` from the repository root. Follow
@@ -98,8 +102,16 @@ certification and coupled export to Fold Studio.
 
 ## Longer-term acceptance test
 
-Can a lesson author build a four-legged elephant with a segmented curved
-trunk, a jumping frog, an independently winged butterfly, a blooming rose,
-a stag with branching antlers and a three-dimensional ornamental box using
-the same published instruction set? Record each missing operation against
-the model and step that exposed it. Use those gaps to prioritise engine work.
+The goal is to build all six models with the published instruction set.
+Two have executable lessons. The remaining rows identify proposed checks
+for future lessons. Record the first unsupported operation and its step ID
+when a new model exposes a gap.
+
+| Model | Status | What to check |
+| --- | --- | --- |
+| [Butterfly](../examples/butterfly.instructions.json) | In the library | Raising the second wing keeps the first wing fixed. |
+| [Jumping frog](../examples/frog.instructions.json) | In the library | The return pleat moves the rear packet while the forelegs stay spread. |
+| Elephant | Open | Form four independent legs and bend several segments of the trunk. |
+| Rose | Open | Shape petals after the central collapse. |
+| Stag | Open | Branch the antlers and return to individual tips. |
+| Ornamental box | Open | Raise walls, close corners and preserve the three-dimensional shape. |
