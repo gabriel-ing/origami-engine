@@ -18,6 +18,10 @@ export const flat = (a: Vec): UV => [a[0], a[1]]
 export const edges = (ring: number[]) => ring.map((a, i) => [a, ring[(i + 1) % ring.length]])
 export const key = (a: number, b: number) => (a < b ? a + ':' + b : b + ':' + a)
 
+/** Signed angle between two vectors perpendicular to a directed unit axis. */
+export const signedAngle = (axis: Vec, from: Vec, to: Vec) =>
+  (Math.atan2(dot(axis, cross(from, to)), dot(from, to)) * 180) / Math.PI
+
 /** Rodrigues rotation. A half turn has an exactly zero sine. */
 export function rotation([a, b]: Axis, degrees: number) {
   const d = unit(sub(b, a)),

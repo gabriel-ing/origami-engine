@@ -28,7 +28,10 @@ code. Shell redirection can truncate an existing report before the CLI runs.
 A destination ending in `.fold.json` requests strict Fold Studio output.
 Every other destination uses automatic selection, including `.engine.json`.
 The JSON `format` field identifies the result. An automatic build with
-only hinges and rigid turns still produces `fold-spec`.
+only hinges and rigid turns still produces `fold-spec`. Partial hinges use
+the same moving face IDs and a signed relative `angleDeg`. The saved reader
+accepts nonzero hinge turns up to 180° in either direction. Rigid turnovers
+still require exactly 180° in magnitude.
 
 ## JavaScript
 
@@ -96,6 +99,7 @@ and seam errors.
 | --- | --- |
 | `E_SCHEMA`, `E_ID`, `E_REF` | Inspect the reported path, field names, step IDs and references to earlier moves. |
 | `E_TRAPPED`, `E_AMBIGUOUS` | Check which side is up and choose a point on an accessible flap. |
+| `E_SEAM` | Check that the named crease is straight in the current pose and every shared vertex stays attached. |
 | `E_UNDO` | Unfold the latest active fold first. A turnover clears history and a coupled move blocks undo across it. |
 | `E_TARGET`, `E_SUBSET` | Check the recipe's starting shape, angle and gap against a working example. |
 | `E_LAYER_ENCODING` | For a coupled move requested as `fold-spec`, select automatic output and the native viewer. |

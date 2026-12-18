@@ -68,7 +68,8 @@ before each fold. After a left-to-right turnover, `ne` appears on the left.
 | Operation | How to use it |
 | --- | --- |
 | `fold` | Set `from` and `to`. The sheet turns 180° around their perpendicular bisector. The default `direction` is `valley`. Use `mountain` to fold behind. The default `layers` is `all`. Use `exposed` to select an accessible connected flap. |
-| `unfold` | Set `of` to the most recent active fold ID. The inverse retains the crease. Undo dependent folds first. A turnover clears the undo history. |
+| `hinge` | Rotate a reopened flap about its own crease by a relative angle. See [Partial hinges](#partial-hinges). |
+| `unfold` | Set `of` to the most recent active fold or hinge ID. The inverse retains the crease. Undo dependent folds first. A turnover clears the undo history. |
 | `turnOver` | Use `axis` of `y` to swap left and right or `x` to swap top and bottom. |
 | `checkpoint` | Hold the previous pose for a reading step. Place it after a motion and omit `durationMs`. |
 
@@ -76,6 +77,34 @@ The [dog face](../examples/dog.instructions.json) uses `face.tip` to lift
 the original moving point of the earlier `face` fold. The `exposed` option
 lets the nose lift separately. The [heart](../examples/heart.instructions.json)
 uses a turnover, then three mountain folds to shape the top and sides.
+
+### Partial hinges
+
+First make and reopen a fold. Its original moving material stays addressable
+for `hinge`, even if later folds divide it into smaller faces. This sequence
+raises the left quarter of a square and then lowers it to 40°.
+
+```json
+[
+  { "id": "left", "op": "fold", "from": "west", "to": "center", "text": "Fold the left edge to the centre." },
+  { "id": "release", "op": "unfold", "of": "left", "text": "Open the strip." },
+  { "id": "lift", "op": "hinge", "target": "left.flap", "crease": "left.crease", "direction": "valley", "angleDeg": 60, "text": "Lift the left strip 60°." },
+  { "id": "lower", "op": "hinge", "target": "left.flap", "crease": "left.crease", "direction": "mountain", "angleDeg": 20, "text": "Lower it by 20°." }
+]
+```
+
+- Pair `target` and `crease` from the same reopened fold. Use a single connected
+  crease that remains straight. A bent crease or trapped flap fails compilation.
+- Each turn is relative to the current pose. In the original guide pose,
+  `valley` lifts the moving side towards +Z and `mountain` turns it away.
+  That direction follows the crease when the paper moves. Supply a positive
+  `angleDeg` below 180°. The turn must stop short of closing the hinge flat.
+- Prepare all guides and flat shaping first. While a partial hinge is active,
+  use another `hinge`, a `checkpoint` or `unfold`. Undo hinges in reverse order
+  to resume flat folding. A compensating turn still counts as an active hinge.
+- Hinges cannot follow coupled motions or separate overlapping tilted layers.
+  They keep existing layer ranks and crease marks. Only `fold` promises a
+  point-to-point landing.
 
 ## Compound moves
 

@@ -21,6 +21,7 @@ export const points: Record<string, UV> = {
 export type Point = string | UV
 export type Step = { id: string; text: string; title?: string; durationMs?: number } & (
   | { op: 'fold'; from: Point; to: Point; layers?: 'exposed' | 'all'; direction?: Direction }
+  | { op: 'hinge'; target: string; crease: string; direction: Direction; angleDeg: number }
   | { op: 'unfold'; of: string }
   | { op: 'turnOver'; axis: 'x' | 'y' }
   | { op: 'checkpoint' | 'squareBase' }

@@ -33,6 +33,7 @@ export function resolve(engine: Engine, source: Source) {
     spreadWings: 'Spread the wings',
     openBody: 'Open the body',
     fold: 'Fold the paper',
+    hinge: 'Rotate the flap',
     unfold: 'Open the fold',
     checkpoint: 'Check the layers',
     turnOver: 'Turn the sheet over',

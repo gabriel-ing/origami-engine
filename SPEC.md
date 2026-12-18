@@ -3,7 +3,7 @@
 
 **Decision for review** · Authors describe moves on a sheet of paper. A compiler resolves the moves into a timed lesson that the offline viewer can replay from any step. Difficult geometry belongs in versioned, reusable recipes. A model author should be able to write a second crane without specifying a single triangle.
 
-**Status** · This draft describes both implemented behaviour and design targets. The TypeScript compiler supports general flat folds and constrained compound recipes. The offline viewer replays all 22 examples. Rigid and hinge motions can use Fold Studio output. Coupled motions require the native evaluator. Contact checks are sampled. See the [authoring guide](docs/authoring.md) and [compiler reference](docs/engine.md) for current support.
+**Status** · This draft describes both implemented behaviour and design targets. The TypeScript compiler supports general flat folds, partial hinges and constrained compound recipes. The offline viewer replays all 22 examples. Rigid and hinge motions can use Fold Studio output. Coupled motions require the native evaluator. Contact checks are sampled. See the [authoring guide](docs/authoring.md) and [compiler reference](docs/engine.md) for current support.
 
 ### 1. What an author writes
 
@@ -94,9 +94,19 @@ Required fields are `from` and `to` points. Optional `direction` defaults to `va
 
 Outputs are `id.crease`, `id.flap` and `id.tip`. The last denotes the original `from` material point. A compound recipe can use the same primitive internally with explicitly bound packets.
 
+#### hinge
+
+Pair `target: "left.flap"` with `crease: "left.crease"` from an earlier
+fold named `left` that has been reopened. Track the moving material through
+later cuts and transport its directed crease into the current pose.
+Rotate by a relative `angleDeg` in (0, 180) with `direction` set to `valley`
+or `mountain`. Reject a bent or ambiguous attachment, a trapped flap or a
+turn that reaches a closed fold. Preserve layer order and all fixed vertices.
+See [Partial hinges](docs/authoring.md#partial-hinges) for sequencing.
+
 #### unfold
 
-`of` names the most recent active fold. Checkpoints do not affect this selection. Replay its inverse, restoring the exact prior pose and packet order while retaining established crease marks and material subdivisions. Reject an intervening turnover or active dependent operation in 0.1. Reversing a playback slider alone never creates a new instruction.
+`of` names the most recent active fold or hinge. Checkpoints do not affect this selection. Replay its inverse, restoring the exact prior pose and packet order while retaining established crease marks and material subdivisions. Reject an intervening turnover or active dependent operation in 0.1. Reversing a playback slider alone never creates a new instruction.
 
 #### turnOver
 

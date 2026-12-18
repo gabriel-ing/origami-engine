@@ -66,6 +66,8 @@ export function compile(input: unknown, options: CompileOptions = {}) {
   source.steps.forEach((author, i) => {
     try {
       const prev = engine.motions.at(-1)
+      if (engine.hasActiveHinge && !['hinge', 'unfold', 'checkpoint'].includes(author.op))
+        fail('E_SUBSET', 'Undo partial hinges before starting a flat fold, turnover or recipe.')
       if ((author.op === 'miuraFold' || author.op === 'pleatedStar') && i !== 0)
         fail('E_SUBSET', 'This collapse needs a fresh sheet.')
       if (
@@ -182,6 +184,9 @@ export function compile(input: unknown, options: CompileOptions = {}) {
             names.set(s.id + '.tip', from)
             break
           }
+          case 'hinge':
+            engine.hinge(s.id, s.target, s.crease, s.direction, s.angleDeg)
+            break
           case 'unfold':
             engine.unfold(s.id, s.of)
             flaps.delete(s.of + '.flap')

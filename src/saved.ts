@@ -73,11 +73,11 @@ function motion(m: Operation, n: number, faces: Set<string>, path: string, size:
     path + '/creases',
   )
   if (m.kind === 'hinge' || m.kind === 'rigid') {
+    requireField(pose(m.axisMm, 2) && norm(sub(...m.axisMm)) > 0, path + '/axisMm')
+    const degrees = Math.abs(m.angleDeg)
     requireField(
-      pose(m.axisMm, 2) &&
-        norm(sub(...m.axisMm)) > 0 &&
-        (m.angleDeg === 180 || m.angleDeg === -180),
-      path + '/axisMm',
+      Number.isFinite(m.angleDeg) && (degrees === 180 || (m.kind === 'hinge' && angle(degrees))),
+      path + '/angleDeg',
     )
     if (m.kind === 'hinge')
       requireField(

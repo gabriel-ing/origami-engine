@@ -1,3 +1,4 @@
+import { resolveHinge } from './hinge.js'
 import { Chart, incidence } from './chart.js'
 import type { Panel } from './chart.js'
 import { add, sub, mul, dot, norm, unit, rotation, orient, overlap, flat } from './math.js'
@@ -68,6 +69,12 @@ function accessible(
 export class Engine extends Chart {
   readonly motions: Motion[] = []
   private stack: number[] = []
+  private reopened = new Map<string, number>()
+  get hasActiveHinge() {
+    const index = this.stack.at(-1)
+    const m = index === undefined ? undefined : this.motions[index]
+    return m?.kind === 'hinge' && Math.abs(m.angleDeg) < 180
+  }
   targetErrors = new Map<string, number>()
   fold(
     id: string,
@@ -76,6 +83,7 @@ export class Engine extends Chart {
     direction: Direction = 'valley',
     layers: 'all' | 'exposed' = 'all',
   ) {
+    if (this.hasActiveHinge) fail('E_SUBSET', 'Undo partial hinges before folding flat.')
     const p = this.locate(from),
       q = this.locate(to),
       delta = sub(p, q)
@@ -118,6 +126,21 @@ export class Engine extends Chart {
     if (error > this.size * 1e-5) fail('E_TARGET', 'Point missed its captured target.')
     this.targetErrors.set(id, error)
   }
+  hinge(id: string, target: string, crease: string, direction: Direction, angleDeg: number) {
+    if (this.motions.some((m) => m.kind === 'coupled'))
+      fail('E_SUBSET', 'Partial hinges require a sequence of core moves.')
+    const guide = this.reopened.get(target)
+    if (guide === undefined)
+      fail('E_REF', 'Unknown or unopened flap.', 'Fold and unfold the flap first.', '/target')
+    if (crease !== this.motions[guide].id + '.crease')
+      fail('E_REF', 'The crease and flap must come from the same fold.', '', '/crease')
+    const delta = direction === 'valley' ? angleDeg : -angleDeg
+    if (!(angleDeg > 0 && angleDeg < 180))
+      fail('E_TARGET', 'Expected a partial turn.', '', '/angleDeg')
+    const { axisMm, packet } = resolveHinge(this, guide, delta)
+    this.stack.push(this.motions.length)
+    this.apply({ id, kind: 'hinge', axisMm, angleDeg: delta, creases: [] }, packet, rank)
+  }
   unfold(id: string, of: string) {
     const index = this.stack.at(-1)
     if (
@@ -131,6 +154,7 @@ export class Engine extends Chart {
         'Name the latest active fold since the last turn.',
         '/of',
       )
+    if (!this.hasActiveHinge) this.reopened.set(of + '.flap', index)
     this.stack.pop()
     const m = this.motions[index]
     if (m.kind !== 'hinge') fail('E_UNDO', 'Not a hinge.')
@@ -142,6 +166,7 @@ export class Engine extends Chart {
     )
   }
   turnOver(id: string, axis: 'x' | 'y') {
+    if (this.hasActiveHinge) fail('E_SUBSET', 'Undo partial hinges before turning over.')
     const center = (v: number[]) => 0.5 * (Math.min(...v) + Math.max(...v))
     const a: Vec = [center(this.now.map((v) => v[0])), center(this.now.map((v) => v[1])), 0]
     const b = add(a, axis === 'x' ? [this.size, 0, 0] : [0, this.size, 0])

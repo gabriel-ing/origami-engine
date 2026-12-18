@@ -27,7 +27,7 @@
     }
   },
   "if": {"required": ["profile"], "properties": {"profile": {"const": "compound"}}},
-  "else": {"properties": {"steps": {"items": {"properties": {"op": {"enum": ["fold","unfold","turnOver","checkpoint"]}}}}}},
+  "else": {"properties": {"steps": {"items": {"properties": {"op": {"enum": ["fold","hinge","unfold","turnOver","checkpoint"]}}}}}},
   "$defs": {
     "text": {"type": "string", "pattern": "\\S", "maxLength": 2000},
     "id": {"type": "string", "pattern": "^[a-z][a-zA-Z0-9_]{0,47}$"},
@@ -60,6 +60,15 @@
             "layers":{"enum":["all","exposed"],"default":"all"}
           },
           "required":["from","to"]
+        },
+        {
+          "properties": {
+            "op":{"const":"hinge"},
+            "target":{"$ref":"#/$defs/ref"}, "crease":{"$ref":"#/$defs/ref"},
+            "direction":{"enum":["valley","mountain"]},
+            "angleDeg":{"type":"number","exclusiveMinimum":0,"exclusiveMaximum":180}
+          },
+          "required":["target","crease","direction","angleDeg"]
         },
         {"properties":{"op":{"const":"unfold"},"of":{"$ref":"#/$defs/id"}},"required":["of"]},
         {"properties":{"op":{"const":"turnOver"},"axis":{"enum":["x","y"]}},"required":["axis"]},

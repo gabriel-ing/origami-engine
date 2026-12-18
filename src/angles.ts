@@ -1,6 +1,6 @@
 import type { Chart } from './chart.js'
 import type { Operation } from './player.js'
-import { unit, dot, sub } from './math.js'
+import { unit, dot, sub, cross, norm, signedAngle } from './math.js'
 import type { Vec } from './math.js'
 import { ratio } from './kinematics.js'
 
@@ -10,6 +10,24 @@ const angle = (a: Vec, b: Vec) =>
 /** Measure directions from independent material landmarks on the resolved
  * endpoint. Angular constraints use unsigned magnitudes in degrees. */
 export function angularResidual(e: Chart, m: Operation, pose: Vec[]) {
+  if (m.kind === 'hinge' && Math.abs(m.angleDeg) < 180) {
+    const [a, b] = m.axisMm,
+      axis = unit(sub(b, a))
+    // The most displaced vertex gives the longest available lever arm.
+    let index = 0,
+      distance = 0
+    for (const [i, p] of pose.entries()) {
+      const d = norm(sub(p, m.startPositionsMm[i]))
+      if (d > distance) {
+        distance = d
+        index = i
+      }
+    }
+    const radial = (p: Vec) => cross(axis, sub(p, a))
+    return Math.abs(
+      signedAngle(axis, radial(m.startPositionsMm[index]), radial(pose[index])) - m.angleDeg,
+    )
+  }
   if (m.kind !== 'coupled') return
   const h = e.size / 2
   const at = (x: number, y: number) => e.locate([x * h, y * h, 0], pose)
