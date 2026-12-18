@@ -7,7 +7,7 @@
 - [Implementation history and roadmap](../PROGRESS.md) records milestones and open work.
 - [Draft specification](../SPEC.md) describes the design, including proposals beyond the current release.
 
-## Try the offline viewer
+## Try the web app or offline viewer
 
 From the repository root, use Node.js 22 or newer.
 
@@ -16,21 +16,27 @@ npm ci
 npm run viewer
 ```
 
-Open `site/index.html` directly. The file contains the compiler worker, validator,
-player and all 25 lessons. You can copy the file to another machine and
-use it offline. Rebuild it after editing the viewer, engine or examples.
+Open `site/index.html` directly, or serve the complete `site/` directory on a
+static host. The HTML contains the compiler worker, validator, player and every
+example lesson. The hosted viewer loads the generated `models.json` from the
+same directory, with its embedded copy as an offline fallback. Rebuild and
+redeploy after changing the viewer, engine or examples.
+
+Add an instruction (`*.instructions.json`) or assembly (`*.assembly.json`) in
+`examples/` and it appears automatically on the next build. Use
+`examples/library.json` only to override collection, level, orientation or
+ordering. Instructions default to Models; assemblies default to Advanced.
 
 The viewer opens on the finished crane. Press **Play** to start at the first
-fold. Drag to orbit, scroll to zoom, or use the timeline to inspect a motion.
-**Other side** changes the camera. A `turnOver` instruction moves the sheet
+fold. Drag to orbit, pinch or scroll to zoom, or use the timeline to inspect a motion.
+**Other side** under **View & paper settings** changes the camera. A `turnOver` instruction moves the sheet
 and changes the layer order for subsequent folds.
 
 ## Model library
 
-**Library** pauses playback. Browse the five Christmas projects, eleven models,
-four advanced projects or five practice lessons. A card shows the finished fold and the
+**Library** pauses playback. Browse Models, Christmas, Advanced and Practice, plus any additional collections. A card shows the finished fold and the
 number of teaching steps. Select a card to inspect the result and press
-**Play** to fold from the start. The dropdown opens the first instruction
+**Play** to fold from the start. The dropdown under **Files & validation** opens the first instruction
 directly. **Close** or Escape returns to the same pose.
 
 Choose **Models → Butterfly** to see the [partial hinges](authoring.md#partial-hinges).
@@ -84,10 +90,11 @@ Switch back for the branches. **Layers** shows the pleats from a low angle.
 
 ## Inspect paper
 
+Open **View & paper settings** for these controls.
+
 Try **Half fold**, advance to the end and choose **Layers**. This fits the
 model at a shallow angle so you can see both faces. Increase **Layer spacing**
-to follow an individual flap. On narrow screens the slider sits below
-playback. Use **Other side** to check the back. From
+to follow an individual flap. On narrow screens, the settings section sits below the instructions. Use **Other side** to check the back. From
 **Top**, a flat stack still projects onto the same outline.
 
 | Control | Effect |
@@ -109,7 +116,7 @@ leaves collision checks, fold positions and saved files unchanged.
 
 ## Open and save
 
-**Open JSON** accepts author instructions, saved lessons and assemblies produced
+Under **Files & validation**, **Open JSON** accepts author instructions, saved lessons and assemblies produced
 by this engine. The viewer rejects files over 12,000,000 bytes. It checks a
 new file in a worker before replacing the active lesson. A failed load pauses
 playback and keeps the last working lesson and timeline position.
@@ -119,3 +126,4 @@ instruction or assembly source separately for editing. **Save report** downloads
 checks for the current lesson. A report cannot be opened as a lesson.
 Reopening a saved lesson recalculates the checks available without source.
 See [report differences](engine.md#reports).
+

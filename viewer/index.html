@@ -3,423 +3,845 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>Origami Engine · Folding desk</title>
+    <title>Origami Atelier · Folding studio</title>
     <style>
       * {
         box-sizing: border-box;
       }
       :root {
         font:
-          15px/1.45 system-ui,
+          16px/1.5 system-ui,
+          -apple-system,
+          BlinkMacSystemFont,
           sans-serif;
-        color: #1f322f;
-        background: #f8f8f3;
-        --green: #19564a;
-        --line: #d6dcd6;
+        color: #241b33;
+        background: #f8f7fa;
+        --green: #7453ad;
+        --line: #e8e3ed;
+        --muted: #70677e;
+        --soft: #f2eef7;
+        --strong: #634292;
+        --focus: #9c7dc8;
       }
       body {
         margin: 0;
       }
-      main {
-        display: grid;
-        grid-template-columns: minmax(0, 1fr) 326px;
-        height: calc(100dvh - 70px);
+      button,
+      input,
+      select,
+      summary {
+        -webkit-tap-highlight-color: transparent;
       }
-      header,
-      .row,
-      footer,
-      .toolbar {
+      header {
+        height: 68px;
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        padding: 0 max(26px, calc((100vw - 1440px) / 2 + 28px));
+        background: #fff;
+        border-bottom: 1px solid var(--line);
+      }
+      .brand {
         display: flex;
         align-items: center;
         gap: 10px;
-      }
-      header {
-        height: 70px;
-        padding: 0 26px;
-        border-bottom: 1px solid var(--line);
-        background: white;
-      }
-      strong {
-        font-size: 19px;
-        letter-spacing: -0.7px;
-      }
-      header strong {
         margin-right: auto;
+        white-space: nowrap;
+      }
+      .brand svg {
+        width: 30px;
+        height: 30px;
+      }
+      .brand strong {
+        font-size: 19px;
+        letter-spacing: -0.9px;
+        font-weight: 680;
+      }
+      .brand small {
+        font-size: 12px;
+        letter-spacing: 1px;
+        color: var(--muted);
+        margin-left: 10px;
       }
       button,
       select,
       .file {
         font: inherit;
         font-size: 14px;
-        background: white;
-        padding: 8px 13px;
-        border: 1px solid var(--line);
-        border-radius: 7px;
+        font-weight: 550;
         color: inherit;
+        padding: 10px 14px;
+        min-height: 44px;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        background: #fff;
         cursor: pointer;
+        transition:
+          background 0.18s,
+          border-color 0.18s;
       }
-      .assembly #uv,
-      .assembly #spacingRow,
-      .assembly .singleSheet {
-        display: none;
+      button,
+      .file {
+        display: inline-flex;
+        justify-content: center;
+        align-items: center;
+        gap: 8px;
       }
       button:hover,
-      select:hover,
-      .file:hover {
-        border-color: var(--green);
-        background: #eff4ef;
+      .file:hover,
+      select:hover {
+        background: #f4eff8;
+        border-color: #c5b4d8;
+      }
+      :focus-visible,
+      .file:focus-within {
+        outline: 2px solid var(--focus);
+        outline-offset: 3px;
+      }
+      button:disabled,
+      select:disabled {
+        opacity: 0.5;
+        cursor: default;
       }
       .primary {
-        border-color: var(--green);
         background: var(--green);
-        color: white;
-        min-width: 84px;
+        color: #fff;
+        border-color: transparent;
+        font-weight: 650;
       }
       .primary:hover {
-        background: #0c463b;
+        background: var(--strong);
+        border-color: transparent;
+      }
+      select {
+        appearance: none;
+        padding-right: 30px;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23705e85' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+        background-repeat: no-repeat;
+        background-position: right 10px center;
+      }
+      main {
+        max-width: 1440px;
+        margin: auto;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 345px;
+        gap: 28px;
+        padding: 28px;
+        height: calc(100dvh - 68px);
+        min-height: 550px;
       }
       section {
         display: grid;
-        grid-template-rows: 1fr auto;
+        grid-template-rows: auto minmax(0, 1fr) auto;
+        min-width: 0;
         min-height: 0;
+        gap: 14px;
+      }
+      .model-heading {
+        display: flex;
+        align-items: center;
+        min-width: 0;
+        justify-content: space-between;
+        gap: 12px;
+      }
+      h1 {
+        font-size: clamp(26px, 3vw, 37px);
+        line-height: 1.12;
+        font-weight: 680;
+        letter-spacing: -1.4px;
+        margin: 0;
+        overflow-wrap: anywhere;
+      }
+      .model-heading a {
+        color: var(--muted);
+        font-size: 13px;
+        text-decoration: none;
+        white-space: nowrap;
       }
       .stage {
         overflow: hidden;
         position: relative;
         min-height: 0;
-        background:
-          radial-gradient(#bfcac477 0.9px, transparent 1px) 0 0/22px 22px,
-          #eef1ed;
+        isolation: isolate;
+        border-radius: 20px;
+        background: radial-gradient(ellipse at 46% 38%, #f9f7fd 0%, #f0ebf7 56%, #e7dff1 100%);
       }
       .stage canvas {
+        position: absolute;
+        inset: 0;
         display: block;
         width: 100%;
         height: 100%;
-        position: absolute;
         cursor: grab;
         touch-action: none;
       }
       .stage canvas:active {
         cursor: grabbing;
       }
-      .toolbar {
+      .view-controls {
         position: absolute;
-        top: 19px;
-        left: 24px;
-        right: 24px;
-        flex-wrap: wrap;
-        pointer-events: none;
+        right: 12px;
+        bottom: 12px;
+        display: flex;
+        gap: 2px;
+        padding: 3px;
+        border-radius: 14px;
+        background: #fffffff2;
+        box-shadow: 0 2px 14px #29203b10;
       }
-      .toolbar > * {
-        pointer-events: auto;
+      .view-controls button {
+        min-height: 44px;
+        width: 44px;
+        padding: 0;
+        border: 0;
+        background: transparent;
+        font-size: 22px;
+        font-weight: 450;
+        border-radius: 10px;
+      }
+      .view-controls button:hover {
+        background: var(--soft);
+      }
+      .fit-icon {
+        width: 18px;
+        height: 18px;
+        background:
+          linear-gradient(#665778, #665778) left top/7px 2px no-repeat,
+          linear-gradient(#665778, #665778) left top/2px 7px no-repeat,
+          linear-gradient(#665778, #665778) right top/7px 2px no-repeat,
+          linear-gradient(#665778, #665778) right top/2px 7px no-repeat,
+          linear-gradient(#665778, #665778) left bottom/7px 2px no-repeat,
+          linear-gradient(#665778, #665778) left bottom/2px 7px no-repeat,
+          linear-gradient(#665778, #665778) right bottom/7px 2px no-repeat,
+          linear-gradient(#665778, #665778) right bottom/2px 7px no-repeat;
       }
       #status {
         position: absolute;
-        left: 24px;
-        bottom: 16px;
-        max-width: 88%;
-        background: #eef1eddb;
-        color: #4c625b;
-        padding: 3px;
+        left: 14px;
+        bottom: 15px;
+        max-width: calc(100% - 166px);
+        color: #746582;
+        font-size: 12px;
+        line-height: 1.35;
         pointer-events: none;
       }
       #status.error {
+        z-index: 2;
         color: #8c2d25;
         background: #fff4ec;
-        padding: 12px;
+        border-radius: 9px;
+        padding: 10px;
+        max-width: calc(100% - 24px);
+      }
+      footer {
+        display: grid;
+        grid-template-columns: 1fr 1.2fr 1fr auto;
+        gap: 8px;
+        min-width: 0;
+      }
+      .timeline {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        grid-column: 1/-1;
+        min-width: 0;
+      }
+      #time {
+        width: 100%;
+        min-width: 0;
+        flex: 1;
+      }
+      #progress {
+        min-width: 36px;
+        text-align: right;
+        font-size: 12px;
+        font-variant-numeric: tabular-nums;
+      }
+      #play {
+        min-width: 0;
+      }
+      #prev,
+      #next {
+        background: #fff;
+      }
+      #prev:hover,
+      #next:hover {
+        background: var(--soft);
+      }
+      #speed {
+        width: 74px;
+        min-width: 0;
       }
       aside {
-        background: white;
-        border-left: 1px solid var(--line);
+        min-width: 0;
         overflow: auto;
-        padding: 26px 22px;
+        scrollbar-width: thin;
+        padding: 0 2px;
       }
-      h1 {
-        font:
-          normal 34px/1.05 Georgia,
-          serif;
-        letter-spacing: -1.3px;
-        margin: 12px 0 14px;
+      .instruction {
+        padding: 22px 23px;
+        border: 1px solid var(--line);
+        background: #fff;
+        border-radius: 16px;
       }
-      h2,
-      .label {
-        font: 600 11px/1.4 system-ui;
-        letter-spacing: 1.6px;
-        text-transform: uppercase;
-        color: #566e66;
-      }
-      h2 {
-        margin: 0 0 12px;
-      }
-      hr {
-        border: 0;
-        border-top: 1px solid var(--line);
-        margin: 22px 0;
+      #count {
+        font-size: 13px;
+        color: var(--green);
+        font-weight: 650;
+        margin-bottom: 8px;
       }
       #step {
+        border: 0;
+        background-color: var(--soft);
+        font-size: 15px;
+        font-weight: 650;
         width: 100%;
-        font-weight: 600;
+        min-height: 46px;
+        padding-left: 11px;
+        text-overflow: ellipsis;
       }
       #text {
-        min-height: 62px;
+        font-size: 16px;
+        line-height: 1.6;
+        margin: 14px 0 0;
+        overflow-wrap: anywhere;
+      }
+      details {
+        margin-top: 16px;
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        background: #fff;
+      }
+      summary {
+        list-style: none;
+        min-height: 54px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font-size: 14px;
+        font-weight: 650;
+        padding: 12px 16px;
+        cursor: pointer;
+      }
+      summary::-webkit-details-marker {
+        display: none;
+      }
+      summary::after {
+        content: '';
+        flex: 0 0 8px;
+        height: 8px;
+        border-right: 1.8px solid var(--muted);
+        border-bottom: 1.8px solid var(--muted);
+        transform: rotate(45deg);
+        margin: 0 3px 4px 10px;
+      }
+      details[open] summary::after {
+        transform: rotate(225deg);
+        margin-bottom: 0;
+      }
+      details[open] summary {
+        border-bottom: 1px solid var(--line);
+      }
+      .settings {
+        padding: 16px;
+      }
+      h2 {
+        font-size: 14px;
+        line-height: 1.4;
+        letter-spacing: 0;
+        margin: 0 0 9px;
+        font-weight: 650;
+      }
+      .row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .settings .row {
+        justify-content: space-between;
+        gap: 8px;
+        flex-wrap: wrap;
+        margin-bottom: 8px;
+      }
+      .settings .row label {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 14px;
+      }
+      .settings select {
+        max-width: 155px;
+        min-height: 44px;
+        font-size: 14px;
+      }
+      .settings .view-preset {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 6px;
+        margin-bottom: 18px;
+      }
+      .view-preset button {
+        padding: 9px 5px;
+        font-size: 14px;
+      }
+      .settings #example {
+        width: 100%;
+        max-width: none;
+        margin: 6px 0 12px;
+      }
+      .settings .file {
+        width: 100%;
+      }
+      .settings ~ a {
+        display: inline-block;
+        color: var(--muted);
+        font-size: 12px;
+        text-decoration: none;
       }
       input {
         accent-color: var(--green);
         cursor: pointer;
         vertical-align: middle;
       }
+      input[type='range'] {
+        min-height: 32px;
+      }
+      input[type='checkbox'] {
+        width: 18px;
+        height: 18px;
+        margin: 0;
+      }
       input[type='color'] {
+        width: 36px;
+        height: 32px;
         padding: 0;
-        width: 34px;
-        height: 28px;
-        border: none;
+        border: 0;
         background: none;
-      }
-      aside label {
-        font-size: 14px;
-        display: flex;
-        align-items: center;
-        gap: 6px;
-        margin: 8px 0;
-      }
-      aside .row {
-        justify-content: space-between;
-        flex-wrap: wrap;
       }
       #spacing,
       #thickness {
         flex: 1;
-        min-width: 70px;
-        width: 90px;
+        min-width: 45px;
+        width: 70px;
       }
       #gapWidth,
       #edgeWidth {
-        min-width: 46px;
+        min-width: 41px;
         text-align: right;
       }
-      #style,
-      #layer {
-        max-width: 140px;
-        padding: 5px;
-      }
       small,
-      .mono,
       output {
+        color: var(--muted);
+        font-size: 12px;
+      }
+      .mono {
         font:
-          12px/1.5 ui-monospace,
+          12px/1.6 ui-monospace,
           monospace;
-        color: #526761;
-      }
-      #metrics {
         white-space: pre-line;
-        margin-bottom: 14px;
+        overflow-wrap: anywhere;
       }
-      footer {
-        padding: 20px 24px;
+      hr {
+        border: 0;
         border-top: 1px solid var(--line);
-        background: white;
-        flex-wrap: wrap;
-      }
-      #time {
-        flex: 1;
-        min-width: 85px;
-      }
-      #progress {
-        font-variant-numeric: tabular-nums;
+        margin: 16px 0;
       }
       #load {
         width: 1px;
         opacity: 0;
         position: absolute;
       }
-      .file:focus-within {
-        outline: 2px solid var(--green);
+      .assembly #uv,
+      .assembly #spacingRow,
+      .assembly .singleSheet {
+        display: none;
+      }
+      #metrics {
+        margin-bottom: 12px;
+      }
+      .settings .export-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 7px;
+      }
+      .export-row button {
+        padding: 9px 5px;
+      }
+      .source {
+        display: block;
+        margin-top: 14px;
+        color: var(--muted);
+        text-align: center;
+        font-size: 12px;
+        text-decoration: none;
+      }
+      .source:hover {
+        text-decoration: underline;
       }
       #library {
-        width: min(960px, 95vw);
+        width: min(1000px, 96vw);
         max-height: 90dvh;
-        border: 1px solid var(--line);
-        border-radius: 16px;
+        border: 0;
+        border-radius: 22px;
         padding: 0;
         color: inherit;
-        background: #fafbf7;
+        background: #faf9fc;
+        box-shadow: 0 24px 80px #2d1c3d30;
       }
       #library::backdrop {
-        background: #142d29a6;
+        background: #2a1c3c74;
+        backdrop-filter: blur(4px);
       }
       #library > div:first-child {
+        background: #fff;
         position: sticky;
         top: 0;
         z-index: 1;
-        padding: 20px;
-        background: inherit;
+        padding: 22px 24px 14px;
         border-bottom: 1px solid var(--line);
       }
       #libraryTitle {
         margin: 0 auto 0 0;
-        font: normal 30px Georgia, serif;
+        font-size: 26px;
         letter-spacing: -1px;
-        text-transform: none;
-        color: inherit;
+      }
+      #libraryTitle small {
+        font-size: 12px;
+        font-weight: 500;
+        letter-spacing: 0;
+        margin-left: 6px;
+      }
+      #closeLibrary {
+        border: 0;
+        background: var(--soft);
+        width: 44px;
+        padding: 0;
+        font-size: 23px;
+        font-weight: 400;
       }
       #collections {
-        margin-top: 14px;
-        gap: 4px;
+        margin-top: 16px;
+        gap: 6px;
+        overflow-x: auto;
+        scrollbar-width: none;
+      }
+      #collections button {
+        background: transparent;
+        border-color: transparent;
+        font-size: 14px;
+        min-height: 44px;
+        padding: 8px 13px;
+        white-space: nowrap;
+        flex-shrink: 0;
+        color: var(--muted);
       }
       #collections [aria-pressed='true'] {
-        background: var(--green);
-        color: white;
+        color: var(--strong);
+        background: #ece4f6;
+        border-color: transparent;
       }
       #cards {
         display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(158px, 1fr));
-        gap: 12px;
-        padding: 20px;
+        grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+        gap: 16px;
+        padding: 20px 24px;
       }
       #cards button {
+        position: relative;
+        min-width: 0;
         display: flex;
         flex-direction: column;
-        min-width: 0;
+        align-items: flex-start;
         text-align: left;
-        padding: 10px;
-        gap: 4px;
-        border-radius: 12px;
+        padding: 0 0 12px;
+        border-radius: 13px;
+        overflow: hidden;
+        gap: 5px;
       }
       #cards canvas {
         width: 100%;
         height: auto;
-        aspect-ratio: 1;
-        margin-bottom: 6px;
+        aspect-ratio: 1.15;
+        background: radial-gradient(ellipse, #faf7fd, #eee7f6);
+        margin-bottom: 5px;
       }
       #cards strong {
-        font-size: 16px;
-        line-height: 1.2;
-        letter-spacing: -0.4px;
+        font-size: 15px;
+        font-weight: 650;
+        letter-spacing: -0.3px;
+        line-height: 1.3;
+        margin: 0 12px;
+        overflow-wrap: anywhere;
       }
       #cards span {
+        position: absolute;
+        top: 8px;
+        left: 8px;
+        border-radius: 6px;
+        background: #fffd;
+        padding: 2px 6px;
         font-size: 12px;
+        color: var(--strong);
         font-weight: 600;
-        color: var(--green);
+        z-index: 1;
       }
       #cards small {
+        padding: 0 12px;
         margin-top: auto;
       }
-      @media (max-width: 540px) {
-        #library > div:first-child, #cards { padding: 12px; }
-        #cards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-        #collections { display:grid; grid-template-columns: 1fr 1fr; }
-        #collections button { padding: 7px 3px; }
-        #libraryTitle { font-size: 24px; }
-        header { gap: 5px; }
-        header svg { display: none; }
-        header #browse { min-width: 0; }
-      }
-      @media (max-width: 780px) {
+      @media (max-width: 1000px) {
         main {
-          display: block;
-          height: auto;
+          grid-template-columns: minmax(0, 1fr) 300px;
+          padding: 22px;
+          gap: 20px;
         }
+        .instruction {
+          padding: 18px;
+        }
+      }
+      @media (max-width: 720px) {
         header {
-          padding: 8px 14px;
-          gap: 6px;
+          height: 58px;
+          padding: 0 14px;
+          gap: 8px;
+        }
+        .brand {
+          gap: 7px;
+          min-width: 0;
+        }
+        .brand svg {
+          width: 26px;
+          height: 26px;
+          flex-shrink: 0;
+        }
+        .brand strong {
+          font-size: 17px;
+          letter-spacing: -0.6px;
+        }
+        .brand small {
+          display: none;
+        }
+        header #browse {
+          min-height: 42px;
+          padding: 8px 13px;
+          font-size: 14px;
+          white-space: nowrap;
+        }
+        main {
+          display: flex;
+          flex-direction: column;
           height: auto;
-          flex-wrap: wrap;
-        }
-        header strong {
-          font-size: clamp(13px, 4vw, 16px);
-        }
-        header select {
-          max-width: 45vw;
-        }
-        header .file {
-          order: 2;
-        }
-        header select {
-          order: 3;
-          max-width: none;
-          width: 100%;
+          min-height: 0;
+          padding: 13px 13px max(22px, env(safe-area-inset-bottom));
+          gap: 12px;
         }
         section {
-          height: 63dvh;
+          display: grid;
+          grid-template-rows: auto clamp(210px, 42svh, 430px) auto;
+          gap: 9px;
         }
-        aside {
-          padding: 20px;
-          border-top: 1px solid var(--line);
-        }
-        footer,
-        .toolbar {
-          gap: 6px;
-        }
-        footer {
-          padding: 12px;
-        }
-        button,
-        select,
-        .file {
-          padding: 7px 9px;
-        }
-        .toolbar {
-          top: 12px;
-          left: 12px;
-          right: 12px;
-        }
-        #status {
-          left: 12px;
-          bottom: 5px;
-        }
-        #time {
-          order: -1;
-          flex-basis: 100%;
-        }
-        #spacingRow {
-          padding-bottom: 10px;
-          margin-bottom: 16px;
-          border-bottom: 1px solid var(--line);
-        }
-        #text {
-          min-height: 0;
+        .model-heading {
+          min-height: 34px;
+          align-items: center;
+          padding: 0 2px;
         }
         h1 {
-          font-size: 28px;
+          font-size: clamp(23px, 6vw, 30px);
+          line-height: 1.14;
+          letter-spacing: -0.9px;
+        }
+        .model-heading a {
+          display: none;
+        }
+        .stage {
+          border-radius: 16px;
+        }
+        .view-controls {
+          right: 8px;
+          bottom: 8px;
+        }
+        .view-controls button {
+          width: 44px;
+          min-height: 44px;
+        }
+        #status {
+          left: 10px;
+          bottom: 13px;
+          font-size: 11px;
+          max-width: calc(100% - 158px);
+        }
+        footer {
+          gap: 7px;
+          grid-template-columns: 1fr 1.25fr 1fr 59px;
+        }
+        footer button {
+          padding: 7px 7px;
+          min-width: 0;
+          min-height: 44px;
+        }
+        #speed {
+          width: 59px;
+          padding: 8px 22px 8px 8px;
+          background-position: right 6px center;
+          font-size: 13px;
+        }
+        #time {
+          min-height: 28px;
+        }
+        #progress {
+          min-width: 33px;
+        }
+        aside {
+          padding: 0;
+          overflow: visible;
+        }
+        .instruction {
+          padding: 13px 14px;
+          border-radius: 13px;
+        }
+        #count {
+          font-size: 12px;
+          margin-bottom: 6px;
+        }
+        #step {
+          min-height: 44px;
+          font-size: 14px;
+        }
+        #text {
+          font-size: 15px;
+          margin: 9px 0 0;
+          line-height: 1.45;
+        }
+        details {
+          margin-top: 9px;
+          border-radius: 13px;
+        }
+        summary {
+          min-height: 46px;
+        }
+        .settings select {
+          max-width: 165px;
+        }
+        .source {
+          margin-top: 10px;
+        }
+        #library {
+          inset: 0;
+          width: 100%;
+          height: 100%;
+          max-width: none;
+          max-height: 100dvh;
+          margin: 0;
+          border-radius: 0;
+        }
+        #library > div:first-child {
+          padding: 12px 14px 9px;
+        }
+        #libraryTitle {
+          font-size: 23px;
+        }
+        #libraryTitle small {
+          font-size: 12px;
+        }
+        #collections {
+          margin-top: 10px;
+          gap: 3px;
+        }
+        #collections button {
+          font-size: 13px;
+          padding: 8px 11px;
+        }
+        #cards {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          gap: 10px;
+          padding: 12px 14px max(20px, env(safe-area-inset-bottom));
+        }
+        #cards strong {
+          margin: 0 9px;
+          font-size: 14px;
+        }
+        #cards small {
+          padding: 0 9px;
+        }
+      }
+      @media (max-width: 350px) {
+        header {
+          padding: 0 10px;
+        }
+        .brand strong {
+          font-size: 16px;
+        }
+        header #browse {
+          padding: 8px 10px;
+        }
+        main {
+          padding-left: 10px;
+          padding-right: 10px;
+        }
+        #libraryTitle small {
+          display: none;
+        }
+      }
+      @media (max-width: 720px) and (max-height: 620px) {
+        section {
+          grid-template-rows: auto clamp(190px, 37svh, 225px) auto;
+        }
+        main {
+          gap: 10px;
+          padding-top: 9px;
+        }
+        #text {
+          font-size: 14px;
         }
       }
     </style>
   </head>
   <body>
     <header>
-      <svg width="33" height="32" viewBox="0 0 36 34" aria-hidden="true">
-        <path fill="#17564a" d="M1 2l33 10-22 19z" />
-        <path fill="#8ab8a5" d="M1 2l22 17-11 12z" />
-        <path fill="#ed9450" d="M23 19L34 12 32 30z" />
-      </svg>
-      <strong>Origami Engine</strong>
+      <div class="brand">
+        <svg width="30" height="30" viewBox="0 0 36 34" aria-hidden="true">
+          <path fill="#7453ad" d="M1 2l33 10-22 19z" />
+          <path fill="#b59cd4" d="M1 2l22 17-11 12z" />
+          <path fill="#d4c3e9" d="M23 19L34 12 32 30z" />
+        </svg>
+        <strong>Origami Atelier</strong><small lang="ja">折り紙</small>
+      </div>
       <button id="browse" aria-haspopup="dialog" class="primary">Library</button>
-      <select id="example" aria-label="Example lesson"></select>
-      <label class="file">Open JSON<input type="file" id="load" accept=".json" /></label>
     </header>
     <main>
-      <section>
-        <div class="stage">
-          <canvas aria-label="Paper model. Drag to orbit and scroll to zoom."></canvas>
-          <div class="toolbar">
-            <button id="reset">Fit view</button><button id="top">Top</button><button id="tilt">Layers</button
-            ><button id="flip">Other side</button><button id="uv">Material map</button>
-          </div>
-          <small id="status" role="status">Compiling and checking motion…</small>
+      <section aria-label="Model viewer">
+        <div class="model-heading">
+          <h1 id="name">Loading model</h1>
         </div>
-        <footer>
-          <button id="prev" aria-label="Previous step">Back</button
-          ><button id="play" class="primary">Play</button><button id="next">Next</button>
-          <input
-            type="range"
-            id="time"
-            min="0"
-            max="1"
-            step="0.0001"
-            value="0"
-            aria-label="Lesson timeline"
-          />
-          <output id="progress"></output>
+        <div class="stage">
+          <canvas
+            aria-label="Interactive paper model. Drag to orbit; pinch or scroll to zoom."
+          ></canvas>
+          <small id="status" role="status">Loading model…</small>
+          <div class="view-controls" aria-label="Camera controls">
+            <button id="reset" aria-label="Fit view" title="Fit view">
+              <span class="fit-icon" aria-hidden="true"></span>
+            </button>
+            <button id="zoomOut" aria-label="Zoom out" title="Zoom out">−</button>
+            <button id="zoomIn" aria-label="Zoom in" title="Zoom in">+</button>
+          </div>
+        </div>
+        <footer aria-label="Playback">
+          <div class="timeline">
+            <input
+              type="range"
+              id="time"
+              min="0"
+              max="1"
+              step="0.0001"
+              value="0"
+              aria-label="Lesson timeline"
+            />
+            <output id="progress"></output>
+          </div>
+          <button id="prev" aria-label="Previous step">Back</button>
+          <button id="play" class="primary">Play</button>
+          <button id="next" aria-label="Next step">Next</button>
           <select id="speed" aria-label="Playback speed">
             <option value=".25">¼×</option>
             <option value=".5">½×</option>
@@ -428,54 +850,79 @@
           </select>
         </footer>
       </section>
-      <aside>
-        <div class="label" id="count">Folding lesson</div>
-        <h1 id="name">Folding desk</h1>
-        <select id="step" aria-label="Instruction"></select>
-        <p id="text">Select an example or open instructions or a saved lesson.</p>
-        <hr />
-        <h2>Inspect paper</h2>
-        <div class="row">
-          <label for="style">Render style</label>
-          <select id="style"></select>
+      <aside aria-label="Folding instructions and settings">
+        <div class="instruction">
+          <div id="count">Folding lesson</div>
+          <select id="step" aria-label="Instruction"></select>
+          <p id="text">Select a model from the library.</p>
         </div>
-        <div class="row" id="spacingRow">
-          <label for="spacing">Layer spacing</label>
-          <input type="range" id="spacing" min="0" max="100" step="1" value="35" />
-          <output id="gapWidth" for="spacing">35%</output>
-        </div>
-        <div class="row singleSheet">
-          <label for="thickness">Edge thickness</label>
-          <input type="range" id="thickness" min="0" max="6" step="0.5" value="2" />
-          <output id="edgeWidth" for="thickness">2 px</output>
-        </div>
-        <div class="row singleSheet">
-          <label><input id="outside" type="color" /> Outside</label
-          ><label><input id="inside" type="color" /> Inside</label>
-        </div>
-        <div class="row">
-          <label><input type="checkbox" id="creases" checked /> Creases</label
-          ><label><input type="checkbox" id="wire" /> Mesh</label>
-        </div>
-        <div class="row">
-          <label for="layer">Isolate rank</label
-          ><select id="layer">
-            <option value="">All layers</option>
-          </select>
-        </div>
-        <hr />
-        <h2>Validation</h2>
-        <div class="mono" id="metrics"></div>
-        <div class="row">
-          <button id="save">Save lesson</button><button id="report">Save report</button>
-        </div>
+        <details id="inspector">
+          <summary>View &amp; paper settings</summary>
+          <div class="settings">
+            <h2>View</h2>
+            <div class="view-preset">
+              <button id="top">Top</button><button id="tilt">Layers</button>
+              <button id="flip">Other side</button><button id="uv">Material map</button>
+            </div>
+            <h2>Appearance</h2>
+            <div class="row">
+              <label for="style">Render style</label
+              ><select id="style"></select>
+            </div>
+            <div class="row" id="spacingRow">
+              <label for="spacing">Layer spacing</label>
+              <input type="range" id="spacing" min="0" max="100" step="1" value="35" />
+              <output id="gapWidth" for="spacing">35%</output>
+            </div>
+            <div class="row singleSheet">
+              <label for="thickness">Edge thickness</label>
+              <input type="range" id="thickness" min="0" max="6" step="0.5" value="2" />
+              <output id="edgeWidth" for="thickness">2 px</output>
+            </div>
+            <div class="row singleSheet">
+              <label><input id="outside" type="color" /> Outside</label>
+              <label><input id="inside" type="color" /> Inside</label>
+            </div>
+            <div class="row">
+              <label><input type="checkbox" id="creases" checked /> Creases</label>
+              <label><input type="checkbox" id="wire" /> Mesh</label>
+            </div>
+            <div class="row">
+              <label for="layer">Isolate rank</label>
+              <select id="layer">
+                <option value="">All layers</option>
+              </select>
+            </div>
+          </div>
+        </details>
+        <details id="files">
+          <summary>Files &amp; validation</summary>
+          <div class="settings">
+            <label for="example">Choose model directly</label>
+            <select id="example" aria-label="Example lesson"></select>
+            <label class="file">Open JSON<input type="file" id="load" accept=".json" /></label>
+            <hr />
+            <h2>Validation</h2>
+            <div class="mono" id="metrics"></div>
+            <div class="export-row">
+              <button id="save">Save lesson</button><button id="report">Save report</button>
+            </div>
+          </div>
+        </details>
+        <a
+          class="source"
+          href="https://github.com/gabriel-ing/origami-engine/tree/main"
+          target="_blank"
+          rel="noopener"
+          >Origami Engine</a
+        >
       </aside>
     </main>
     <dialog id="library" aria-labelledby="libraryTitle">
       <div>
         <div class="row">
-          <h2 id="libraryTitle">Model library</h2>
-          <button id="closeLibrary">Close</button>
+          <h2 id="libraryTitle">Models <small id="libraryCount"></small></h2>
+          <button id="closeLibrary" aria-label="Close model library">×</button>
         </div>
         <div id="collections" class="row" role="group" aria-label="Collection"></div>
       </div>

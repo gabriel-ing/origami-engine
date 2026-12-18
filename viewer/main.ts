@@ -7,6 +7,7 @@ import { styles } from './styles.js'
 import type { Style } from './styles.js'
 
 declare const WORKER: string, EXAMPLES: Example[]
+let examples = EXAMPLES
 const $ = (id: string) => document.getElementById(id)!
 const select = (id: string) => $(id) as HTMLSelectElement
 const input = (id: string) => $(id) as HTMLInputElement
@@ -16,14 +17,6 @@ const style = select('style')
 const spacing = input('spacing')
 const thickness = input('thickness')
 style.replaceChildren(...Object.entries(styles).map(([value, label]) => new Option(label, value)))
-// Keep the spacing control in view with the model on narrow screens.
-const narrow = matchMedia('(max-width: 780px)')
-function placeSpacing() {
-  if (narrow.matches) $('count').before($('spacingRow'))
-  else style.parentElement!.after($('spacingRow'))
-}
-narrow.onchange = placeSpacing
-placeSpacing()
 let local = ''
 let current = '0'
 let diamond = false
@@ -55,8 +48,11 @@ function draw() {
   const u = position - index
   const state = step.frame(u * u * (3 - 2 * u))
   const count = lesson.steps.length
-  $('count').textContent = 'Step ' + (index + 1) + ' of ' + count
-  $('text').textContent = step.text
+  const finished = position >= count
+  $('count').textContent = finished
+    ? 'Finished model · ' + count + ' steps'
+    : 'Step ' + (index + 1) + ' of ' + count
+  $('text').textContent = finished ? 'Play from the beginning or choose a folding step.' : step.text
   select('step').value = String(index)
   input('time').value = String(position)
   $('progress').textContent = Math.round((position / count) * 100) + '%'
@@ -130,7 +126,7 @@ async function load(example: string, file?: File, preview = false) {
       ? await file.text()
       : example === 'local'
         ? local
-        : EXAMPLES[Number(example)].source
+        : examples[Number(example)].source
   } catch (error) {
     if (id === request) message(String(error), true)
     return
@@ -165,19 +161,21 @@ async function load(example: string, file?: File, preview = false) {
     document.body.classList.toggle('assembly', 'placed' in data)
     const steps = lesson.steps
     $('name').textContent = lesson.title
-    select('step').replaceChildren(
-      ...steps.map((s, i) => new Option(i + 1 + '. ' + s.title, String(i))),
-    )
+    select('step').replaceChildren(...steps.map((s, i) => new Option(s.title, String(i))))
     input('time').max = String(steps.length)
     input('inside').value = lesson.paper.inside
     input('outside').value = lesson.paper.outside
     select('layer').value = ''
     $('metrics').textContent = metrics(data)
-    message('Drag to orbit · Scroll to zoom')
+    message(
+      matchMedia('(pointer: coarse)').matches
+        ? 'Drag · Pinch to zoom'
+        : 'Drag to orbit · Scroll to zoom',
+    )
     map = false
     zoom = 1
-    const entry = EXAMPLES[Number(example)]
-    diamond = entry ? !!entry.diamond : !('placed' in data) && usesDiamond(EXAMPLES, data.lesson)
+    const entry = examples[Number(example)]
+    diamond = entry ? !!entry.diamond : !('placed' in data) && usesDiamond(examples, data.lesson)
     const angle = camera(entry)
     yaw = preview ? angle.yaw : -0.35
     pitch = preview ? angle.pitch : 0.38
@@ -270,7 +268,7 @@ thickness.oninput = () => {
   draw()
 }
 for (const name of ['outside', 'inside', 'wire', 'creases', 'layer']) $(name).oninput = draw
-for (const target of [canvas, input('time'), thickness, spacing]) {
+for (const target of [input('time'), thickness, spacing]) {
   target.onpointerdown = (e) => {
     target.setPointerCapture(e.pointerId)
     dragging = true
@@ -280,29 +278,89 @@ for (const target of [canvas, input('time'), thickness, spacing]) {
     draw()
   }
 }
+const pointers = new Map<number, [number, number]>()
+function changeZoom(factor: number) {
+  zoom = Math.max(0.35, Math.min(5, zoom * factor))
+  draw()
+}
+canvas.onpointerdown = (e) => {
+  canvas.setPointerCapture(e.pointerId)
+  pointers.set(e.pointerId, [e.clientX, e.clientY])
+  dragging = true
+}
 canvas.onpointermove = (e) => {
-  if (!canvas.hasPointerCapture(e.pointerId) || map) return
-  yaw += e.movementX * 0.012
-  pitch += e.movementY * 0.012
+  const old = pointers.get(e.pointerId)
+  if (!old) return
+  const next: [number, number] = [e.clientX, e.clientY]
+  const other = [...pointers.entries()].find(([id]) => id !== e.pointerId)?.[1]
+  pointers.set(e.pointerId, next)
+  if (other) {
+    const previous = Math.hypot(old[0] - other[0], old[1] - other[1])
+    const distance = Math.hypot(next[0] - other[0], next[1] - other[1])
+    if (previous > 0) changeZoom(distance / previous)
+  } else if (!map) {
+    yaw += (next[0] - old[0]) * 0.012
+    pitch += (next[1] - old[1]) * 0.012
+    draw()
+  }
+}
+canvas.onlostpointercapture = (e) => {
+  pointers.delete(e.pointerId)
+  dragging = pointers.size > 0
   draw()
 }
 canvas.onwheel = (e) => {
   e.preventDefault()
-  zoom = Math.max(0.35, Math.min(5, zoom * Math.exp(-e.deltaY * 0.001)))
-  draw()
+  changeZoom(Math.exp(-e.deltaY * 0.001))
 }
+$('zoomIn').onclick = () => changeZoom(1.2)
+$('zoomOut').onclick = () => changeZoom(1 / 1.2)
 new ResizeObserver(draw).observe(canvas)
-const browse = library(EXAMPLES, url, (index) => load(index, undefined, true))
-$('browse').onclick = () => {
-  pause()
-  draw()
-  browse(result, current)
+// The hosted app reads the generated static catalogue. Opening index.html
+// directly retains the complete bundled catalogue and never makes a request.
+async function initialise() {
+  const browseButton = $('browse') as HTMLButtonElement
+  browseButton.disabled = true
+  if (location.protocol === 'https:' || location.protocol === 'http:') {
+    try {
+      const response = await fetch('./models.json', {
+        cache: 'no-cache',
+        signal: AbortSignal.timeout(4000),
+      })
+      if (!response.ok) throw Error('Catalogue unavailable.')
+      const data: unknown = await response.json()
+      if (
+        !Array.isArray(data) ||
+        !data.length ||
+        !data.every(
+          (item) =>
+            item &&
+            ['file', 'group', 'title', 'source'].every((key) => typeof item[key] === 'string'),
+        )
+      )
+        throw Error('Invalid catalogue.')
+      examples = data as Example[]
+    } catch {
+      // The same build includes a complete offline snapshot.
+      examples = EXAMPLES
+    }
+  }
+  $('libraryCount').textContent = examples.length + (examples.length === 1 ? ' lesson' : ' lessons')
+  const browse = library(examples, url, (index) => load(index, undefined, true))
+  browseButton.onclick = () => {
+    pause()
+    draw()
+    browse(result, current)
+  }
+  select('example').replaceChildren(...examples.map((s, i) => new Option(s.title, String(i))))
+  $('example').onchange = () => load(select('example').value)
+  $('load').onchange = () => {
+    const file = input('load').files?.[0]
+    input('load').value = ''
+    if (file) load('local', file)
+  }
+  browseButton.disabled = false
+  if (examples.length) load('0', undefined, true)
+  else message('No models found in examples.', true)
 }
-select('example').replaceChildren(...EXAMPLES.map((s, i) => new Option(s.title, String(i))))
-$('example').onchange = () => load(select('example').value)
-$('load').onchange = () => {
-  const file = input('load').files?.[0]
-  input('load').value = ''
-  if (file) load('local', file)
-}
-load('0', undefined, true)
+void initialise()

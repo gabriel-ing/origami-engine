@@ -55,8 +55,11 @@ TypeScript and JavaScript files.
   checks and exports. Check spacing with the rim disabled. Rendering and
   lighting live in `viewer/render.ts`, `viewer/styles.ts` and `viewer/edges.ts`.
 - `tools/viewer.mjs` embeds the worker and examples into a single offline
-  file. Register each instruction file once in `examples/library.json`.
-  Link it from the guides and check its finished shape. `viewer/library.ts`
+  file and writes the same catalogue to `site/models.json`.
+  `tools/catalogue.mjs` discovers all instruction and assembly sources under
+  `examples/`. Use `examples/library.json` for optional ordering, group,
+  level or orientation overrides; do not duplicate source entries.
+  Link finished lessons from the guides and check their finished shape. `viewer/library.ts`
   generates covers on demand and uses a separate worker for previews.
   The catalogue controls difficulty and diamond orientation. Keep both
   out of the instruction schema and saved formats.
@@ -71,3 +74,4 @@ review the diff and check the importer when available. For new motions,
 check intermediate samples, seams, layer order and the final landmarks.
 Update the guides when changing commands, supported operations, file formats,
 viewer controls or known limitations.
+

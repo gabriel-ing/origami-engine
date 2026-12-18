@@ -39,23 +39,34 @@ The [paper heart](examples/heart.instructions.json) combines a turnover with
 valley and mountain folds in 12 steps.
 The [crane](examples/crane.instructions.json) expands to 32 native motions.
 
-## Offline viewer
+## Web app and offline viewer
 
-Run `npm run viewer` and open `site/index.html` directly in a browser. The
-file includes the compiler worker, player and 25 lessons. Choose **Library**
+Run `npm run viewer` and open `site/index.html` directly in a browser, or
+serve the generated `site/` directory with any static web host. Origami Atelier
+is the responsive viewer; the compiler, validator and player run in the browser.
+Every `examples/*.instructions.json` and `examples/*.assembly.json` source is
+included automatically. The static host serves `models.json` from the same build;
+the HTML also embeds all examples for offline use. No backend or GitHub credentials
+are needed. Rebuild and redeploy the static directory after changing models. The Viewer CI
+workflow builds a private static-site artifact on each push to main; a static
+host can use the same build command and publish directory (`site/`).
+
+To add a model, put a source file in `examples/`. Optionally add an entry to
+`examples/library.json` to select a collection, level, orientation or ordering.
+Unlisted instruction files appear under Models; assemblies appear under Advanced. Choose **Library**
 to browse **Christmas**, **Models**, **Advanced** or **Practice**. Each card opens the
-finished model. Press **Play** to start folding, or use the example dropdown
+finished model. Press **Play** to start folding, or use the example dropdown under **Files & validation**
 to begin on the first instruction. The [Christmas collection](docs/README.md#christmas-collection)
 has five levels from a Santa hat to a three-tier tree. The
 [advanced collection](docs/README.md#advanced-collection) adds the Ember dragon,
 Solstice star, a 100-panel Miura tessellation and an eight-sheet
 [pinwheel ornament](examples/pinwheel.assembly.json).
 
-**Open JSON** accepts source instructions and this engine's exports from
+Under **Files & validation**, **Open JSON** accepts source instructions and this engine's exports from
 **Save lesson**. These use `.fold.json` for rigid and hinge motions,
 `.engine.json` for coupled motions and `.assembly.json` for assemblies. Files over 12 MB are rejected.
 
-Under **Inspect paper**, choose a **Render style**. Natural paper (the
+Under **View & paper settings**, choose a **Render style**. Natural paper (the
 default) adds fine grain and shadows between layers. Soft matte gives a
 smooth finish, Metallic foil adds moving highlights, Ink diagram emphasises
 fold lines, and Original restores the previous look. The style stays selected
@@ -63,7 +74,7 @@ when switching lessons in the same session. It only affects the viewer, so
 saved lessons and reports stay unchanged.
 
 For a single sheet, choose **Layers** for a low viewing angle and adjust **Layer spacing**
-under **Inspect paper** or below playback on narrow screens. The default
+under **View & paper settings**. The default
 is 35%. Increase it to trace a flap through the stack, or use 0% to see the
 exact folded pose. **Edge thickness**
 controls the rim separately (0–6 px, default 2 px). The solver still uses
@@ -80,3 +91,4 @@ compiling instructions. A failed import leaves the previous lesson selected.
 Run the offline browser test with `npm run test:viewer`. Set `CHROMIUM_PATH`
 to a local Chromium executable or install the test browser first with
 `npx playwright-core install chromium --only-shell`.
+

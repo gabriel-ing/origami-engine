@@ -39,10 +39,14 @@ try {
     metrics: await page.textContent('#metrics'),
     image: await canvas(),
   })
+  const builtModels = JSON.parse(await readFile('site/models.json', 'utf8'))
   await page.goto(new URL('../site/index.html', import.meta.url).href)
   await ready()
+  await page.locator('#inspector summary').click()
+  await page.locator('#files summary').click()
   assert.equal(await page.evaluate(() => navigator.onLine), false)
   assert.equal(await page.locator('#step option').count(), 32)
+  assert.equal(await page.locator('#example option').count(), builtModels.length)
   // Changing style redraws the current pose and leaves the camera and timeline alone.
   assert.equal(await page.inputValue('#style'), 'paper')
   const initial = await canvas()
@@ -225,6 +229,7 @@ try {
   // Covers are generated offline. Browsing never replaces the lesson.
   const previous = await snapshot()
   await page.click('#browse')
+  await page.locator('#collections button', { hasText: 'Christmas' }).click()
   const cards = page.locator('#cards button')
   const coversReady = () =>
     page.waitForSelector('#cards button:not([data-ready])', { state: 'detached' })
@@ -233,12 +238,10 @@ try {
     await page.locator('#cards span').allTextContents(),
     [1, 2, 3, 4, 5].map((n) => 'Level ' + n),
   )
-  for (const [group, count] of [
-    ['Models', 11],
-    ['Advanced', 4],
-    ['Practice', 5],
-    ['Christmas', 5],
-  ]) {
+  for (const group of [...new Set(builtModels.map((item) => item.group))]
+    .filter((name) => name !== 'Christmas')
+    .concat('Christmas')) {
+    const count = builtModels.filter((item) => item.group === group).length
     await page.locator('#collections button', { hasText: group }).click()
     await coversReady()
     assert.equal(await cards.count(), count)
@@ -255,6 +258,29 @@ try {
   }
   await page.keyboard.press('Escape')
   assert.deepEqual(await snapshot(), previous)
+  // The compact portrait layout is designed for phones down to 320 CSS pixels.
+  await page.locator('#inspector summary').click()
+  await page.locator('#files summary').click()
+  for (const [width, height] of [
+    [320, 568],
+    [360, 640],
+    [390, 844],
+  ]) {
+    await page.setViewportSize({ width, height })
+    await page.evaluate(() => scrollTo(0, 0))
+    const layout = await page.evaluate(() => ({
+      noOverflow: document.documentElement.scrollWidth <= innerWidth,
+      visiblePlayback:
+        document.querySelector('#play').getBoundingClientRect().bottom <= innerHeight,
+      visibleInstruction:
+        document.querySelector('#count').getBoundingClientRect().top < innerHeight,
+      stageHeight: document.querySelector('.stage').getBoundingClientRect().height,
+    }))
+    assert.ok(layout.noOverflow && layout.visiblePlayback && layout.visibleInstruction)
+    assert.ok(layout.stageHeight >= 190)
+  }
+  await page.locator('#inspector summary').click()
+  await page.locator('#files summary').click()
   await page.setViewportSize({ width: 340, height: 760 })
   for (const [i, steps] of [4, 5, 8, 10, 11].entries()) {
     await page.click('#browse')
