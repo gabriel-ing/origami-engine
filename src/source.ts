@@ -43,6 +43,12 @@ export type Step = { id: string; text: string; title?: string; durationMs?: numb
     }
   | { op: 'sinkFold'; target: string; at: number }
   | { op: 'swivelFold'; target: string; angleDeg: number }
+  | {
+      op: 'vertexFold'
+      center: Point
+      fixed: Point
+      creases: { through: Point; direction: Direction; angleDeg?: number }[]
+    }
   | { op: 'rabbitEar'; tip: 'nw' | 'ne' | 'se' | 'sw' }
   | { op: 'petalFold' | 'narrowPoints' | 'squashFold'; target: string }
   | {

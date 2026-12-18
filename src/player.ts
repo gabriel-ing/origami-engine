@@ -30,6 +30,7 @@ export function resolve(engine: Engine, source: Source) {
   const headings: Record<string, string> = {
     squashFold: 'Squash the pocket',
     waterbombBase: 'Collapse the waterbomb base',
+    vertexFold: 'Fold the four creases together',
     sinkFold: 'Sink the closed point',
     swivelFold: 'Swivel the flap',
     fanBase: 'Gather the fan',

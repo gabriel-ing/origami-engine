@@ -107,7 +107,12 @@ export function contacts(
   }
   const x = candidates(0),
     y = candidates(1)
-  const { axis: sweep, sorted } = x.count <= y.count ? x : y
+  let best = x.count <= y.count ? x : y
+  if (boxes.some((b) => b.high[2] > eps || b.low[2] < -eps)) {
+    const z = candidates(2)
+    if (z.count < best.count) best = z
+  }
+  const { axis: sweep, sorted } = best
   for (let i = 0; i < sorted.length; i++) {
     const a = sorted[i]
     for (let j = i + 1; j < sorted.length; j++) {

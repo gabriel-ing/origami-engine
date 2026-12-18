@@ -1,7 +1,8 @@
 import { identity, reach } from './pocket.js'
 import type { Chart } from './chart.js'
 import type { Operation } from './player.js'
-import { mul, unit, dot, sub, cross, norm, signedAngle } from './math.js'
+import { dihedrals } from './radial.js'
+import { add, mul, unit, dot, sub, cross, norm, signedAngle } from './math.js'
 import type { Vec } from './math.js'
 import { ratio } from './kinematics.js'
 
@@ -32,6 +33,20 @@ export function angularResidual(e: Chart, m: Operation, pose: Vec[]) {
   if (m.kind !== 'coupled') return
   const h = e.size / 2
   const at = (x: number, y: number) => e.locate([x * h, y * h, 0], pose)
+  if (m.joint === 'vertex' && Math.abs(m.degrees) < 180) {
+    const centre = e.locate(m.origin, pose)
+    const rays = m.rays.map((r) => {
+      const length = Math.min(
+        ...[0, 1].map((i) => (r[i] === 0 ? Infinity : (Math.sign(r[i]) * h - m.origin[i]) / r[i])),
+      )
+      return unit(sub(e.locate(add(m.origin, mul(r, length * 0.75)), pose), centre))
+    })
+    const normals = rays.map((r, i) => unit(cross(r, rays[(i + 1) % 4])))
+    const target = dihedrals(m, 1)
+    return Math.max(
+      ...rays.map((r, i) => Math.abs(signedAngle(r, normals[(i + 3) % 4], normals[i]) - target[i])),
+    )
+  }
   if (m.joint === 'reverse') {
     const f = m.frame ?? identity
     const tip = e.locate(mul(f.x, reach(f, e.size)), pose)

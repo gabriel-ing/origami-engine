@@ -104,3 +104,77 @@ test('advanced recipes reject invalid sequences and unreachable targets', () => 
   star.steps.push({ id: 'extra', op: 'fold', from: 'west', to: 'east', text: 'Fold again.' })
   assert.throws(() => compile(star), { code: 'E_SUBSET', step: 'extra' })
 })
+
+const pattern = () => ({
+  ...source('bird'),
+  steps: [
+    {
+      op: 'vertexFold',
+      id: 'gather',
+      text: 'Gather all four rays.',
+      center: 'center',
+      fixed: 'west',
+      creases: [
+        { through: 'nw', direction: 'valley', angleDeg: 109.47122063 },
+        { through: 'south', direction: 'valley', angleDeg: 90 },
+        { through: 'ne', direction: 'valley' },
+        { through: 'north', direction: 'mountain', angleDeg: 90 },
+      ],
+    },
+  ],
+})
+test('four assigned creases move together, preserving an authored fixed sector', () => {
+  for (const offset of [0, 1, 2, 3]) {
+    const doc = pattern()
+    const rays = doc.steps[0].creases
+    rays.push(...rays.splice(0, offset))
+    const { lesson, report } = compile(doc)
+    const {
+      operations: [op],
+      meshes: [mesh],
+    } = openDocument(JSON.stringify(lesson)).lesson.geometry
+    assert.equal(op.joint, 'vertex')
+    assert.ok(report.metrics.angleDeg.value < 1e-7)
+    assert.ok(report.samples.gather.length >= 33)
+    const middle = sample(mesh, op, 0.5)
+    for (const t of [0, 0.1, 0.5, 0.9, 1, 0.5, 0]) {
+      const pose = sample(mesh, op, t)
+      if (t === 0.5) assert.deepEqual(pose, middle)
+      for (const [
+        i,
+        {
+          uvMm: [x, y],
+        },
+      ] of mesh.vertices.entries()) {
+        if (x <= 0 && y <= -x) close(norm(sub(pose[i], [x, y, 0])), 0)
+      }
+      for (const f of mesh.faces)
+        for (const i of f.vertices)
+          for (const j of f.vertices)
+            close(
+              norm(sub(pose[i], pose[j])),
+              norm(sub(op.startPositionsMm[i], op.startPositionsMm[j])),
+            )
+    }
+    const end = sample(mesh, op, 1)
+    close(end[1][0], 0)
+    close(end[1][2], 75)
+  }
+})
+test('unsatisfiable vertex constraints identify the authored step', () => {
+  for (const [change, code, path] of [
+    [(s) => (s.fixed = 'south'), 'E_AMBIGUOUS', '/fixed'],
+    [(s) => (s.creases[1].angleDeg = 55), 'E_TARGET', '/creases/1/angleDeg'],
+    [(s) => (s.creases[3].direction = 'valley'), 'E_TARGET', '/creases'],
+    [(s) => (s.creases[2].through = [0.6, 0.9]), 'E_TARGET', '/creases'],
+    [(s) => (s.creases[0].through = 'center'), 'E_REF', '/creases/0/through'],
+    [(s) => s.creases.forEach((r) => delete r.angleDeg), 'E_TARGET', '/creases'],
+  ]) {
+    const d = pattern()
+    change(d.steps[0])
+    assert.throws(() => compile(d), { code, step: 'gather', path: '/steps/0' + path })
+  }
+  const d = pattern()
+  d.steps.push({ id: 'again', op: 'turnOver', text: 'Flip', axis: 'x' })
+  assert.throws(() => compile(d), { code: 'E_SUBSET', step: 'again' })
+})

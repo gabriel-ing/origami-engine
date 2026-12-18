@@ -1,5 +1,5 @@
 import { fan } from './fan.js'
-import { rabbitEar, swivel } from './radial.js'
+import { rabbitEar, swivel, coordinate } from './radial.js'
 import { star } from './star.js'
 import { collapseGrid } from './miura.js'
 import { boundary, regions } from './references.js'
@@ -68,6 +68,13 @@ export function compile(input: unknown, options: CompileOptions = {}) {
   source.steps.forEach((author, i) => {
     try {
       const prev = engine.motions.at(-1)
+      if (
+        prev?.kind === 'coupled' &&
+        prev.joint === 'vertex' &&
+        Math.abs(prev.degrees) < 180 &&
+        author.op !== 'checkpoint'
+      )
+        fail('E_SUBSET', 'Only checkpoints may follow a raised vertex.')
       if (engine.hasActiveHinge && !['hinge', 'unfold', 'checkpoint'].includes(author.op))
         fail('E_SUBSET', 'Undo partial hinges before starting a flat fold, turnover or recipe.')
       if ((author.op === 'miuraFold' || author.op === 'pleatedStar') && i !== 0)
@@ -136,6 +143,19 @@ export function compile(input: unknown, options: CompileOptions = {}) {
         sourceMap.push({ id: s.id, parent: author.id, path: '/steps/' + i })
 
         switch (s.op) {
+          case 'vertexFold':
+            coordinate(
+              engine,
+              s.id,
+              mm(point(s.center, '/center')),
+              mm(point(s.fixed, '/fixed')),
+              s.creases.map((c, i) => ({
+                ...c,
+                point: mm(point(c.through, '/creases/' + i + '/through')),
+              })),
+            )
+            recipes.vertexFold = '1'
+            break
           case 'sinkFold':
             sink(engine, s.id, s.target, s.at)
             recipes.sinkFold = '1'

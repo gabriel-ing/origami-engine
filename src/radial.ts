@@ -168,3 +168,79 @@ export function swivel(e: Engine, id: string, target: string, angle: number) {
     [0, 3, 2, 1],
   )
 }
+
+/** Fold a flat-foldable degree-four vertex. Rotate the ray order so the
+ * fixed sector comes first, then choose the branch by all four signs. */
+export function coordinate(
+  e: Engine,
+  id: string,
+  origin: Vec,
+  fixed: Vec,
+  creases: { point: Vec; direction: 'mountain' | 'valley'; angleDeg?: number }[],
+) {
+  if (e.motions.length) fail('E_SUBSET', 'Start a vertex pattern on a fresh square.')
+  const rays = creases.map(({ point }, i) => {
+    if (norm(sub(point, origin)) <= e.eps)
+      fail('E_REF', 'A ray needs a second point.', '', '/creases/' + i + '/through')
+    return unit(sub(point, origin))
+  })
+  if (Math.max(...origin.map(Math.abs)) >= e.size / 2 - e.eps)
+    fail('E_TARGET', 'Place the vertex inside the sheet.', '', '/center')
+  if (
+    rays.some((r, i) => det(r, rays[(i + 1) % 4]) <= 1e-7) ||
+    Math.abs(dot(rays[0], rays[1]) + dot(rays[2], rays[3])) > 1e-9
+  )
+    fail(
+      'E_TARGET',
+      'The sectors cannot close flat.',
+      'List rays counterclockwise with opposite sectors summing to 180°.',
+      '/creases',
+    )
+  const p = sub(fixed, origin)
+  const index = rays.findIndex((r, i) => det(r, p) > e.eps && det(p, rays[(i + 1) % 4]) > e.eps)
+  if (index === -1)
+    fail('E_AMBIGUOUS', 'Choose a fixed point strictly inside a sector.', '', '/fixed')
+  const order = [0, 1, 2, 3].map((i) => (index + i) % 4)
+  const targets = order.map((i) => creases[i])
+  const directions = targets.map((c) => (c.direction === 'valley' ? 1 : -1))
+  const driver = targets.findIndex((c) => c.angleDeg !== undefined)
+  if (driver < 0) fail('E_TARGET', 'Set at least one crease angle.', '', '/creases')
+  const axes = order.map((i) => rays[i])
+  for (const ratio of branches(axes)) {
+    const m: Vertex = {
+      kind: 'coupled',
+      joint: 'vertex',
+      origin,
+      rays: axes,
+      ratio,
+      degrees: directions[1] * 90,
+    }
+    if (!validVertex(m, e.size) || dihedrals(m, 1).some((a, i) => Math.sign(a) !== directions[i]))
+      continue
+    // Opposite joint angles have the same magnitude. The even pair
+    // uses the linkage ratio, the odd pair is driven directly.
+    const requested = targets[driver].angleDeg!
+    m.degrees =
+      directions[1] *
+      (driver % 2
+        ? requested
+        : (360 / Math.PI) * Math.atan(Math.tan((requested * Math.PI) / 360) / Math.abs(ratio)))
+    const angles = dihedrals(m, 1)
+    for (const [i, c] of targets.entries())
+      if (c.angleDeg !== undefined && Math.abs(angles[i] - directions[i] * c.angleDeg) > 1e-5)
+        fail(
+          'E_TARGET',
+          'The requested crease angles are incompatible.',
+          'Remove the conflicting angle or change its target.',
+          '/creases/' + order[i] + '/angleDeg',
+        )
+    vertex(e, id, m, [0, 0, 0, 0])
+    return
+  }
+  fail(
+    'E_TARGET',
+    'No folding branch satisfies all mountain and valley assignments.',
+    'Check the crease order and directions.',
+    '/creases',
+  )
+}

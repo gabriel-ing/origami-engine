@@ -134,6 +134,34 @@ the examples. If you rename a producing step, update its references too.
 | `pleatedStar` | Start with a fresh square. Set `points` to 8 or 16 and `angleDeg` to the mean downward spoke angle from flat, from 1 to 65. |
 | `miuraFold` | Start with a fresh square. Set integer `rows` and `columns` from 2 to 12, `0 < skew ≤ 1` and `0 < angleDeg < 90` for the tilt of the horizontal segments. |
 
+### Four creases at one vertex
+
+On a fresh square, `vertexFold` coordinates four rays meeting at an interior
+`center`. List them counterclockwise. Each ray extends through its point to
+the sheet edge. Pick a `fixed` point strictly inside the panel that should
+stay still. Opposite sector angles must sum to 180°.
+
+```json
+{
+  "id": "gather", "op": "vertexFold", "text": "Hold the west panel and lift the other three together.",
+  "center": "center", "fixed": "west",
+  "creases": [
+    { "through": "nw", "direction": "valley" },
+    { "through": "south", "direction": "valley", "angleDeg": 90 },
+    { "through": "ne", "direction": "valley" },
+    { "through": "north", "direction": "mountain", "angleDeg": 90 }
+  ]
+}
+```
+
+Give at least one target in the range 0.01° to 179.99° from flat. The
+engine solves the other angles and checks additional targets within
+0.00001°. This example turns the two diagonal rays about 109.47122°.
+Incompatible assignments or targets fail at the authored step. Only a
+checkpoint can follow. Contact checks use at least 33 sampled poses.
+
+### Pockets and compound examples
+
 On a two-wall pocket, either reverse accepts a material `tip` at one end
 of the folded spine. For example, fold `south` to `north` and choose `east`,
 or fold `sw` to `ne` and choose `se`. Both use the same `.packet` and `.root`

@@ -9,12 +9,15 @@ import type { Chart } from './chart.js'
 
 /** Midpoint sagitta controls refinement. This is a sampling strategy, never
  * a proof that the unsampled parts of an interval are contact-free. */
-function times(evaluate: (t: number) => Vec[], size: number) {
+function times(evaluate: (t: number) => Vec[], size: number, minimumDepth: number) {
   const result = [0]
   function visit(a: number, b: number, p: Vec[], q: Vec[], depth: number) {
     const t = (a + b) / 2,
       r = evaluate(t)
-    if (depth < 2 || r.some((v, i) => norm(sub(v, mix(p[i], q[i], 0.5))) > size * 0.004)) {
+    if (
+      depth < minimumDepth ||
+      r.some((v, i) => norm(sub(v, mix(p[i], q[i], 0.5))) > size * 0.004)
+    ) {
       if (depth >= 10) fail('E_INDETERMINATE', 'Motion sampling limit reached.')
       visit(a, t, p, r, depth + 1)
       visit(t, b, r, q, depth + 1)
@@ -74,7 +77,7 @@ export function check(lesson: Lesson, e: Chart, targetErrors?: Map<string, numbe
         progress = t
         return sample(mesh, m, t)
       }
-      const list = times(evaluate, e.size)
+      const list = times(evaluate, e.size, m.kind === 'coupled' && m.joint === 'vertex' ? 4 : 2)
       samples[m.id] = list
       if (targetErrors?.has(m.id))
         measure('targetMm', targetErrors.get(m.id)!, m.id, e.size * 1e-5, 'E_TARGET')

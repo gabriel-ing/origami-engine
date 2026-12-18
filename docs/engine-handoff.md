@@ -67,12 +67,11 @@ simulating a jump. Arbitrary buried pockets remain outside this subset.
 
 ### 3. Support coordinated 3D collapse
 
-Keep the existing star and Miura mechanisms as reference cases. Begin with
-a small connected crease pattern. Specify mountain and valley assignments,
-fixed panels and target angles. Preserve edge lengths and shared vertices
-throughout playback. Report an unsatisfied constraint or failure to converge
-at the authored step. Improve collision checks as folds become denser.
-Contact checks today are sampled and can miss collisions between samples.
+The [four-crease operation](authoring.md#four-creases-at-one-vertex)
+solves a single flat-foldable vertex analytically. It checks the fixed
+sector, all four directions and any supplied angle constraints. Star and
+Miura remain separate reference mechanisms. General networks with multiple
+interacting vertices and continuous collision certification remain open.
 
 ### 4. Assemble multiple sheets
 
