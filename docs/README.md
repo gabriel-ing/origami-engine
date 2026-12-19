@@ -19,8 +19,11 @@ npm run build:viewer
 Open `dist/viewer/index.html` directly, run `npm run preview:viewer` to serve
 it locally at http://127.0.0.1:4173, or deploy the complete `dist/viewer/`
 directory to a static host. The legacy `site/` output is also generated. The HTML contains the compiler worker, validator, player and every
-example lesson. The hosted viewer loads the generated `models.json` from the
-same directory, with its embedded copy as an offline fallback. Rebuild and
+example lesson. The build validates and compresses the first lesson so it
+can open immediately. Browsers without gzip stream support use the worker.
+Hosted pages check `models.json` in the background for up to four seconds.
+Starting to interact cancels this refresh to keep the current session stable.
+Reload to pick up a changed catalogue. Rebuild and
 redeploy after changing the viewer, engine or examples.
 
 Add an instruction (`*.instructions.json`) or assembly (`*.assembly.json`) in

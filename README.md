@@ -57,7 +57,7 @@ device on your local network, and `PORT` to choose a different port.
 Deploy the contents of `dist/viewer/` to any static web host. This folder is
 separate from the compiled engine files in `dist/`. It contains the standalone
 HTML and `models.json`. The HTML embeds all examples for offline use; hosted
-viewers load the generated catalogue from the same directory.
+viewers check the generated catalogue in the background until interaction.
 
 Every `examples/*.instructions.json` and `examples/*.assembly.json` source is
 included automatically. No backend or GitHub credentials are needed. Rebuild

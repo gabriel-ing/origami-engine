@@ -7,6 +7,21 @@ start of the [reusable folds handoff](docs/engine-handoff.md). The library
 contains 24 single-sheet lessons and one multi-sheet assembly. All four
 handoff milestones have tested implementations within the limits below.
 
+## Viewer and engine review
+
+### Opening a lesson
+
+The build now validates and embeds the first result as gzip. Local imports
+and changed hosted sources still use the worker. The HTML grew from 495,394
+to about 522,000 bytes. A single local Chromium 141 run at 1100 × 740 took
+2.11 s before and 0.42 s after, from navigation to the busy indicator
+clearing on the offline crane. These timings are illustrative.
+
+The hosted catalogue no longer blocks interaction. The new
+[hosted test](tests/hosted.mjs) holds the response open, checks that browsing
+cancels the refresh and verifies that a changed first model loads on reload.
+The initial 80 engine tests, viewer build and hosted test passed.
+
 ## Reusable folds and assemblies
 
 | Milestone | What shipped | Example and verification |

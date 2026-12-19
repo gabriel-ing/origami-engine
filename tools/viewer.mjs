@@ -1,3 +1,5 @@
+import { gzipSync } from 'node:zlib'
+import { openDocument } from '../dist/saved.js'
 import { build } from 'esbuild'
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { catalogue, coverKey } from './catalogue.mjs'
@@ -18,7 +20,13 @@ const examples = catalogue().map((item) => {
   if (!covers[key]) console.warn('Missing thumbnail for ' + item.title + '. Run npm run covers.')
   return { ...item, coverKey: key }
 })
+// Only trust the exact first source compiled by this build. Hosted edits
+// and user files still go through the runtime validator.
+const opening = examples.length
+  ? gzipSync(JSON.stringify(openDocument(examples[0].source))).toString('base64')
+  : ''
 const script = await bundle('viewer/main.ts', {
+  OPENING: JSON.stringify(opening),
   WORKER: JSON.stringify(await bundle('dist/worker.js')),
   EXAMPLES: JSON.stringify(examples),
   COVERS: JSON.stringify(covers),

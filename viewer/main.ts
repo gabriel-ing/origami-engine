@@ -6,7 +6,7 @@ import { render } from './render.js'
 import { styles } from './styles.js'
 import type { Style } from './styles.js'
 
-declare const WORKER: string, EXAMPLES: Example[]
+declare const OPENING: string, WORKER: string, EXAMPLES: Example[]
 let examples = EXAMPLES
 const $ = (id: string) => document.getElementById(id)!
 const select = (id: string) => $(id) as HTMLSelectElement
@@ -139,22 +139,8 @@ async function load(example: string, file?: File, preview = false) {
     return
   }
   if (id !== request) return
-  worker = new Worker(url)
-  worker.onerror = (e) => {
-    if (id === request) message(e.message, true)
-  }
-  worker.onmessage = ({
-    data,
-  }: {
-    data: Result | { error: { code: string; message: string; path?: string; suggestion?: string } }
-  }) => {
+  function install(data: Result) {
     if (id !== request) return
-    worker.terminate()
-    if ('error' in data) {
-      const e = data.error
-      message([e.code, e.path, e.message, e.suggestion].filter(Boolean).join(' '), true)
-      return
-    }
     pause()
     if (file) {
       chooser.querySelector('[value=local]')?.remove()
@@ -189,6 +175,40 @@ async function load(example: string, file?: File, preview = false) {
     position = preview ? steps.length : 0
     fit = preview
     draw()
+  }
+  if (
+    example !== 'local' &&
+    source === EXAMPLES[0]?.source &&
+    typeof DecompressionStream !== 'undefined'
+  ) {
+    let decoded: Result | undefined
+    try {
+      const bytes = Uint8Array.from(atob(OPENING), (c) => c.charCodeAt(0))
+      const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))
+      decoded = await new Response(stream).json()
+    } catch {
+      // Fall back to the normal worker if decoding is unavailable.
+    }
+    if (id !== request) return
+    if (decoded) return install(decoded)
+  }
+  worker = new Worker(url)
+  worker.onerror = (e) => {
+    if (id === request) message(e.message, true)
+  }
+  worker.onmessage = ({
+    data,
+  }: {
+    data: Result | { error: { code: string; message: string; path?: string; suggestion?: string } }
+  }) => {
+    if (id !== request) return
+    worker.terminate()
+    if ('error' in data) {
+      const e = data.error
+      message([e.code, e.path, e.message, e.suggestion].filter(Boolean).join(' '), true)
+      return
+    }
+    install(data)
   }
   worker.postMessage({ id, source, action: 'open' })
 }
@@ -324,35 +344,10 @@ canvas.onwheel = (e) => {
 $('zoomIn').onclick = () => changeZoom(1.2)
 $('zoomOut').onclick = () => changeZoom(1 / 1.2)
 new ResizeObserver(draw).observe(canvas)
-// The hosted app reads the generated static catalogue. Opening index.html
-// directly retains the complete bundled catalogue and never makes a request.
-async function initialise() {
+function initialise() {
   const browseButton = $('browse') as HTMLButtonElement
-  browseButton.disabled = true
-  if (location.protocol === 'https:' || location.protocol === 'http:') {
-    try {
-      const response = await fetch('./models.json', {
-        cache: 'no-cache',
-        signal: AbortSignal.timeout(4000),
-      })
-      if (!response.ok) throw Error('Catalogue unavailable.')
-      const data: unknown = await response.json()
-      if (
-        !Array.isArray(data) ||
-        !data.length ||
-        !data.every(
-          (item) =>
-            item &&
-            ['file', 'group', 'title', 'source'].every((key) => typeof item[key] === 'string'),
-        )
-      )
-        throw Error('Invalid catalogue.')
-      examples = data as Example[]
-    } catch {
-      // The same build includes a complete offline snapshot.
-      examples = EXAMPLES
-    }
-  }
+  $('collections').replaceChildren()
+  $('cards').replaceChildren()
   $('libraryCount').textContent = examples.length + (examples.length === 1 ? ' lesson' : ' lessons')
   const browse = library(examples, (index) => load(index, undefined, true))
   browseButton.onclick = () => {
@@ -367,8 +362,44 @@ async function initialise() {
     input('load').value = ''
     if (file) load('local', file)
   }
-  browseButton.disabled = false
   if (examples.length) load('0', undefined, true)
   else message('No models found in examples.', true)
 }
-void initialise()
+
+// Show the embedded library immediately. A late deployment refresh must
+// never reset playback, replace a chosen model or interrupt an open dialog.
+async function refreshCatalogue() {
+  const controller = new AbortController()
+  const stop = () => controller.abort()
+  const events = ['pointerdown', 'keydown', 'wheel', 'click', 'change', 'input']
+  for (const type of events)
+    document.addEventListener(type, stop, { signal: controller.signal, capture: true })
+  const timeout = setTimeout(stop, 4000)
+  try {
+    const response = await fetch('./models.json', { cache: 'no-cache', signal: controller.signal })
+    if (!response.ok) return
+    const data: unknown = await response.json()
+    if (
+      controller.signal.aborted ||
+      request !== 1 ||
+      !Array.isArray(data) ||
+      !data.length ||
+      !data.every(
+        (item) =>
+          item &&
+          ['file', 'group', 'title', 'source'].every((key) => typeof item[key] === 'string'),
+      ) ||
+      JSON.stringify(data) === JSON.stringify(EXAMPLES)
+    )
+      return
+    examples = data
+    initialise()
+  } catch {
+    // Offline or already interacting with the embedded catalogue.
+  } finally {
+    clearTimeout(timeout)
+    stop()
+  }
+}
+initialise()
+if (location.protocol === 'https:' || location.protocol === 'http:') void refreshCatalogue()
