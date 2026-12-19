@@ -7,6 +7,14 @@ start of the [reusable folds handoff](docs/engine-handoff.md). The library
 contains 31 single-sheet lessons and one multi-sheet assembly. All four
 handoff milestones have tested implementations within the limits below.
 
+## GitHub Pages
+
+[Viewer CI](.github/workflows/viewer.yml) packages only the tested static
+viewer for Pages on public main-branch pushes and manual runs. The release
+ZIP remains separate. The hosted Chromium check passed with a project
+subdirectory and a relative catalogue request. Live publication awaits
+[Pages setup](README.md#github-pages) after the visibility change.
+
 ## Advanced animal lessons
 
 Three original [Advanced lessons](docs/README.md#advanced-collection) start

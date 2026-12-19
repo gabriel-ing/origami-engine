@@ -5,13 +5,13 @@ export async function checkHosted(browser) {
   const page = await browser.newPage()
   const models = JSON.parse(await readFile('dist/viewer/models.json', 'utf8'))
   const half = models.find((item) => item.file === 'half')
-  const url = 'https://viewer.test/index.html'
+  const url = 'https://viewer.test/origami-engine/'
   await page.route(url, (route) => route.fulfill({ path: 'dist/viewer/index.html' }))
   let release
   const delay = new Promise((resolve) => {
     release = resolve
   })
-  await page.route('**/models.json', async (route) => {
+  await page.route(url + 'models.json', async (route) => {
     await delay
     await route.fulfill({ json: [half] })
   })

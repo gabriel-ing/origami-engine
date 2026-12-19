@@ -37,6 +37,26 @@ jobs:
           if-no-files-found: error
       - run: npx playwright-core install --with-deps chromium --only-shell
       - run: node tests/viewer.mjs
+      - name: Package tested viewer for GitHub Pages
+        if: github.event.repository.private == false && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: dist/viewer
+
+  deploy-pages:
+    if: github.event.repository.private == false && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: static-viewer
+    runs-on: ubuntu-24.04
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy tested viewer
+        id: deployment
+        uses: actions/deploy-pages@v4
 
   publish-dist:
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'

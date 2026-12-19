@@ -54,6 +54,17 @@ only serves the built files; compilation and rendering still run in the browser.
 It listens on localhost by default. Set `HOST=0.0.0.0` to test from another
 device on your local network, and `PORT` to choose a different port.
 
+### GitHub Pages
+
+After making the repository public, open [Settings → Pages](https://github.com/gabriel-ing/origami-engine/settings/pages)
+and choose **GitHub Actions** under **Build and deployment → Source**.
+Run [Viewer CI](https://github.com/gabriel-ing/origami-engine/actions/workflows/viewer.yml)
+on `main` once to publish the [viewer](https://gabriel-ing.github.io/origami-engine/).
+Subsequent pushes to `main` deploy `dist/viewer/` after the engine and browser
+tests pass. Private builds and pull requests skip Pages deployment.
+
+### Other static hosts and offline downloads
+
 Deploy the contents of `dist/viewer/` to any static web host. This folder is
 separate from the compiled engine files in `dist/`. It contains the standalone
 HTML and `models.json`. The HTML embeds all examples for offline use; hosted
