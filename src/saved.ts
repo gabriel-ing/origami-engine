@@ -70,7 +70,8 @@ function motion(m: Operation, n: number, faces: Set<string>, path: string, size:
           ['mountain', 'valley'].includes(c.assignment) &&
           Array.isArray(c.segmentMm) &&
           c.segmentMm.length === 2 &&
-          c.segmentMm.every(uv),
+          c.segmentMm.every(uv) &&
+          c.segmentMm[0].some((v, i) => v !== c.segmentMm[1][i]),
       ),
     path + '/creases',
   )
@@ -85,6 +86,7 @@ function motion(m: Operation, n: number, faces: Set<string>, path: string, size:
       requireField(
         Array.isArray(m.movingFaces) &&
           m.movingFaces.length &&
+          new Set(m.movingFaces).size === m.movingFaces.length &&
           m.movingFaces.every((id) => faces.has(id)),
         path + '/movingFaces',
       )

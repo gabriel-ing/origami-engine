@@ -11,8 +11,13 @@ function bounds(tri: Vec[]) {
 }
 type Box = ReturnType<typeof bounds>
 function slice(a: Box, b: Box, axis: Vec, eps: number) {
-  const distances = a.tri.map((p) => dot(sub(p, b.tri[0]), b.n))
-  if (Math.min(...distances) >= -eps || Math.max(...distances) <= eps) return
+  const [p, q, r] = a.tri
+  const origin = b.tri[0]
+  const x = dot(sub(p, origin), b.n),
+    y = dot(sub(q, origin), b.n),
+    z = dot(sub(r, origin), b.n)
+  if (Math.min(x, y, z) >= -eps || Math.max(x, y, z) <= eps) return
+  const distances = [x, y, z]
   const values: number[] = []
   distances.forEach((d, i) => {
     const j = (i + 1) % 3,
@@ -27,8 +32,12 @@ function slice(a: Box, b: Box, axis: Vec, eps: number) {
  * contacts and coplanar overlaps cannot pass the strict straddling tests. */
 function penetrates(a: Box, b: Box, eps: number) {
   const axis = cross(a.n, b.n)
-  if (norm(axis) < 1e-12) return false
-  const u = unit(axis),
+  // Flat packets dominate the sweep. Skip hypot when even the upper
+  // bound sqrt(3) * max(abs(component)) is below the parallel tolerance.
+  if (Math.max(Math.abs(axis[0]), Math.abs(axis[1]), Math.abs(axis[2])) < 5e-13) return false
+  const length = norm(axis)
+  if (length < 1e-12) return false
+  const u = mul(axis, 1 / length),
     x = slice(a, b, u, eps)
   if (!x) return false
   const y = slice(b, a, u, eps)
@@ -124,7 +133,15 @@ export function contacts(
           'Contact pair budget exhausted.',
           'Reduce the number of steps or crossing creases.',
         )
-      if (a.low.some((v, k) => v > b.high[k] + eps || a.high[k] < b.low[k] - eps)) continue
+      if (
+        a.low[0] > b.high[0] + eps ||
+        a.high[0] < b.low[0] - eps ||
+        a.low[1] > b.high[1] + eps ||
+        a.high[1] < b.low[1] - eps ||
+        a.low[2] > b.high[2] + eps ||
+        a.high[2] < b.low[2] - eps
+      )
+        continue
       if (penetrates(a, b, eps))
         fail(
           'E_CONTACT',

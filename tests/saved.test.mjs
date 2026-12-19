@@ -33,6 +33,18 @@ test('saved lessons reject unsupported formats, invalid meshes, broken timelines
     [(l) => (l.instructions.steps.at(-1).runs[0].operation = 'missing')],
     [(l) => (l.instructions.steps[1].id = 'first')],
     [(l) => (l.geometry.operations[0].axisMm[0] = l.geometry.operations[0].axisMm[1])],
+    [
+      (l) => {
+        const c = l.geometry.operations[0].creases[0]
+        c.segmentMm[1] = c.segmentMm[0]
+      },
+    ],
+    [
+      (l) => {
+        const faces = l.geometry.operations[1].movingFaces
+        faces.push(faces[0])
+      },
+    ],
     [(l) => (l.geometry.operations[1].movingFaces = ['missing'])],
     [(l) => (l.geometry.operations[1].durationMs = 0)],
     [(l) => (l.geometry.operations[2].startLayerHint.ranks[0] = 17)],

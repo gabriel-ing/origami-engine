@@ -2,9 +2,9 @@
 
 ## Current status
 
-The [offline viewer](docs/README.md) includes 25 lessons, up from 22 at the
+The [offline viewer](docs/README.md) includes 29 lessons, up from 22 at the
 start of the [reusable folds handoff](docs/engine-handoff.md). The library
-contains 24 single-sheet lessons and one multi-sheet assembly. All four
+contains 28 single-sheet lessons and one multi-sheet assembly. All four
 handoff milestones have tested implementations within the limits below.
 
 ## Viewer and engine review
@@ -21,6 +21,30 @@ The hosted catalogue no longer blocks interaction. The new
 [hosted test](tests/hosted.mjs) holds the response open, checks that browsing
 cancels the refresh and verifies that a changed first model loads on reload.
 The initial 80 engine tests, viewer build and hosted test passed.
+
+### Contact checks and saved documents
+
+The contact sweep now rejects parallel triangles with a conservative
+component bound, reuses the axis length and avoids temporary arrays for
+one-sided slices. Pair budgets, tolerances and sampling are unchanged.
+Serialising the complete result of `openDocument` for every catalogue item
+gave identical output before and after across all 29 entries.
+
+Local Node 24.24.0 medians in milliseconds (`npm run bench`, ten trials).
+The largest fixture improved by 26%. Small cases varied in both directions.
+
+| Model | Before | After |
+| --- | ---: | ---: |
+| Half | 1.19 | 1.38 |
+| Dog | 6.42 | 9.47 |
+| Bird | 53.45 | 44.51 |
+| Reverse | 2.64 | 1.86 |
+| Crane | 1304.13 | 967.13 |
+
+The saved reader rejects repeated moving face IDs and zero-length creases.
+The latter could make every edge look creased. Regression cases are in
+[the saved lesson suite](tests/saved.test.mjs). Offline Chromium also passed
+the full round trip and failed-load recovery suite for the startup change.
 
 ## Reusable folds and assemblies
 
