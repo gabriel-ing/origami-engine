@@ -1,9 +1,7 @@
 import assert from 'node:assert/strict'
-import { chromium } from 'playwright-core'
 import { readFile } from 'node:fs/promises'
 
-const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH })
-try {
+export async function checkHosted(browser) {
   const page = await browser.newPage()
   const models = JSON.parse(await readFile('dist/viewer/models.json', 'utf8'))
   const half = models.find((item) => item.file === 'half')
@@ -17,10 +15,13 @@ try {
     await delay
     await route.fulfill({ json: [half] })
   })
+  const workers = []
+  page.on('worker', (worker) => workers.push(worker))
   await page.goto(url)
   // The embedded model should be usable while the catalogue is still pending.
   await page.waitForSelector('#status[aria-busy]', { state: 'detached', timeout: 3500 })
   assert.equal(await page.textContent('#name'), models[0].title)
+  assert.equal(workers.length, 0)
   const aborted = page.waitForEvent('requestfailed', (req) => req.url().endsWith('/models.json'))
   await page.click('#browse')
   await aborted
@@ -33,7 +34,7 @@ try {
   )
   assert.equal(await page.locator('#example option').count(), 1)
   assert.equal(await page.inputValue('#time'), '1')
+  assert.equal(workers.length, 1)
   console.log('PASS: hosted startup, cancellation and updated catalogue.')
-} finally {
-  await browser.close()
+  await page.close()
 }

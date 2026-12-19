@@ -12,10 +12,12 @@ handoff milestones have tested implementations within the limits below.
 ### Opening a lesson
 
 The build now validates and embeds the first result as gzip. Local imports
-and changed hosted sources still use the worker. The HTML grew from 495,394
-to about 522,000 bytes. A single local Chromium 141 run at 1100 × 740 took
-2.11 s before and 0.42 s after, from navigation to the busy indicator
-clearing on the offline crane. These timings are illustrative.
+and changed hosted sources still use the worker. The final HTML grew from 495,394
+to 525,915 bytes. Across five alternating runs per build in fresh offline
+Chromium 141 pages at 1100 × 740, median time from navigation until the
+crane's busy indicator cleared fell from 1,941 ms to 431 ms (78%).
+The original build was `ced90a8`. These local measurements include painting
+the first canvas and exclude network transfer.
 
 The hosted catalogue no longer blocks interaction. The new
 [hosted test](tests/hosted.mjs) holds the response open, checks that browsing
@@ -45,6 +47,26 @@ The saved reader rejects repeated moving face IDs and zero-length creases.
 The latter could make every edge look creased. Regression cases are in
 [the saved lesson suite](tests/saved.test.mjs). Offline Chromium also passed
 the full round trip and failed-load recovery suite for the startup change.
+
+### Playback and controls
+
+Zoom, orbit and slider gestures now combine pending changes before drawing.
+Playback reuses its pixel buffers, cancels stale animation callbacks on pause
+and carries milliseconds across steps with different durations. A burst of
+ten wheel events produces one paint at the next refresh and restores full
+resolution after 120 ms of inactivity.
+
+The final pose has its own menu entry. Previously the menu already selected
+the last fold, so selecting it again did nothing. The viewer also marks the
+active library card, disables unavailable navigation buttons, adds keyboard
+camera controls and exposes the current timeline step to screen readers.
+
+All 80 regular engine tests passed. The [browser suite](tests/viewer.mjs) passed in Chromium 141. It
+checks wheel batching, keyboard orbit, rapid playback restarts, last-step
+selection, exports, recovery, hosted refresh and narrow layouts. Regenerating
+all 29 covers produced no changes. The two opt-in limits still fail with
+`E_INDETERMINATE` and `E_LAYER_ENCODING`. The separate Fold Studio checkout
+was unavailable for the optional importer test.
 
 ## Reusable folds and assemblies
 

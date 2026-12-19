@@ -1,10 +1,12 @@
 // Run against the standalone file. No development server or network access.
+import { checkHosted } from './hosted.mjs'
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import { chromium } from 'playwright-core'
 
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH })
 try {
+  await checkHosted(browser)
   const page = await browser.newPage({ offline: true, viewport: { width: 1024, height: 760 } })
   const errors = []
   page.on('pageerror', (e) => errors.push(e.message))
@@ -53,7 +55,7 @@ try {
   const snapshot = async () => ({
     title: await page.textContent('#name'),
     selection: await page.textContent('#example option:checked'),
-    steps: await page.locator('#step option').allTextContents(),
+    steps: await page.locator('#step option:not(:last-child)').allTextContents(),
     time: await page.inputValue('#time'),
     text: await page.textContent('#text'),
     metrics: await page.textContent('#metrics'),
@@ -65,11 +67,48 @@ try {
   await page.locator('#inspector summary').click()
   await page.locator('#files summary').click()
   assert.equal(await page.evaluate(() => navigator.onLine), false)
-  assert.equal(await page.locator('#step option').count(), 32)
+  assert.equal(await page.locator('#step option:not(:last-child)').count(), 32)
   assert.equal(await page.locator('#example option').count(), builtModels.length)
+  assert.equal(await page.inputValue('#step'), '32')
+  assert.ok(await page.isDisabled('#next'))
+  assert.equal(await page.locator('#time').getAttribute('aria-valuetext'), '32 steps complete')
   // Changing style redraws the current pose and leaves the camera and timeline alone.
   assert.equal(await page.inputValue('#style'), 'paper')
   const initial = await canvas()
+  // A wheel burst updates the camera immediately but only paints once
+  // at the next refresh, then settles back to the full-size buffer.
+  const stage = page.locator('.stage canvas')
+  const [paints, fullWidth] = await stage.evaluate(async (c) => {
+    const ctx = c.getContext('2d')
+    const put = ctx.putImageData
+    const width = c.width
+    let count = 0
+    ctx.putImageData = function (...args) {
+      count++
+      return put.apply(this, args)
+    }
+    try {
+      for (let i = 0; i < 10; i++) c.dispatchEvent(new WheelEvent('wheel', { deltaY: -10 }))
+      await new Promise(requestAnimationFrame)
+      return [count, width]
+    } finally {
+      ctx.putImageData = put
+    }
+  })
+  assert.equal(paints, 1)
+  await page.waitForFunction((w) => document.querySelector('.stage canvas').width === w, fullWidth)
+  assert.ok((await canvas()) !== initial)
+  await page.click('#reset')
+  assert.ok((await canvas()) === initial)
+  await stage.press('ArrowRight')
+  await page.evaluate(() => new Promise(requestAnimationFrame))
+  assert.ok((await canvas()) !== initial)
+  await stage.press('ArrowLeft')
+  await page.evaluate(() => new Promise(requestAnimationFrame))
+  assert.ok((await canvas()) === initial)
+  await page.click('#browse')
+  assert.equal(await page.textContent('#cards [aria-current=true] strong'), builtModels[0].title)
+  await page.keyboard.press('Escape')
   const spacing = page.locator('#spacing')
   assert.equal(await spacing.inputValue(), '35')
   await spacing.press('Home')
@@ -113,7 +152,7 @@ try {
   await page.selectOption('#style', 'foil')
   await page.selectOption('#example', { label: 'Paper heart' })
   await ready()
-  assert.equal(await page.locator('#step option').count(), 12)
+  assert.equal(await page.locator('#step option:not(:last-child)').count(), 12)
   await page.locator('#time').press('End')
   const finishedHeart = await canvas()
   const heart = await download('#save')
@@ -149,7 +188,10 @@ try {
     const doc = JSON.parse(file.buffer)
     assert.equal(await page.textContent('#name'), doc.metadata.title.en)
     assert.equal(await page.textContent('#example option:checked'), file.name)
-    assert.equal(await page.locator('#step option').count(), doc.instructions.steps.length)
+    assert.equal(
+      await page.locator('#step option:not(:last-child)').count(),
+      doc.instructions.steps.length,
+    )
     assert.equal(await page.inputValue('#time'), '0')
     const first = await canvas()
     await page.locator('#time').press('End')
@@ -189,7 +231,35 @@ try {
     assert.deepEqual((await download('#save')).buffer, diagonals.buffer)
     assert.deepEqual((await download('#report')).buffer, report.buffer)
   }
-  await page.click('#play')
+  // Stop and restart before the next animation frame. Only the newest
+  // loop may remain scheduled.
+  assert.equal(
+    await page.evaluate(() => {
+      const request = window.requestAnimationFrame
+      const cancel = window.cancelAnimationFrame
+      const pending = new Set()
+      window.requestAnimationFrame = (fn) => {
+        const id = request(fn)
+        pending.add(id)
+        return id
+      }
+      window.cancelAnimationFrame = (id) => {
+        pending.delete(id)
+        cancel(id)
+      }
+      try {
+        const play = document.querySelector('#play')
+        play.click()
+        play.click()
+        play.click()
+        return pending.size
+      } finally {
+        window.requestAnimationFrame = request
+        window.cancelAnimationFrame = cancel
+      }
+    }),
+    1,
+  )
   await page.selectOption('#style', 'matte')
   assert.equal(await page.textContent('#play'), 'Pause')
   await page.waitForFunction(() => document.querySelector('#time').valueAsNumber > 1)
@@ -227,6 +297,7 @@ try {
   await page.check('#guides')
   assert.ok((await canvas()) === sheet)
   await page.click('#uv')
+  assert.equal(await page.getAttribute('#uv', 'aria-pressed'), 'true')
   const guidedMap = await canvas()
   await page.uncheck('#guides')
   assert.ok((await canvas()) !== guidedMap)
@@ -271,7 +342,7 @@ try {
   ]) {
     await page.selectOption('#example', { label })
     await ready()
-    assert.equal(await page.locator('#step option').count(), steps)
+    assert.equal(await page.locator('#step option:not(:last-child)').count(), steps)
     const start = await canvas()
     await page.locator('#time').press('End')
     assert.notEqual(await canvas(), start)
@@ -354,6 +425,11 @@ try {
     assert.equal(await page.inputValue('#time'), String(steps))
     assert.equal(await spacing.inputValue(), '100')
   }
+  await page.selectOption('#step', '10')
+  assert.equal(await page.inputValue('#time'), '10')
+  assert.ok(await page.isEnabled('#next'))
+  await page.selectOption('#step', '11')
+  assert.equal(await page.inputValue('#time'), '11')
   const tree = await download('#save')
   await page.click('#top')
   await page.click('#reset')
@@ -365,7 +441,7 @@ try {
   assert.ok((await canvas()) === finishedTree)
   await page.selectOption('#example', { label: 'Pinwheel ornament' })
   await ready()
-  assert.equal(await page.locator('#step option').count(), 8)
+  assert.equal(await page.locator('#step option:not(:last-child)').count(), 8)
   assert.ok(await spacing.isHidden())
   assert.ok(await page.locator('#uv').isHidden())
   const firstUnit = await canvas()

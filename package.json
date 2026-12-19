@@ -14,7 +14,7 @@
     "covers": "npm run build && node tools/covers.mjs",
     "viewer": "npm run build:viewer",
     "test:limits": "npm run build && node --test tests/limits.mjs",
-    "test:viewer": "npm run viewer && node tests/viewer.mjs && node tests/hosted.mjs",
+    "test:viewer": "npm run viewer && node tests/viewer.mjs",
     "build:viewer": "npm run build && tsc -p viewer && node tools/viewer.mjs",
     "preview:viewer": "node tools/serve-viewer.mjs"
   },

@@ -63,6 +63,7 @@ export function library(examples: Example[], choose: (index: string) => void) {
     for (const [name, button] of tabs) button.setAttribute('aria-pressed', String(name === group))
     const items = examples.filter((example) => example.group === group)
     grid.replaceChildren(...items.map((item) => cards.get(item)!))
+    dialog.scrollTop = 0
   }
   for (const group of ordered) {
     const tab = document.createElement('button')
@@ -102,7 +103,12 @@ export function library(examples: Example[], choose: (index: string) => void) {
     cards.set(item, card)
   })
   document.getElementById('closeLibrary')!.onclick = () => dialog.close()
-  return () => {
+  return (current: string) => {
+    const selected = examples[Number(current)]
+    for (const [item, card] of cards) {
+      if (item === selected) card.setAttribute('aria-current', 'true')
+      else card.removeAttribute('aria-current')
+    }
     dialog.showModal()
     show(active)
   }

@@ -9,6 +9,7 @@ import type { Style } from './styles.js'
 declare const OPENING: string, WORKER: string, EXAMPLES: Example[]
 let examples = EXAMPLES
 const $ = (id: string) => document.getElementById(id)!
+const button = (id: string) => $(id) as HTMLButtonElement
 const select = (id: string) => $(id) as HTMLSelectElement
 const input = (id: string) => $(id) as HTMLInputElement
 const canvas = document.querySelector<HTMLCanvasElement>('.stage canvas')!
@@ -28,6 +29,20 @@ let worker: Worker,
   position = 0,
   last = 0
 let dragging = false
+let playbackFrame = 0
+let inputFrame = 0
+let zoomTimer = 0
+
+// Accumulate input changes, then rasterise once at the next display refresh.
+// A running playback loop already has a frame scheduled.
+function scheduleDraw() {
+  if (!playing && !inputFrame) inputFrame = requestAnimationFrame(draw)
+}
+
+function label(id: string, value: string) {
+  const element = $(id)
+  if (element.textContent !== value) element.textContent = value
+}
 let fit = false,
   yaw = -0.35,
   pitch = 0.38,
@@ -43,25 +58,34 @@ function frame() {
   return { index, step: lesson.steps[index] }
 }
 function draw() {
+  cancelAnimationFrame(inputFrame)
+  inputFrame = 0
   if (!lesson) return
   const { index, step } = frame()
   const u = position - index
   const state = step.frame(u * u * (3 - 2 * u))
   const count = lesson.steps.length
   const finished = position >= count
-  $('count').textContent = finished
-    ? 'Finished model · ' + count + ' steps'
+  let counter = finished
+    ? count + (count === 1 ? ' step complete' : ' steps complete')
     : 'Step ' + (index + 1) + ' of ' + count
   const guides = input('guides').checked
   if (guides && state.t < 1 && state.op?.kind === 'hinge') {
     const angle = state.op.angleDeg
     const action = angle > 0 ? 'Valley' : 'Mountain'
-    $('count').textContent += ' · ' + action + ' ' + Math.abs(angle) + '°'
+    counter += ' · ' + action + ' ' + Math.abs(angle) + '°'
   }
-  $('text').textContent = finished ? 'Play from the beginning or choose a folding step.' : step.text
-  select('step').value = String(index)
+  label('count', counter)
+  label('text', finished ? 'Play from the beginning or choose a folding step.' : step.text)
+  const selected = String(finished ? count : index)
+  if (select('step').value !== selected) select('step').value = selected
   input('time').value = String(position)
-  $('progress').textContent = Math.round((position / count) * 100) + '%'
+  if (input('time').getAttribute('aria-valuetext') !== counter)
+    input('time').setAttribute('aria-valuetext', counter)
+  label('progress', Math.round((position / count) * 100) + '%')
+  button('prev').disabled = position <= 0
+  button('next').disabled = finished
+  $('uv').setAttribute('aria-pressed', String(map))
   const ranks = [...new Set(state.ranks)].sort((a, b) => b - a)
   const layer = select('layer')
   if (layer.dataset.ranks !== ranks.join()) {
@@ -81,7 +105,7 @@ function draw() {
     style: style.value as Style,
     spacing: spacing.valueAsNumber,
     thickness: thickness.valueAsNumber,
-    fast: playing || dragging,
+    fast: playing || dragging || !!zoomTimer,
     yaw,
     pitch,
     zoom,
@@ -95,32 +119,45 @@ function draw() {
   })
 }
 function pause() {
+  cancelAnimationFrame(playbackFrame)
   playing = false
-  $('play').textContent = 'Play'
+  $('play').classList.remove('playing')
+  label('play', 'Play')
 }
 function seek(p: number) {
   if (!lesson) return
   pause()
   fit = false
   position = Math.max(0, Math.min(p, lesson.steps.length))
-  draw()
+  if (dragging) scheduleDraw()
+  else draw()
 }
 function tick(now: number) {
   if (!playing) return
   const { step } = frame()
   const delta = Math.max(0, Math.min(now - last, 100))
   last = now
-  position += (delta * Number(select('speed').value)) / step.duration
+  const elapsed = delta * Number(select('speed').value)
+  const next = Math.floor(position) + 1
+  const remaining = (next - position) * step.duration
+  // Carry time across the boundary in milliseconds. Adjacent steps can
+  // have different durations. The capped delta is shorter than any step.
+  if (elapsed >= remaining && next < lesson.steps.length)
+    position = next + (elapsed - remaining) / lesson.steps[next].duration
+  else position += elapsed / step.duration
   if (position >= lesson.steps.length) {
     seek(lesson.steps.length)
     return
   }
   draw()
-  requestAnimationFrame(tick)
+  playbackFrame = requestAnimationFrame(tick)
 }
 async function load(example: string, file?: File, preview = false) {
   const id = ++request
-  pause()
+  if (playing) {
+    pause()
+    scheduleDraw()
+  }
   worker?.terminate()
   const chooser = select('example')
   chooser.value = current
@@ -154,7 +191,10 @@ async function load(example: string, file?: File, preview = false) {
     document.body.classList.toggle('assembly', 'placed' in data)
     const steps = lesson.steps
     $('name').textContent = lesson.title
-    select('step').replaceChildren(...steps.map((s, i) => new Option(s.title, String(i))))
+    select('step').replaceChildren(
+      ...steps.map((s, i) => new Option(i + 1 + '. ' + s.title, String(i))),
+      new Option('Finished model', String(steps.length)),
+    )
     input('time').max = String(steps.length)
     input('inside').value = lesson.paper.inside
     input('outside').value = lesson.paper.outside
@@ -251,8 +291,9 @@ $('play').onclick = () => {
   }
   playing = true
   last = performance.now()
+  $('play').classList.add('playing')
   $('play').textContent = 'Pause'
-  requestAnimationFrame(tick)
+  playbackFrame = requestAnimationFrame(tick)
 }
 $('top').onclick = () => {
   yaw = pitch = 0
@@ -288,11 +329,13 @@ $('step').onchange = () => seek(Number(select('step').value))
 style.onchange = draw
 spacing.oninput = () => {
   $('gapWidth').textContent = spacing.value + '%'
-  draw()
+  if (dragging) scheduleDraw()
+  else draw()
 }
 thickness.oninput = () => {
   $('edgeWidth').textContent = thickness.value + ' px'
-  draw()
+  if (dragging) scheduleDraw()
+  else draw()
 }
 for (const name of ['outside', 'inside', 'wire', 'guides', 'creases', 'layer'])
   $(name).oninput = draw
@@ -309,7 +352,8 @@ for (const target of [input('time'), thickness, spacing]) {
 const pointers = new Map<number, [number, number]>()
 function changeZoom(factor: number) {
   zoom = Math.max(0.35, Math.min(5, zoom * factor))
-  draw()
+  if (dragging || zoomTimer) scheduleDraw()
+  else draw()
 }
 canvas.onpointerdown = (e) => {
   canvas.setPointerCapture(e.pointerId)
@@ -329,7 +373,7 @@ canvas.onpointermove = (e) => {
   } else if (!map) {
     yaw += (next[0] - old[0]) * 0.012
     pitch += (next[1] - old[1]) * 0.012
-    draw()
+    scheduleDraw()
   }
 }
 canvas.onlostpointercapture = (e) => {
@@ -337,9 +381,48 @@ canvas.onlostpointercapture = (e) => {
   dragging = pointers.size > 0
   draw()
 }
+canvas.onkeydown = (event) => {
+  if (event.altKey || event.ctrlKey || event.metaKey) return
+  switch (event.key) {
+    case '+':
+    case '=':
+      changeZoom(1.2)
+      break
+    case '-':
+      changeZoom(1 / 1.2)
+      break
+    case 'ArrowLeft':
+      if (!map) yaw -= 0.15
+      break
+    case 'ArrowRight':
+      if (!map) yaw += 0.15
+      break
+    case 'ArrowUp':
+      if (!map) pitch -= 0.15
+      break
+    case 'ArrowDown':
+      if (!map) pitch += 0.15
+      break
+    default:
+      return
+  }
+  event.preventDefault()
+  if (event.key.startsWith('Arrow')) scheduleDraw()
+}
 canvas.onwheel = (e) => {
   e.preventDefault()
-  changeZoom(Math.exp(-e.deltaY * 0.001))
+  clearTimeout(zoomTimer)
+  zoomTimer = window.setTimeout(() => {
+    zoomTimer = 0
+    scheduleDraw()
+  }, 120)
+  const unit =
+    e.deltaMode === WheelEvent.DOM_DELTA_LINE
+      ? 16
+      : e.deltaMode === WheelEvent.DOM_DELTA_PAGE
+        ? canvas.clientHeight
+        : 1
+  changeZoom(Math.exp(-e.deltaY * unit * 0.001))
 }
 $('zoomIn').onclick = () => changeZoom(1.2)
 $('zoomOut').onclick = () => changeZoom(1 / 1.2)
@@ -351,9 +434,11 @@ function initialise() {
   $('libraryCount').textContent = examples.length + (examples.length === 1 ? ' lesson' : ' lessons')
   const browse = library(examples, (index) => load(index, undefined, true))
   browseButton.onclick = () => {
-    pause()
-    draw()
-    browse()
+    if (playing) {
+      pause()
+      draw()
+    }
+    browse(current)
   }
   select('example').replaceChildren(...examples.map((s, i) => new Option(s.title, String(i))))
   $('example').onchange = () => load(select('example').value)

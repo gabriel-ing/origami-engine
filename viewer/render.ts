@@ -35,6 +35,18 @@ function onCrease(p: UV, [a, b]: [UV, UV], eps: number) {
   )
 }
 
+// Keep one bounded working set for playback, scrubbing and camera gestures.
+// Full-size still frames can be much larger and are released after painting.
+function buffers(ctx: CanvasRenderingContext2D, w: number, h: number) {
+  return {
+    image: ctx.createImageData(w, h),
+    depth: new Float64Array(w * h),
+    order: new Float64Array(w * h),
+    faces: undefined as Int32Array | undefined,
+  }
+}
+let scratch: ReturnType<typeof buffers> | undefined
+
 /** Orthographic software depth buffer. Signed layer order resolves true
  * depth ties, after applying viewer-only layer offsets. */
 export function render(canvas: HTMLCanvasElement, frame: Frame, view: View) {
@@ -47,6 +59,7 @@ export function render(canvas: HTMLCanvasElement, frame: Frame, view: View) {
     : ''
   const pixels = canvas.clientWidth * canvas.clientHeight
   // Bound the work per frame while playing or dragging on large displays.
+  if (!pixels) return
   const scale = view.fast
     ? Math.min(1, Math.sqrt(600000 / pixels))
     : Math.max(1, Math.min(2, Math.sqrt(3000000 / pixels)))
@@ -56,10 +69,15 @@ export function render(canvas: HTMLCanvasElement, frame: Frame, view: View) {
     canvas.width = w
     canvas.height = h
   }
-  const image = ctx.createImageData(w, h),
-    depth = new Float64Array(w * h).fill(-Infinity),
-    order = new Float64Array(w * h)
-  const faces = shaded ? new Int32Array(w * h).fill(-1) : null
+  let target = view.fast ? scratch : undefined
+  if (!target || target.image.width !== w || target.image.height !== h) {
+    target = buffers(ctx, w, h)
+    if (view.fast) scratch = target
+  } else target.image.data.fill(0)
+  const { image, depth, order } = target
+  depth.fill(-Infinity)
+  // Order is read only for covered pixels, after the first depth write.
+  const faces = shaded ? (target.faces ??= new Int32Array(w * h)).fill(-1) : null
   const normals: Vec[] = []
   const ca = Math.cos(view.yaw),
     sa = Math.sin(view.yaw),

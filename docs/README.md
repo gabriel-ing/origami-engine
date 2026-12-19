@@ -33,13 +33,17 @@ ordering. Instructions default to Models; assemblies default to Advanced.
 
 The viewer opens on the finished crane. Press **Play** to start at the first
 fold. Drag to orbit, pinch or scroll to zoom, or use the timeline to inspect a motion.
+For keyboard control, focus the model with Tab. Use the arrow keys to orbit
+and **+** or **−** to zoom. The material map stays flat.
+The instruction dropdown lists numbered steps and a separate **Finished model**
+option. Select the last numbered step to watch the final fold again.
 **Other side** under **View & paper settings** changes the camera. A `turnOver` instruction moves the sheet
 and changes the layer order for subsequent folds.
 
 ## Model library
 
 **Library** pauses playback. Browse Models, Christmas, Advanced and Practice, plus any additional collections. A card shows the finished fold and the
-number of teaching steps. Select a card to inspect the result and press
+number of teaching steps. A purple outline marks the active built-in lesson. Select a card to inspect the result and press
 **Play** to fold from the start. The dropdown under **Files & validation** opens the first instruction
 directly. **Close** or Escape returns to the same pose.
 
