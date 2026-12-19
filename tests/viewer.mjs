@@ -281,14 +281,14 @@ try {
     await page.locator('#time').press('End')
     assert.equal(await page.textContent('#progress'), '100%')
   }
-  // Covers are generated offline. Browsing never replaces the lesson.
+  // Browsing static snapshots must never compile lessons or change the current pose.
+  const workers = []
+  const trackWorker = (worker) => workers.push(worker)
+  page.on('worker', trackWorker)
   const previous = await snapshot()
   await page.click('#browse')
   await page.locator('#collections button', { hasText: 'Christmas' }).click()
   const cards = page.locator('#cards button')
-  const coversReady = () =>
-    page.waitForSelector('#cards button:not([data-ready])', { state: 'detached' })
-  await coversReady()
   assert.deepEqual(
     await page.locator('#cards span').allTextContents(),
     [1, 2, 3, 4, 5].map((n) => 'Level ' + n),
@@ -298,19 +298,26 @@ try {
     .concat('Christmas')) {
     const count = builtModels.filter((item) => item.group === group).length
     await page.locator('#collections button', { hasText: group }).click()
-    await coversReady()
     assert.equal(await cards.count(), count)
+    const images = page.locator('#cards img')
+    assert.equal(await images.count(), count)
+    await images.evaluateAll((nodes) => Promise.all(nodes.map((image) => image.decode())))
     assert.ok(
-      await page.locator('#cards canvas').evaluateAll((nodes) =>
-        nodes.every((c) =>
-          c
-            .getContext('2d')
-            .getImageData(0, 0, c.width, c.height)
-            .data.some((v) => v > 0),
+      await images.evaluateAll((nodes) =>
+        nodes.every(
+          (image) => image.naturalWidth === 322 && image.src.startsWith('data:image/webp;base64,'),
         ),
       ),
     )
+    const counts = await page.locator('#cards small').allTextContents()
+    assert.ok(counts.every((text) => /^[1-9]\d* steps?$/.test(text)))
+    if (group === 'Advanced') {
+      assert.ok(counts.includes('38 steps'))
+      assert.ok(counts.includes('21 steps'))
+    }
   }
+  page.off('worker', trackWorker)
+  assert.equal(workers.length, 0)
   await page.keyboard.press('Escape')
   assert.deepEqual(await snapshot(), previous)
   // The compact portrait layout is designed for phones down to 320 CSS pixels.

@@ -61,8 +61,10 @@ TypeScript and JavaScript files.
   `tools/catalogue.mjs` discovers all instruction and assembly sources under
   `examples/`. Use `examples/library.json` for optional ordering, group,
   level or orientation overrides; do not duplicate source entries.
-  Link finished lessons from the guides and check their finished shape. `viewer/library.ts`
-  generates covers on demand and uses a separate worker for previews.
+  Link finished lessons from the guides and check their finished shape.
+  Run `npm run covers` after adding or changing lessons, cameras or rendering.
+  Commit `viewer/covers.json` so the library can display final poses offline
+  without compiling lessons while browsing.
   The catalogue controls difficulty and diamond orientation. Keep both
   out of the instruction schema and saved formats.
   Keep generated `dist/` and `site/` files out of commits.

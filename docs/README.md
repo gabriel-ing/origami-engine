@@ -40,6 +40,13 @@ number of teaching steps. Select a card to inspect the result and press
 **Play** to fold from the start. The dropdown under **Files & validation** opens the first instruction
 directly. **Close** or Escape returns to the same pose.
 
+Library cards use WebP snapshots embedded in the viewer. Browsing collections
+does not compile the lessons. To refresh the pictures and step counts after
+changing a model or its appearance, run `npm run covers` with Chromium installed
+(set `CHROMIUM_PATH` if needed), then `npm run build:viewer`. Commit
+`viewer/covers.json` with the change. A new or edited lesson without a matching
+snapshot stays selectable with an **Open lesson** label.
+
 Choose **Models → Butterfly** to see the [partial hinges](authoring.md#partial-hinges).
 Drag the timeline between steps 9 and 10. The right wing moves while the
 left wing stays 19° above the body. Choose **Layers** to compare the angles.

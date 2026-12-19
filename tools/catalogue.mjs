@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto'
 import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -41,4 +42,16 @@ export function catalogue(directory = root) {
       title,
     }
   })
+}
+
+// An edited or reoriented lesson must never show an obsolete snapshot.
+export function coverKey({ file, source, diamond }) {
+  return (
+    file +
+    '-' +
+    createHash('sha256')
+      .update(JSON.stringify([!!diamond, JSON.parse(source)]))
+      .digest('hex')
+      .slice(0, 16)
+  )
 }

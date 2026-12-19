@@ -1,7 +1,5 @@
-import { timeline } from './timeline.js'
-import type { Result } from './timeline.js'
 import type { Lesson } from '../dist/index.js'
-import { render } from './render.js'
+declare const COVERS: Record<string, { image: string; steps: number }>
 
 export interface Example {
   file: string
@@ -10,6 +8,7 @@ export interface Example {
   level?: number
   diamond?: boolean
   source: string
+  coverKey?: string
 }
 
 export function camera(example?: Example) {
@@ -47,84 +46,23 @@ export function usesDiamond(examples: Example[], lesson: Lesson) {
   })
 }
 
-function cover(canvas: HTMLCanvasElement, example: Example, lesson: ReturnType<typeof timeline>) {
-  render(canvas, lesson.steps.at(-1)!.frame(1), {
-    ...camera(example),
-    diamond: example.diamond,
-    fit: true,
-    zoom: 1,
-    fast: false,
-    style: 'paper',
-    spacing: 16,
-    thickness: 1,
-    wire: false,
-    creases: true,
-    map: false,
-    layer: '',
-    inside: lesson.paper.inside,
-    outside: lesson.paper.outside,
-  })
-}
-
-// Compile covers on demand in a separate worker. Changing tabs or closing
-// the library cancels pending work without disturbing the active lesson.
-export function library(examples: Example[], url: string, choose: (index: string) => void) {
+export function library(examples: Example[], choose: (index: string) => void) {
   const dialog = document.querySelector<HTMLDialogElement>('#library')!
   const grid = document.getElementById('cards')!
   const groups = document.getElementById('collections')!
   const tabs = new Map<string, HTMLButtonElement>()
   const cards = new Map<Example, HTMLButtonElement>()
-  let worker: Worker | undefined
   const collections = [...new Set(examples.map((item) => item.group))]
   const ordered = ['Models', 'Christmas', 'Advanced', 'Practice'].filter((name) =>
     collections.includes(name),
   )
   ordered.push(...collections.filter((name) => !ordered.includes(name)))
   let active = ordered[0] || 'Models'
-  const stop = () => {
-    worker?.terminate()
-    worker = undefined
-  }
-  let current: Result | undefined
-  let index: string
   function show(group: string) {
-    stop()
     active = group
     for (const [name, button] of tabs) button.setAttribute('aria-pressed', String(name === group))
     const items = examples.filter((example) => example.group === group)
     grid.replaceChildren(...items.map((item) => cards.get(item)!))
-    const queue = items
-      .filter((item) => !cards.get(item)!.dataset.ready)
-      .sort(
-        (a, b) =>
-          Number(['crane', 'dragon'].includes(a.file)) -
-          Number(['crane', 'dragon'].includes(b.file)),
-      )
-    function paint(item: Example, result: Result) {
-      const lesson = timeline(result)
-      const card = cards.get(item)!
-      cover(card.querySelector('canvas')!, item, lesson)
-      const count = lesson.steps.length
-      card.querySelector('small')!.textContent = count + (count === 1 ? ' step' : ' steps')
-      card.dataset.ready = 'true'
-    }
-    function next() {
-      const item = queue.shift()
-      if (!item || !dialog.open) return stop()
-      if (current && item === examples[Number(index)]) {
-        paint(item, current)
-        return next()
-      }
-      worker ??= new Worker(url)
-      worker.onmessage = ({ data, currentTarget }) => {
-        if (currentTarget !== worker || !dialog.open) return
-        if (data.lesson) paint(item, data)
-        else cards.get(item)!.querySelector('small')!.textContent = 'Preview unavailable'
-        next()
-      }
-      worker.postMessage({ id: examples.indexOf(item), source: item.source, action: 'open' })
-    }
-    next()
   }
   for (const group of ordered) {
     const tab = document.createElement('button')
@@ -135,18 +73,28 @@ export function library(examples: Example[], url: string, choose: (index: string
   }
   examples.forEach((item, i) => {
     const card = document.createElement('button')
-    const canvas = document.createElement('canvas')
-    canvas.setAttribute('aria-hidden', 'true')
+    const cover = item.coverKey && COVERS[item.coverKey]
+    const preview = document.createElement('div')
+    preview.className = 'cover'
+    if (cover) {
+      const image = document.createElement('img')
+      image.alt = ''
+      image.decoding = 'async'
+      image.src = cover.image
+      preview.append(image)
+    }
     const title = document.createElement('strong')
     title.textContent = item.title
     const count = document.createElement('small')
-    count.textContent = 'Loading…'
+    count.textContent = cover
+      ? cover.steps + (cover.steps === 1 ? ' step' : ' steps')
+      : 'Open lesson'
     if (item.level) {
       const level = document.createElement('span')
       level.textContent = 'Level ' + item.level
       card.append(level)
     }
-    card.append(canvas, title, count)
+    card.append(preview, title, count)
     card.onclick = () => {
       dialog.close()
       choose(String(i))
@@ -154,13 +102,7 @@ export function library(examples: Example[], url: string, choose: (index: string
     cards.set(item, card)
   })
   document.getElementById('closeLibrary')!.onclick = () => dialog.close()
-  dialog.onclose = () => {
-    stop()
-    current = undefined
-  }
-  return (lesson: Result | undefined, selected: string) => {
-    current = lesson
-    index = selected
+  return () => {
     dialog.showModal()
     show(active)
   }

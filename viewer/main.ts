@@ -354,11 +354,11 @@ async function initialise() {
     }
   }
   $('libraryCount').textContent = examples.length + (examples.length === 1 ? ' lesson' : ' lessons')
-  const browse = library(examples, url, (index) => load(index, undefined, true))
+  const browse = library(examples, (index) => load(index, undefined, true))
   browseButton.onclick = () => {
     pause()
     draw()
-    browse(result, current)
+    browse()
   }
   select('example').replaceChildren(...examples.map((s, i) => new Option(s.title, String(i))))
   $('example').onchange = () => load(select('example').value)

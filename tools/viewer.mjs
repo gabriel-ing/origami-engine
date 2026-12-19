@@ -1,6 +1,6 @@
 import { build } from 'esbuild'
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
-import { catalogue } from './catalogue.mjs'
+import { catalogue, coverKey } from './catalogue.mjs'
 const bundle = async (file, define = {}) =>
   (
     await build({
@@ -12,10 +12,16 @@ const bundle = async (file, define = {}) =>
       define,
     })
   ).outputFiles[0].text
-const examples = catalogue()
+const covers = JSON.parse(readFileSync('viewer/covers.json', 'utf8'))
+const examples = catalogue().map((item) => {
+  const key = coverKey(item)
+  if (!covers[key]) console.warn('Missing thumbnail for ' + item.title + '. Run npm run covers.')
+  return { ...item, coverKey: key }
+})
 const script = await bundle('viewer/main.ts', {
   WORKER: JSON.stringify(await bundle('dist/worker.js')),
   EXAMPLES: JSON.stringify(examples),
+  COVERS: JSON.stringify(covers),
 })
 const html = readFileSync('viewer/index.html', 'utf8').replace('/*BUNDLE*/', () =>
   script.replaceAll('</script', '<\\/script'),

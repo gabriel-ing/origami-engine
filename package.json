@@ -11,6 +11,7 @@
     "build": "tsc && node tools/schema.mjs",
     "test": "npm run build && node --test tests/*.test.mjs",
     "bench": "npm run build && node tools/benchmark.mjs",
+    "covers": "npm run build && node tools/covers.mjs",
     "viewer": "npm run build:viewer",
     "test:limits": "npm run build && node --test tests/limits.mjs",
     "test:viewer": "npm run viewer && node tests/viewer.mjs",
