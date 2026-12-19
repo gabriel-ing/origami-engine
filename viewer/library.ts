@@ -15,6 +15,8 @@ export function camera(example?: Example) {
   switch (example?.file) {
     case 'hammerhead':
       return { yaw: 0.34, pitch: -0.96 }
+    case 'heron':
+      return { yaw: 0.55, pitch: 0.55 }
     case 'crane':
       return { yaw: -0.48, pitch: 0.75 }
     case 'dragon':

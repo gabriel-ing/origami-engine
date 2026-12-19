@@ -64,12 +64,15 @@ stay in place. The lesson ends with the folded spring. It does not simulate a ju
 
 ## Advanced collection
 
-After the 32-step crane, choose **Library → Advanced**. Seven projects
+After the 32-step crane, choose **Library → Advanced**. Ten projects
 use a single square. The ornament uses eight. The suggested difficulty reflects the precision and
 coordination involved. Use the timeline to inspect the moves below.
 
 | Model | Square | Steps | What to try |
 | --- | --- | --- | --- |
+| [Grey heron in flight](../examples/heron.instructions.json) | 260 mm | 39 | Start with the pale side up. At steps 28–33, alternate the neck and leg work. Follow the four neck reverses out to the bill. Open the chest before shaping each wing at the elbow and wrist. |
+| [Sea turtle](../examples/turtle.instructions.json) | 240 mm | 24 | Start cream side up. Collapse the double triangle at step 7. Separate the four flippers at steps 8–15. Pleat the head out of the shell, tuck the nose and raise the two front paddles independently. |
+| [Emperor penguin](../examples/penguin.instructions.json) | 240 mm | 19 | Start with a dark diamond. Reopen the bill crease at step 5. Return each side behind the breast at steps 8 and 10. Tilt the view to see both flippers and the projecting bill at steps 17–19. |
 | [Hammerhead shark](../examples/hammerhead.instructions.json) | 150 mm | 38 | Mark the horizontal guides at steps 4–8 and pinch the first ears at 17–18. Watch the third pinch at 24 and the hammer open at 37–38. |
 | [Seahorse](../examples/seahorse.instructions.json) | 150 mm | 21 | Mark both diagonals and upper edges at steps 1–8. Follow the kite pockets at 11–14, the head wrap at 16 and the tail curl at 19–21. |
 | [Ember dragon](../examples/dragon.instructions.json) | 250 mm | 41 | From step 28, nest three reverse folds on each end. Shape each wing separately from step 36. |
@@ -85,8 +88,13 @@ The [OrigamiOK seahorse](https://origamiok.com/how-to-make-an-origami-seahorse/)
 inspired the paired kite pockets. Each opens fully before pinching, and the head
 and tail use a shorter shaping sequence. Both are adaptations for this player.
 
-Use **Save lesson** to keep the single-sheet lessons in an `.engine.json`
-file or the ornament in an `.assembly.json` file. All eight use the native player. The engine samples contact during
+The heron, turtle and penguin are original, stylised lessons. Each starts
+with an uncreased square. Use **Other side** to inspect the turtle’s rear
+flippers or the penguin’s return folds. Measurements refer to the listed
+sheet size and are approximate.
+
+**Save lesson** exports the penguin as `.fold.json`, the other single-sheet
+projects as `.engine.json` and the ornament as `.assembly.json`. The engine samples contact during
 playback checks. These instructions have yet to be tested with physical paper.
 
 The [assembly timeline](assembly.md) starts with folded units. On the

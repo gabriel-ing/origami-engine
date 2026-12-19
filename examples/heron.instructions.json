@@ -1,0 +1,32 @@
+{
+  "format": "fold-instructions",
+  "version": "0.1",
+  "profile": "compound",
+  "title": "Grey heron in flight",
+  "sheet": {
+    "sizeMm": 260,
+    "outside": "#527D9E",
+    "inside": "#FAE7BA",
+    "up": "inside"
+  },
+  "steps": [
+    {"id": "base", "op": "squareBase", "text": "Make the square base with its open corners towards you."},
+    {"id": "first", "op": "petalFold", "target": "base.front", "text": "Lift the front point and bring both sides to the centre."},
+    {"id": "over", "op": "turnOver", "axis": "y", "text": "Turn the model over."},
+    {"id": "second", "op": "petalFold", "target": "base.back", "text": "Repeat the petal fold on the other side."},
+    {"id": "home", "op": "turnOver", "axis": "y", "text": "Return to the first side."},
+    {"id": "bird", "op": "narrowPoints", "target": "base", "text": "Narrow both lower points on both sides."},
+    {"id": "neck", "op": "insideReverseFold", "target": "bird.left", "crease": "bird.leftRoot", "at": 0.35, "angleDeg": 153, "title": "Draw up the neck", "text": "Open the left point. At 35% of the original spine, reverse the point inside and lift it steeply towards the head.", "durationMs": 3200},
+    {"id": "legs", "op": "insideReverseFold", "target": "bird.right", "crease": "bird.rightRoot", "at": 0.36, "angleDeg": 84, "title": "Stream the legs", "text": "Reverse the right point inside at 36% of its original length. Let the long point trail just below horizontal.", "durationMs": 3200},
+    {"id": "throat", "op": "insideReverseFold", "target": "neck.tip", "crease": "neck.headLine", "at": 0.59, "angleDeg": 83, "title": "Fold the throat back", "text": "At 59% of the original spine, tuck the tip back inside. The next section slopes down, making the lower crook of the neck.", "durationMs": 3200},
+    {"id": "crown", "op": "insideReverseFold", "target": "throat.tip", "crease": "throat.headLine", "at": 0.73, "angleDeg": 86, "title": "Raise the crown", "text": "At 73%, reverse the short packet upwards again. Pinch the new bend without straightening the first two.", "durationMs": 3200},
+    {"id": "bill", "op": "insideReverseFold", "target": "crown.tip", "crease": "crown.headLine", "at": 0.82, "angleDeg": 65, "title": "Point the bill", "text": "Turn the last 18% inside to leave a straight bill 1° above horizontal.", "durationMs": 3200},
+    {"id": "toes", "op": "insideReverseFold", "target": "legs.tip", "crease": "legs.headLine", "at": 0.9, "angleDeg": 32, "title": "Angle the toes", "text": "Reverse the last tenth of the trailing point down to separate the foot line from the leg.", "durationMs": 3200},
+    {"id": "wings", "op": "spreadWings", "target": "bird.wings", "angleDeg": 39, "text": "Separate the two broad flaps equally. Hold each 39° from upright."},
+    {"id": "chest", "op": "openBody", "target": "bird.body", "gapMm": 21, "text": "Ease the roots apart to a 21 mm gap. Keep the neck and legs aligned."},
+    {"id": "elbowfront", "op": "bendWing", "target": "wings.front", "at": 0.37, "angleDeg": 85, "title": "Front wing · elbow", "text": "Crease the front wing at 37% of the original span from its root. Level the middle panel at 5° above horizontal."},
+    {"id": "elbowback", "op": "bendWing", "target": "wings.back", "at": 0.37, "angleDeg": 85, "title": "Back wing · elbow", "text": "Crease the back wing at 37% of the original span from its root. Level the middle panel at 5° above horizontal."},
+    {"id": "wristfront", "op": "bendWing", "target": "wings.front", "at": 0.72, "angleDeg": 116, "title": "Front wing · wrist", "text": "Crease the front wing at 72% of the original span from its root. Sweep the outer feathers down 26° below horizontal."},
+    {"id": "wristback", "op": "bendWing", "target": "wings.back", "at": 0.72, "angleDeg": 116, "title": "Back wing · wrist", "text": "Crease the back wing at 72% of the original span from its root. Sweep the outer feathers down 26° below horizontal."}
+  ]
+}

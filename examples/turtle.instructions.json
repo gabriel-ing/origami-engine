@@ -1,0 +1,32 @@
+{
+  "format": "fold-instructions",
+  "version": "0.1",
+  "profile": "compound",
+  "title": "Sea turtle",
+  "sheet": {
+    "sizeMm": 240,
+    "inside": "#FFE7A5",
+    "outside": "#168778",
+    "up": "inside"
+  },
+  "steps": [
+    {"op": "waterbombBase", "id": "base", "text": "Push the sides in to make a double triangle with the long edge at the bottom.", "title": "Collapse the waterbomb"},
+    {"id": "left", "op": "fold", "from": "nw", "to": "center", "layers": "exposed", "text": "Bring the upper left flap to the top of the triangle. Keep the lower flap flat.", "title": "Lift the left point"},
+    {"id": "right", "op": "fold", "from": "ne", "to": "center", "layers": "exposed", "text": "Match the fold on the right. The tips meet at the top.", "title": "Lift the right point"},
+    {"id": "paddleLeft", "op": "fold", "from": [0.3, 1], "to": [0.34, 0.12], "direction": "valley", "layers": "exposed", "title": "Sweep the left flipper", "text": "Swing just the top flap out. Crease from bottom centre to a point one third of the way down the sloping edge from the apex."},
+    {"id": "paddleRight", "op": "fold", "from": [0.7, 1], "to": [0.66, 0.12], "direction": "valley", "layers": "exposed", "title": "Sweep the right flipper", "text": "Swing just the top flap out. Crease from bottom centre to a point one third of the way down the sloping edge from the apex."},
+    {"id": "rearLeft", "op": "fold", "from": "sw", "to": "south", "direction": "mountain", "layers": "exposed", "title": "Narrow the left hip", "text": "Bring the rear corner behind to the midpoint of the long edge. Leave the front flipper free."},
+    {"id": "rearRight", "op": "fold", "from": "se", "to": "south", "direction": "mountain", "layers": "exposed", "title": "Narrow the right hip", "text": "Bring the rear corner behind to the midpoint of the long edge. Leave the front flipper free."},
+    {"id": "footLeft", "op": "fold", "from": [0.125, 0.1], "to": [0.29, 0.065], "direction": "mountain", "layers": "exposed", "title": "Fan the left hind flipper", "text": "On the back, swing this flap out diagonally. Aim its tip 55 mm from the centre line and 23 mm below the long edge."},
+    {"id": "footRight", "op": "fold", "from": [0.875, 0.1], "to": [0.71, 0.065], "direction": "mountain", "layers": "exposed", "title": "Fan the right hind flipper", "text": "On the back, swing this flap out diagonally. Aim its tip 55 mm from the centre line and 23 mm below the long edge."},
+    {"id": "head", "op": "fold", "from": "center", "to": [0.5, 0.2], "direction": "mountain", "layers": "all", "title": "Fold the shoulders", "text": "Fold the apex behind on a horizontal line 48 mm below it. Leave the front paddles spread."},
+    {"id": "snout", "op": "fold", "from": [0.5, 0.4], "to": [0.5, 0.36], "direction": "mountain", "layers": "previous", "title": "Extend the head", "text": "Fold only that packet back up, 19 mm below the shoulder crease. The head should project about 29 mm above the shell."},
+    {"id": "nose", "op": "fold", "from": "center", "to": [0.5, 0.44], "direction": "mountain", "layers": "all", "title": "Round the snout", "text": "Tuck the last 7 mm behind the head to leave a short, flat nose."},
+    {"id": "strokeLeft", "op": "fold", "from": [0.1, 1], "to": [0.22, 1], "direction": "valley", "layers": "exposed", "title": "Mark the left paddle", "text": "On the front paddle, measure 38 mm from the tip along its long lower edge. Crease perpendicular to that edge."},
+    {"id": "strokeLeftOpen", "op": "unfold", "of": "strokeLeft", "text": "Open the paddle and keep its slanting crease."},
+    {"id": "strokeRight", "op": "fold", "from": [0.9, 1], "to": [0.78, 1], "direction": "valley", "layers": "exposed", "title": "Mark the right paddle", "text": "On the front paddle, measure 38 mm from the tip along its long lower edge. Crease perpendicular to that edge."},
+    {"id": "strokeRightOpen", "op": "unfold", "of": "strokeRight", "text": "Open the paddle and keep its slanting crease."},
+    {"id": "strokeLeftLift", "op": "hinge", "target": "strokeLeft.flap", "crease": "strokeLeft.crease", "direction": "valley", "angleDeg": 32, "text": "Raise the left paddle 32° above the shell along the crease just made."},
+    {"id": "strokeRightLift", "op": "hinge", "target": "strokeRight.flap", "crease": "strokeRight.crease", "direction": "valley", "angleDeg": 32, "text": "Raise the right paddle 32° above the shell along the crease just made."}
+  ]
+}

@@ -78,7 +78,8 @@ to begin on the first instruction. The [Christmas collection](docs/README.md#chr
 has five levels from a Santa hat to a three-tier tree. The
 [advanced collection](docs/README.md#advanced-collection) adds the Ember dragon,
 [Hammerhead shark](examples/hammerhead.instructions.json), [Seahorse](examples/seahorse.instructions.json),
-Phoenix in flight, Solstice star, two Miura tessellations and an eight-sheet
+[Grey heron in flight](examples/heron.instructions.json), [Sea turtle](examples/turtle.instructions.json),
+[Emperor penguin](examples/penguin.instructions.json), Phoenix in flight, Solstice star, two Miura tessellations and an eight-sheet
 [pinwheel ornament](examples/pinwheel.assembly.json).
 
 Under **Files & validation**, **Open JSON** accepts source instructions and this engine's exports from

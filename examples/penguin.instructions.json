@@ -1,0 +1,32 @@
+{
+  "format": "fold-instructions",
+  "version": "0.1",
+  "title": "Emperor penguin",
+  "sheet": {
+    "sizeMm": 240,
+    "outside": "#25314B",
+    "inside": "#FFF3D4",
+    "up": "outside"
+  },
+  "steps": [
+    {"id": "spine", "op": "fold", "from": "nw", "to": "se", "direction": "valley", "layers": "all", "title": "Find the centre", "text": "Begin with the dark side up and one point at the top. Match the side points and press the vertical diagonal."},
+    {"id": "spineOpen", "op": "unfold", "of": "spine", "text": "Reopen the diamond. Keep the dark side facing you."},
+    {"id": "bib", "op": "fold", "from": "sw", "to": [0.69, 0.69], "direction": "valley", "layers": "all", "title": "Expose the white breast", "text": "Lift the bottom point on the centre line to 65 mm above the centre."},
+    {"id": "chin", "op": "fold", "from": "sw", "to": [0.58, 0.58], "direction": "valley", "layers": "previous", "title": "Mark the bill", "text": "Turn the top 19 mm of the white breast down to make a small dark triangle."},
+    {"id": "chinOpen", "op": "unfold", "of": "chin", "text": "Open just the dark triangle. Keep the horizontal bill crease."},
+    {"id": "cap", "op": "fold", "from": "ne", "to": [0.64, 0.64], "direction": "mountain", "layers": "all", "title": "Make the hood", "text": "Fold the top point behind the body on a horizontal line 61 mm below the tip."},
+    {"id": "sideLeft", "op": "fold", "from": [0.29, 0.71], "to": [0.42, 0.58], "direction": "mountain", "layers": "all", "title": "Slim the left side", "text": "Fold the entire side behind on a vertical line 49 mm from the centre. Keep the white breast facing you."},
+    {"id": "wingLeft", "op": "fold", "from": [0.2175, 0.7825], "to": [0.38625, 0.57125], "direction": "mountain", "layers": "previous", "title": "Sweep the left flipper", "text": "Return only the last packet behind the body. Aim the tip about 97 mm from the centre line and 42 mm below the original centre."},
+    {"id": "sideRight", "op": "fold", "from": [0.71, 0.29], "to": [0.58, 0.42], "direction": "mountain", "layers": "all", "title": "Slim the right side", "text": "Fold the entire side behind on a vertical line 49 mm from the centre. Keep the white breast facing you."},
+    {"id": "wingRight", "op": "fold", "from": [0.7825, 0.2175], "to": [0.57125, 0.38625], "direction": "mountain", "layers": "previous", "title": "Sweep the right flipper", "text": "Return only the last packet behind the body. Aim the tip about 97 mm from the centre line and 42 mm below the original centre."},
+    {"id": "templeLeft", "op": "fold", "from": [0.675, 0.925], "to": [0.675, 0.805], "direction": "mountain", "layers": "all", "title": "Round the left temple", "text": "Tuck the corner behind at 45°. Start the crease 15 mm from the centre along the top edge."},
+    {"id": "templeRight", "op": "fold", "from": [0.925, 0.675], "to": [0.805, 0.675], "direction": "mountain", "layers": "all", "title": "Round the right temple", "text": "Tuck the corner behind at 45°. Start the crease 15 mm from the centre along the top edge."},
+    {"id": "swimLeft", "op": "fold", "from": "nw", "to": [0.31639706, 0.43639706], "direction": "valley", "layers": "all", "title": "Mark the left flipper", "text": "Swing the tip inwards. Make a vertical crease 9 mm outside the body."},
+    {"id": "swimLeftOpen", "op": "unfold", "of": "swimLeft", "text": "Open the flipper without disturbing the narrow pleat behind it."},
+    {"id": "swimRight", "op": "fold", "from": "se", "to": [0.43639706, 0.31639706], "direction": "valley", "layers": "all", "title": "Mark the right flipper", "text": "Swing the tip inwards. Make a vertical crease 9 mm outside the body."},
+    {"id": "swimRightOpen", "op": "unfold", "of": "swimRight", "text": "Open the flipper without disturbing the narrow pleat behind it."},
+    {"id": "swimLeftLift", "op": "hinge", "target": "swimLeft.flap", "crease": "swimLeft.crease", "direction": "valley", "angleDeg": 35, "text": "Swing the left flipper 35° towards you."},
+    {"id": "swimRightLift", "op": "hinge", "target": "swimRight.flap", "crease": "swimRight.crease", "direction": "valley", "angleDeg": 35, "text": "Swing the right flipper 35° towards you."},
+    {"id": "chinLift", "op": "hinge", "target": "chin.flap", "crease": "chin.crease", "direction": "valley", "angleDeg": 145, "text": "Fold the breast tip down 145° along its crease. Leave the dark bill standing 35° away from the breast."}
+  ]
+}

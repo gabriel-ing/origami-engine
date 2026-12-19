@@ -2,10 +2,28 @@
 
 ## Current status
 
-The [offline viewer](docs/README.md) includes 29 lessons, up from 22 at the
+The [offline viewer](docs/README.md) includes 32 lessons, up from 22 at the
 start of the [reusable folds handoff](docs/engine-handoff.md). The library
-contains 28 single-sheet lessons and one multi-sheet assembly. All four
+contains 31 single-sheet lessons and one multi-sheet assembly. All four
 handoff milestones have tested implementations within the limits below.
+
+## Advanced animal lessons
+
+Three original [Advanced lessons](docs/README.md#advanced-collection) start
+from flat squares and include every preparation and shaping motion.
+
+- Grey heron in flight has 39 steps. Four nested neck reverses form the
+  S-shaped neck and bill. The other point forms trailing legs and toes.
+- Sea turtle has 24 steps. A waterbomb base provides four independent
+  points. The head pleat and nose tuck precede the two 32° paddle lifts.
+- Emperor penguin has 19 steps. Two return folds bring the flippers out
+  from behind the body. The last fold sets the bill 35° off the breast.
+
+All 83 regular tests and both browser checks passed. The
+[animal replay tests](tests/animals.test.mjs) compare all 82 motions at
+halfway and completion after serialization and check layer continuity,
+seams and final landmarks. All three finished poses and selected intermediate
+folds were inspected in offline Chromium. Physical folding remains untested.
 
 ## Viewer and engine review
 
