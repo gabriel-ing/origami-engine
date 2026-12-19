@@ -65,6 +65,8 @@ export function compile(input: unknown, options: CompileOptions = {}) {
     back = false,
     baseIndex = -1
   let packets: Packets | undefined
+  let kiteIndex = -1,
+    kiteMotion = -1
   const done = new Set<string>()
   source.steps.forEach((author, i) => {
     try {
@@ -95,16 +97,28 @@ export function compile(input: unknown, options: CompileOptions = {}) {
       )
         fail('E_SUBSET', 'Only body opening, wing bends or a checkpoint may follow spread wings.')
       if (['kiteBase', 'waterbombBase', 'fishBase'].includes(author.op)) {
-        if (i !== 0) fail('E_SUBSET', 'Start this base on a fresh square.')
+        if (author.op === 'kiteBase') {
+          // Each completed fold/unfold pair restores the original square and ranks.
+          const guides = source.steps.slice(0, i)
+          if (
+            i % 2 ||
+            !guides.every((s, j) =>
+              j % 2 === 0 ? s.op === 'fold' : s.op === 'unfold' && s.of === guides[j - 1].id,
+            )
+          )
+            fail('E_SUBSET', 'Start the kite on a fresh square or reopen each setup fold.')
+          kiteIndex = i
+          kiteMotion = engine.motions.length
+        } else if (i !== 0) fail('E_SUBSET', 'Start this base on a fresh square.')
         recipes[author.op] = '1'
       }
-      const kite = source.steps[0]
+      const kite = source.steps[kiteIndex]
       const release =
         author.op === 'rabbitEar' &&
-        kite.op === 'kiteBase' &&
+        kiteIndex >= 0 &&
         (author.tip === 'se' || author.tip === 'nw') &&
         source.steps
-          .slice(1, i)
+          .slice(kiteIndex + 1, i)
           .every(
             (a) =>
               a.op === 'rabbitEar' && a.tip !== author.tip && (a.tip === 'nw' || a.tip === 'se'),
@@ -287,7 +301,7 @@ export function compile(input: unknown, options: CompileOptions = {}) {
             engine.hinge(s.id, s.target, s.crease, s.direction, s.angleDeg)
             break
           case 'unfold':
-            if (release) engine.releaseKite(s.id, s.of === kite.id ? 1 : 0)
+            if (release) engine.releaseKite(s.id, kiteMotion + (s.of === kite.id ? 1 : 0))
             else engine.unfold(s.id, s.of)
             flaps.delete(s.of + '.flap')
             break

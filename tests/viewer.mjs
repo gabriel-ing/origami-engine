@@ -220,6 +220,19 @@ try {
   await thickness.fill('0')
   await page.click('#tilt')
   const sheet = await canvas()
+  assert.match(await page.textContent('#count'), /(?:Valley|Mountain) 180°/)
+  await page.uncheck('#guides')
+  assert.doesNotMatch(await page.textContent('#count'), /180°/)
+  assert.ok((await canvas()) !== sheet)
+  await page.check('#guides')
+  assert.ok((await canvas()) === sheet)
+  await page.click('#uv')
+  const guidedMap = await canvas()
+  await page.uncheck('#guides')
+  assert.ok((await canvas()) !== guidedMap)
+  await page.check('#guides')
+  await page.click('#uv')
+  await page.click('#tilt')
   await spacing.press('Home')
   assert.ok((await canvas()) === sheet)
   await page.locator('#time').press('End')
@@ -251,6 +264,8 @@ try {
   await page.selectOption('#layer', '')
   assert.deepEqual((await download('#save')).buffer, saved.buffer)
   for (const [label, steps] of [
+    ['Hammerhead shark', 38],
+    ['Seahorse', 21],
     ['Phoenix in flight', 41],
     ['Dense Miura tessellation', 45],
   ]) {

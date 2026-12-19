@@ -52,6 +52,12 @@ function draw() {
   $('count').textContent = finished
     ? 'Finished model · ' + count + ' steps'
     : 'Step ' + (index + 1) + ' of ' + count
+  const guides = input('guides').checked
+  if (guides && state.t < 1 && state.op?.kind === 'hinge') {
+    const angle = state.op.angleDeg
+    const action = angle > 0 ? 'Valley' : 'Mountain'
+    $('count').textContent += ' · ' + action + ' ' + Math.abs(angle) + '°'
+  }
   $('text').textContent = finished ? 'Play from the beginning or choose a folding step.' : step.text
   select('step').value = String(index)
   input('time').value = String(position)
@@ -81,6 +87,7 @@ function draw() {
     zoom,
     map,
     wire: input('wire').checked,
+    guides,
     creases: input('creases').checked,
     layer: layer.value,
     inside: input('inside').value,
@@ -267,7 +274,8 @@ thickness.oninput = () => {
   $('edgeWidth').textContent = thickness.value + ' px'
   draw()
 }
-for (const name of ['outside', 'inside', 'wire', 'creases', 'layer']) $(name).oninput = draw
+for (const name of ['outside', 'inside', 'wire', 'guides', 'creases', 'layer'])
+  $(name).oninput = draw
 for (const target of [input('time'), thickness, spacing]) {
   target.onpointerdown = (e) => {
     target.setPointerCapture(e.pointerId)

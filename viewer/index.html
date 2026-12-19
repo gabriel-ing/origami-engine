@@ -215,6 +215,16 @@
           linear-gradient(#665778, #665778) right bottom/7px 2px no-repeat,
           linear-gradient(#665778, #665778) right bottom/2px 7px no-repeat;
       }
+      .valley {
+        color: #0058af;
+        border-bottom: 2px dashed;
+      }
+      .mountain {
+        color: #b63517;
+        padding-bottom: 2px;
+        background: repeating-linear-gradient(90deg, currentColor 0 10px, transparent 10px 14px,
+          currentColor 14px 16px, transparent 16px 20px) bottom / 100% 2px no-repeat;
+      }
       #status {
         position: absolute;
         left: 14px;
@@ -882,6 +892,11 @@
             <div class="row singleSheet">
               <label><input id="outside" type="color" /> Outside</label>
               <label><input id="inside" type="color" /> Inside</label>
+            </div>
+            <div class="row singleSheet">
+              <label><input type="checkbox" id="guides" checked /> Fold guides</label>
+              <span class="valley">Valley</span>
+              <span class="mountain">Mountain</span>
             </div>
             <div class="row">
               <label><input type="checkbox" id="creases" checked /> Creases</label>

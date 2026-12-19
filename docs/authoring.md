@@ -125,7 +125,7 @@ the examples. If you rename a producing step, update its references too.
 
 | Operation | Supported construction |
 | --- | --- |
-| `kiteBase` | Start with a fresh square. Bring the left and bottom edges to the southwest–northeast diagonal in two folds. |
+| `kiteBase` | Start with a fresh square or a series of setup folds, each immediately undone with `unfold`. Bring the left and bottom edges to the southwest–northeast diagonal in two folds. |
 | `waterbombBase` | Start with a fresh square. Precrease the horizontal and both diagonals, then tuck the sides into a double triangle. Its apex lies at the origin. |
 | `rabbitEar` | Set `tip` to `nw`, `ne`, `se` or `sw`. Fold the triangular half at that corner, leaving the other half fixed. After `kiteBase`, choose `nw` or `se` once each in either order. The engine reopens only that kite flap before pinching. Optional `swing` selects the side as for `packetEar`. |
 | `packetEar` | Set `center`, `tip`, `angleDeg`, `swing` and `layers: "all"` to pinch a flat stack. See [Layered packets](#layered-packets). |

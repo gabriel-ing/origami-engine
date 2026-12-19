@@ -37,8 +37,16 @@ for (const name of ['seahorse', 'hammerhead']) {
           near(norm(sub(mid[a], mid[b])), norm(sub(m.startPositionsMm[a], m.startPositionsMm[b])))
         }
     }
+    const base = name === 'seahorse' ? 'kite.first' : 'lower'
+    const flat = at(base, 0)
+    for (const [i, v] of mesh.vertices.entries()) near(norm(sub(flat[i], [...v.uvMm, 0])), 0)
+    for (const id of ['vertical', 'horizontal']) {
+      const guide = operations.find((m) => m.id === id)
+      assert.ok(guide.creases.length > 0)
+      assert.ok(at(id, 0.5).some((p) => Math.abs(p[2]) > 50))
+    }
     if (name === 'seahorse') {
-      assert.equal(operations.length, 13)
+      assert.equal(operations.length, 21)
       for (const t of [0, 0.25, 0.5, 0.75, 1]) {
         for (const [id, fixed] of [
           ['right.open', 3],
@@ -54,7 +62,7 @@ for (const name of ['seahorse', 'hammerhead']) {
       assert.ok(end[2][0] < -0.22 && end[2][1] > 0.54)
       assert.ok(end[0][1] > Math.min(...end.map((p) => p[1])) + 0.18)
     } else {
-      assert.equal(operations.length, 18)
+      assert.equal(operations.length, 38)
       for (const t of [0.25, 0.5, 0.75, 1]) near(norm(sub(at('third', t)[1], at('third', 0)[1])), 0)
       const [x, y] = diamond(at('third', 1)[3])
       near(x, 0)
@@ -72,7 +80,7 @@ for (const name of ['seahorse', 'hammerhead']) {
 
 test('nested packet reverses share the open reference and require increasing stations', () => {
   const doc = source('hammerhead')
-  doc.steps.length = 7
+  doc.steps.length = doc.steps.findIndex((s) => s.id === 'hammer') + 1
   for (const [i, at] of [0.8, 0.9, 0.96].entries()) {
     const last = doc.steps.at(-1)
     doc.steps.push({
@@ -98,12 +106,18 @@ test('nested packet reverses share the open reference and require increasing sta
 })
 test('reject ambiguous pinch, reused kite pocket and invalid saved linkage', () => {
   const shark = source('hammerhead')
-  shark.steps[3].center = 'nw'
+  shark.steps.find((s) => s.id === 'third').center = 'nw'
   assert.throws(() => compile(shark), { code: 'E_TARGET', step: 'third' })
   const horse = source('seahorse')
-  horse.steps[2].tip = 'se'
+  horse.steps.find((s) => s.id === 'left').tip = 'se'
   assert.throws(() => compile(horse), { code: 'E_TRAPPED' })
   const { lesson } = compile(source('seahorse'))
   lesson.geometry.operations.find((m) => m.joint === 'spine').bends[0].root = -1
   assert.throws(() => openDocument(JSON.stringify(lesson)), { code: 'E_LESSON' })
+})
+
+test('a kite cannot start with a setup fold still closed', () => {
+  const horse = source('seahorse')
+  horse.steps = [horse.steps[0], horse.steps.find((s) => s.op === 'kiteBase')]
+  assert.throws(() => compile(horse), { code: 'E_SUBSET', step: 'kite' })
 })

@@ -56,8 +56,8 @@ coordination involved. Use the timeline to inspect the moves below.
 
 | Model | Square | Steps | What to try |
 | --- | --- | --- | --- |
-| [Hammerhead shark](../examples/hammerhead.instructions.json) | 150 mm | 18 | Watch the third pinch at step 4. Orbit above the nose to see the hammer open at steps 17 and 18. |
-| [Seahorse](../examples/seahorse.instructions.json) | 150 mm | 13 | Follow the kite pockets at steps 3–6. Watch the head wrap outside at step 8 and the tail curl at steps 11–13. |
+| [Hammerhead shark](../examples/hammerhead.instructions.json) | 150 mm | 38 | Mark the horizontal guides at steps 4–8 and pinch the first ears at 17–18. Watch the third pinch at 24 and the hammer open at 37–38. |
+| [Seahorse](../examples/seahorse.instructions.json) | 150 mm | 21 | Mark both diagonals and upper edges at steps 1–8. Follow the kite pockets at 11–14, the head wrap at 16 and the tail curl at 19–21. |
 | [Ember dragon](../examples/dragon.instructions.json) | 250 mm | 41 | From step 28, nest three reverse folds on each end. Shape each wing separately from step 36. |
 | [Phoenix in flight](../examples/phoenix.instructions.json) | 250 mm | 41 | Shape the beak and tail with nested reverse folds, then bend each wing at three stations. |
 | [Dense Miura tessellation](../examples/dense-miura.instructions.json) | 300 mm | 45 | Align 144 panels and 121 interior crossings during the final collapse. |
@@ -114,6 +114,7 @@ to follow an individual flap. On narrow screens, the settings section sits below
 | Layer spacing | Separates overlapping panels for display. Defaults to 35%. Set 0% for the exact pose and 100% for the widest separation. |
 | Edge thickness | Draws a rim on exposed edges and folded silhouettes. The default is 2 px. Choose 0 to hide it or up to 6 px in half-pixel steps. Tilt the model to see the edge. |
 | Outside and Inside | Override the two pigments for the current view. Edit the source sheet colours to keep them in a lesson. |
+| Fold guides | Follow the ring to the arrowhead. The step counter shows hinge direction and angle for the moving flap. Blue dashes mark valley folds and orange dash-dot lines mark mountain folds for the current motion. The material map omits arrows and shows new crease assignments relative to the original sheet. Guides hide on isolated ranks and finished models. |
 | Creases and Mesh | Show established creases or the underlying triangles. |
 | Isolate rank | Show only faces at one layer rank for the current pose. Choose All layers to restore the full model. |
 | Material map | Show the original flat sheet. This temporarily disables style, spacing and thickness. |

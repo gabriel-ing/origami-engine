@@ -1,3 +1,4 @@
+import { drawGuides } from './guides.js'
 import { layerTriangles } from './layers.js'
 import { drawEdges } from './edges.js'
 import { grain, lightFace, reflection, shadeLayers } from './styles.js'
@@ -18,6 +19,7 @@ export interface View {
   zoom: number
   map: boolean
   wire: boolean
+  guides?: boolean
   creases: boolean
   layer: string
   inside: string
@@ -64,17 +66,18 @@ export function render(canvas: HTMLCanvasElement, frame: Frame, view: View) {
     cb = Math.cos(view.pitch),
     sb = Math.sin(view.pitch)
   const k = (Math.min(w, h) * (view.diamond && !view.map ? 0.59 : 0.72) * view.zoom) / side
-  const vertices = mesh.vertices.map(({ uvMm }, i): Vec => {
-    const [u, v, z] = pose[i]
+  const project = ([u, v, z]: Vec): Vec => {
     const x = view.diamond ? (u - v) * Math.SQRT1_2 : u
     const y = view.diamond ? (u + v) * Math.SQRT1_2 : v
     const xx = ca * x + sa * z,
       zz = ca * z - sa * x
     return view.map
-      ? [k * uvMm[0] + w / 2, h / 2 - k * uvMm[1], 0]
+      ? [k * u + w / 2, h / 2 - k * v, 0]
       : [w / 2 + k * xx, h / 2 - k * (cb * y - sb * zz), k * (sb * y + cb * zz)]
-  })
+  }
+  const vertices = mesh.vertices.map(({ uvMm }, i) => project(view.map ? [...uvMm, 0] : pose[i]))
 
+  let guideProject = project
   let lightingScale = 1
   if (view.fit && !view.map) {
     const extents = [0, 1].map((i) => [
@@ -85,11 +88,14 @@ export function render(canvas: HTMLCanvasElement, frame: Frame, view: View) {
       Math.min(...extents.map(([a, b], i) => ((i ? h : w) * 0.76) / Math.max(1, b - a))) * view.zoom
     // Keep the original preset’s lighting while fitting all three axes uniformly.
     if (!shaded) lightingScale = k
-    for (const v of vertices) {
+    const fitPoint = (v: Vec) => {
       v[2] *= k
       for (const i of [0, 1])
         v[i] = (v[i] - (extents[i][0] + extents[i][1]) / 2) * k + (i ? h : w) / 2
+      return v
     }
+    vertices.forEach(fitPoint)
+    guideProject = (p) => fitPoint(project(p))
   }
   const triangles = op
     ? layerTriangles(
@@ -128,6 +134,7 @@ export function render(canvas: HTMLCanvasElement, frame: Frame, view: View) {
       maxX = Math.min(w - 1, Math.ceil(Math.max(a[0], b[0], c[0])))
     const minY = Math.max(0, Math.floor(Math.min(a[1], b[1], c[1]))),
       maxY = Math.min(h - 1, Math.ceil(Math.max(a[1], b[1], c[1])))
+    const creaseEdges: boolean[] = []
     const stroke = [a, b, c].map((p, i) => {
       const next = (i + 1) % 3,
         q = [a, b, c][next]
@@ -137,12 +144,13 @@ export function render(canvas: HTMLCanvasElement, frame: Frame, view: View) {
       const marked =
         view.creases &&
         marks.some((m) => onCrease(u, m.segmentMm, 1e-7) && onCrease(v, m.segmentMm, 1e-7))
+      creaseEdges[i] = marked
       if (!boundary && !view.wire && !marked) return 0
       const dx = q[0] - p[0],
         dy = q[1] - p[1],
         length = Math.hypot(dx, dy)
       glint[i] = ((0.63 * dy - 0.78 * dx) * Math.sign(det)) / length
-      return (scale * (boundary ? 1 : 0.68) * length) / Math.abs(det)
+      return (scale * (marked ? 1.12 : boundary ? 1 : 0.68) * length) / Math.abs(det)
     })
     for (let y = minY; y <= maxY; y++)
       for (let x = minX; x <= maxX; x++) {
@@ -186,6 +194,13 @@ export function render(canvas: HTMLCanvasElement, frame: Frame, view: View) {
                 0.16 * Math.exp(-distance * 1.8)
           }
           if (view.wire && line) factor *= 0.5
+          else if (
+            line &&
+            ((creaseEdges[0] && v < stroke[0]) ||
+              (creaseEdges[1] && r < stroke[1]) ||
+              (creaseEdges[2] && u < stroke[2]))
+          )
+            factor *= 0.68
         } else if (line) {
           factor = style === 'ink' ? 0.22 : view.wire ? 0.5 : 0.73
         }
@@ -221,4 +236,5 @@ export function render(canvas: HTMLCanvasElement, frame: Frame, view: View) {
     )
   }
   ctx.putImageData(image, 0, 0)
+  if (view.guides && !view.layer) drawGuides(ctx, frame, guideProject, scale, view.map)
 }
